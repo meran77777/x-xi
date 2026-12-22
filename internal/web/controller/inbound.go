@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -20,6 +21,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/web/middleware"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/runtime"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
+	"github.com/mhsanaei/3x-ui/v3/internal/web/service/panel"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/session"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/snapshotdiag"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/websocket"
@@ -296,10 +298,29 @@ func (a *InboundController) getAllInboundLinks(c *gin.Context) {
 // Avoids shipping per-client settings and traffic stats just to fill a dropdown.
 func (a *InboundController) getInboundOptions(c *gin.Context) {
 	user := session.GetLoginUser(c)
+	restricted := restrictedUser(c)
+	if restricted != nil {
+		// Every inbound belongs to the main admin; the others only get some of them lent.
+		var err error
+		if user, err = (&panel.UserService{}).GetFirstUser(); err != nil {
+			jsonMsg(c, I18nWeb(c, "pages.inbounds.toasts.obtain"), err)
+			return
+		}
+	}
 	options, err := a.inboundService.GetInboundOptions(user.Id)
 	if err != nil {
 		jsonMsg(c, I18nWeb(c, "pages.inbounds.toasts.obtain"), err)
 		return
+	}
+	if restricted != nil {
+		options = slices.DeleteFunc(options, func(option service.InboundOption) bool {
+			return !slices.Contains(restricted.InboundIds, option.Id)
+		})
+		for i := range options {
+			if options[i].AwgServer != nil {
+				options[i].AwgServer.PrivateKey = ""
+			}
+		}
 	}
 	jsonObj(c, options, nil)
 }

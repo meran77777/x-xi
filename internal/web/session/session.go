@@ -50,6 +50,10 @@ func GetLoginUser(c *gin.Context) *model.User {
 			return u
 		}
 	}
+	// Without a session store on the route nobody is signed in.
+	if _, ok := c.Get(sessions.DefaultKey); !ok {
+		return nil
+	}
 	s := sessions.Default(c)
 	obj := s.Get(loginUserKey)
 	if obj == nil {

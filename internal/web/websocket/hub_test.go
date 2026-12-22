@@ -285,3 +285,42 @@ func waitClientCount(t *testing.T, h *Hub, want int) {
 	}
 	t.Fatalf("client count never reached %d (last seen %d)", want, h.GetClientCount())
 }
+
+// The data messages cover every client of the panel, so a restricted admin's
+// connection may only hear that something changed.
+func TestHub_SignalsOnlyClientGetsNoData(t *testing.T) {
+	h := NewHub()
+	defer h.Stop()
+	go h.Run()
+	restricted, owner := NewClient("restricted"), NewClient("owner")
+	restricted.SignalsOnly = true
+	h.Register(restricted)
+	h.Register(owner)
+	for h.GetClientCount() < 2 {
+		time.Sleep(time.Millisecond)
+	}
+
+	h.Broadcast(MessageTypeTraffic, map[string]string{"email": "someone-else"})
+	h.broadcastInvalidate(MessageTypeClients)
+
+	next := func(c *Client) MessageType {
+		t.Helper()
+		select {
+		case raw := <-c.Send:
+			var msg Message
+			if err := json.Unmarshal(raw, &msg); err != nil {
+				t.Fatal(err)
+			}
+			return msg.Type
+		case <-time.After(2 * time.Second):
+			t.Fatal("no message")
+			return ""
+		}
+	}
+	if got := next(owner); got != MessageTypeTraffic {
+		t.Errorf("the main admin got %q first", got)
+	}
+	if got := next(restricted); got != MessageTypeInvalidate {
+		t.Errorf("the restricted admin got %q first, want only the refresh signal", got)
+	}
+}

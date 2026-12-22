@@ -132,7 +132,9 @@
     "themeLight": "Terang",
     "themeDark": "Gelap",
     "themeUltraDark": "Gelap Ultra",
-    "themeSystem": "Sistem"
+    "themeSystem": "Sistem",
+    "admins": "Admin",
+    "audit": "Log aktivitas"
   },
   "pages": {
     "login": {
@@ -2874,6 +2876,37 @@
       "dragToReorder": "Seret untuk mengurutkan ulang {name}",
       "dialerProxyPlaceholder": "Masukkan tag outbound di sisi klien",
       "dialerProxyHint": "Masukkan tag outbound yang persis sama dengan konfigurasi akhir klien. Panel tidak membuat atau memvalidasi outbound tersebut. Kosongkan untuk menghapus nilai. Format langganan atau protokol yang tidak didukung mungkin tidak menyertakan opsi ini."
+    },
+    "admins": {
+      "saved": "Tersimpan",
+      "add": "Tambah admin",
+      "edit": "Edit admin",
+      "intro": "Setiap admin hanya melihat kliennya sendiri dan inbound yang Anda pilih. Node, host, Xray, dan pengaturan panel tetap di tangan admin utama.",
+      "passwordKeep": "Kosongkan untuk mempertahankan kata sandi saat ini.",
+      "passwordRule": "Minimal 8 karakter.",
+      "permissions": "Izin",
+      "permCreate": "Buat klien",
+      "permEdit": "Edit dan perpanjang klien",
+      "permReset": "Reset trafik",
+      "permDelete": "Hapus klien",
+      "inbounds": "Inbound yang diizinkan",
+      "deleteConfirm": "Hapus admin {name}?",
+      "deleteHint": "Kliennya tetap berfungsi dan berpindah ke admin utama.",
+      "assign": "Tetapkan ke admin",
+      "mainAdmin": "Admin utama",
+      "changePassword": "Ubah kata sandi",
+      "oldPassword": "Kata sandi saat ini",
+      "newPassword": "Kata sandi baru",
+      "twoFactorHint": "Hanya admin utama yang memerlukan kode ini."
+    },
+    "audit": {
+      "time": "Waktu",
+      "admin": "Admin",
+      "action": "Tindakan",
+      "target": "Target",
+      "changes": "Perubahan",
+      "request": "Permintaan",
+      "failedOnly": "Hanya yang ditolak atau gagal"
     }
   },
   "tgbot": {

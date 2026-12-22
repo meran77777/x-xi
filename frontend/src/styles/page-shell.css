@@ -5,6 +5,8 @@
   .xray-page,
   .settings-page,
   .nodes-page,
+  .admins-page,
+  .audit-page,
   .groups-page,
   .hosts-page,
   .api-docs-page
@@ -37,6 +39,8 @@
 .xray-page .content-area,
 .settings-page .content-area,
 .nodes-page .content-area,
+.admins-page .content-area,
+.audit-page .content-area,
 .groups-page .content-area,
 .hosts-page .content-area {
   padding: 24px;
@@ -47,6 +51,8 @@
   .clients-page .content-area,
   .inbounds-page .content-area,
   .nodes-page .content-area,
+  .admins-page .content-area,
+  .audit-page .content-area,
   .groups-page .content-area,
   .hosts-page .content-area {
     padding: 60px 8px 8px;

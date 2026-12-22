@@ -17,6 +17,28 @@ A proxy panel is a high-value target. A few layers of hardening go a long way.
 
 See [First login](/docs/guide/first-login) for the full checklist.
 
+## Admins and the activity log
+
+The first account is the **main admin**. On the **Admins** page it can add more admins, each
+with its own permissions: create, edit and renew, reset traffic, and delete clients.
+
+An added admin sees only the clients they created or were given, and can attach clients only to
+the inbounds you select for them. Inbounds, nodes, hosts, Xray, panel settings and API tokens
+stay with the main admin, because they affect every client on the server. The server enforces
+these limits on each request, not only the menus.
+
+- To hand over existing clients, select them on the **Clients** page and choose
+  **More → Assign to admin**.
+- If you delete an admin, their clients keep working and move to the main admin.
+- Changing or disabling an admin signs them out at once.
+- The panel's two-factor code protects the main admin only.
+
+The **Activity log** page records each sign-in and each change made through the panel or the API:
+who, when, from which IP, and the values before and after. Refused attempts are recorded too.
+Passwords, keys and tokens are masked, and entries are kept for 365 days. The main admin sees all
+entries; the others see their own. Changes made through the Telegram or Discord bot, or by
+scheduled jobs, are not in this log.
+
 ## Fail2ban & IP limits
 
 Set an **IP limit** per client (see [Clients](/docs/config/clients)) to cap the

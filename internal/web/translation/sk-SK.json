@@ -132,7 +132,9 @@
     "themeLight": "Svetlá",
     "themeDark": "Tmavá",
     "themeUltraDark": "Ultra tmavá",
-    "themeSystem": "Systém"
+    "themeSystem": "Systém",
+    "admins": "Správcovia",
+    "audit": "Záznam aktivity"
   },
   "pages": {
     "login": {
@@ -2874,6 +2876,37 @@
       "routingScript": "Skript smerovania",
       "routingScriptDesc": "Cesta k súboru .lua s funkciou HandleRoute, absolútna alebo vzhľadom na priečinok bin Xray. Skript vyberá každú trasu a Xray ignoruje všetky pravidlá vrátane pravidla api panelu. Vstup api preto smerujte na výstup api, inak prestanú fungovať štatistiky spotreby aj zmeny klientov za behu. Ak súbor chýba alebo je neplatný, Xray sa nespustí.",
       "routingScriptActive": "V časti {section} je nastavený skript smerovania, preto Xray tieto pravidlá ignoruje."
+    },
+    "admins": {
+      "saved": "Uložené",
+      "add": "Pridať správcu",
+      "edit": "Upraviť správcu",
+      "intro": "Každý správca vidí iba svojich klientov a vami vybrané prichádzajúce spojenia. Uzly, hostitelia, Xray a nastavenia panela zostávajú hlavnému správcovi.",
+      "passwordKeep": "Ak chcete ponechať súčasné heslo, nechajte prázdne.",
+      "passwordRule": "Aspoň 8 znakov.",
+      "permissions": "Oprávnenia",
+      "permCreate": "Vytváranie klientov",
+      "permEdit": "Úprava a predĺženie klientov",
+      "permReset": "Vynulovanie prenosu",
+      "permDelete": "Mazanie klientov",
+      "inbounds": "Povolené prichádzajúce spojenia",
+      "deleteConfirm": "Odstrániť správcu {name}?",
+      "deleteHint": "Jeho klienti fungujú ďalej a prejdú k hlavnému správcovi.",
+      "assign": "Priradiť správcovi",
+      "mainAdmin": "Hlavný správca",
+      "changePassword": "Zmeniť heslo",
+      "oldPassword": "Súčasné heslo",
+      "newPassword": "Nové heslo",
+      "twoFactorHint": "Tento kód potrebuje iba hlavný správca."
+    },
+    "audit": {
+      "time": "Čas",
+      "admin": "Správca",
+      "action": "Akcia",
+      "target": "Cieľ",
+      "changes": "Zmeny",
+      "request": "Požiadavka",
+      "failedOnly": "Iba zamietnuté alebo neúspešné"
     }
   },
   "tgbot": {

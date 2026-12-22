@@ -94,6 +94,7 @@ Browser (React, fetch)
                           → [DomainValidator, if webDomain set] → gzip → sessions("x-xi")
                           → base-path/cache-control context → Localizer
                           → API routes add: ConfigEnvelope (zstd + SHA-256) → CSRF
+                            → auditMutations (activity log) → enforceAdminAccess (restricted admins)
         → Controller (internal/web/controller/*.go)   // HTTP concerns only: bind, validate, respond
           → Service (internal/web/service/*.go)        // business logic + transactions
             → GORM → DB (internal/database)            // persistence
@@ -538,7 +539,9 @@ for AutoMigrate in `internal/database/db.go`.
 
 | Model                           | Table role                                | Notable fields                                                                                                                                                     |
 | ------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `User`                          | Admin login                               | bcrypt password, `LoginEpoch` (invalidates sessions)                                                                                                               |
+| `User`                          | Admin login                               | bcrypt password, `LoginEpoch` (invalidates sessions), `Role` (`owner` or restricted), `Permissions`, `InboundIds`                                                                                                               |
+| `ClientOwner`                   | Client → restricted admin                 | no row = the client belongs to the main admin |
+| `AuditLog`                      | Activity log                              | who, IP, route, target, masked request and field changes; kept 365 days |
 | `Inbound`                       | An Xray inbound                           | `Tag` (unique), `Port`, `Protocol`, `Settings`/`StreamSettings`/`Sniffing` (JSON), `Enable`, `TrafficReset`, `NodeID`, **`OriginNodeGuid`**, `ClientStats` (assoc) |
 | `Client`                        | In-memory client view                     | UUID/email/flow/limits (parsed from inbound JSON; not persisted)                                                                                                   |
 | `ClientRecord`                  | Persisted client (`clients`)              | `Email` (unique), `SubID`, `UUID`, `TotalGB`, `ExpiryTime`, `LimitIP`, `Group`, `Reset`                                                                            |
@@ -583,6 +586,7 @@ for AutoMigrate in `internal/database/db.go`.
 | **External subscription** import/aggregation                                      | `sub/external_subscription.go`, `sub/external_config.go`                     | `sub/clash_external.go`                                                                             |
 | **Settings** not saving / defaults                                                | `service/setting.go`, `controller/setting.go`                                | model `Setting`                                                                                     |
 | **Login / 2FA / sessions / CSRF**                                                 | `controller/index.go`, `service/panel/user.go`, `middleware/`                | `session/`                                                                                          |
+| **Admins, permissions, activity log** | `controller/admin_guard.go`, `controller/audit.go`, `service/client_owner.go` | `service/panel/admin.go`, `service/audit_log.go`, `frontend/src/lib/admin/access.ts` |
 | **API tokens**                                                                    | `service/panel/api_token.go`, `controller/setting.go`                        | model `ApiToken`                                                                                    |
 | **Port conflict** on inbound add                                                  | `service/port_conflict.go`                                                   | `controller/inbound.go`                                                                             |
 | **Fallbacks** (shared 443, SNI routing)                                           | `service/fallback.go`, `controller/inbound.go`                               | model `InboundFallback`                                                                             |
@@ -625,7 +629,12 @@ for AutoMigrate in `internal/database/db.go`.
    update `model.go` → handle migration in `db.go`/`migrate_data.go` → regenerate frontend types.
 8. **Two servers, two concerns.** Admin features go in `internal/web`; anything an _end user_
    fetches goes in `internal/sub`. Don't blur them.
-9. **Cross-cutting notifications go through `internal/eventbus/`** — publish an event instead
+9. **A route is closed to restricted admins until `restrictedAdminRules`
+   (`controller/admin_guard.go`) lists it** with a permission and an ownership check. Client
+   writes take their service from `ClientController.clientWrites`, which also enforces
+   ownership inside the transaction. A POST that changes nothing goes in
+   `auditReadOnlyRoutes`, or it is logged.
+10. **Cross-cutting notifications go through `internal/eventbus/`** — publish an event instead
    of importing the Telegram/Discord/email services into producers.
 
 ### Inbound move reservations (#7237)

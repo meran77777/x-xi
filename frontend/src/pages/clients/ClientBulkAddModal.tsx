@@ -18,6 +18,7 @@ import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 
+import { isRestrictedAdmin } from '@/lib/admin/access';
 import { RandomUtil, SizeFormatter } from '@/utils';
 import { formatInboundLabel } from '@/lib/inbounds/label';
 import { TLS_FLOW_CONTROL, TRAFFIC_RESETS } from '@/schemas/primitives';
@@ -88,13 +89,19 @@ export default function ClientBulkAddModal({
 
   const methods = useForm<ClientBulkAddFormValues>({ defaultValues: EMPTY });
   const inboundIds = useWatch({ control: methods.control, name: 'inboundIds' });
-  const emailMethod = useWatch({ control: methods.control, name: 'emailMethod' });
+  const emailMethod = useWatch({
+    control: methods.control,
+    name: 'emailMethod',
+  });
   const firstNum = useWatch({ control: methods.control, name: 'firstNum' });
   const flow = useWatch({ control: methods.control, name: 'flow' });
   const expiryTime = useWatch({ control: methods.control, name: 'expiryTime' });
   const subId = useWatch({ control: methods.control, name: 'subId' });
   const limitIp = useWatch({ control: methods.control, name: 'limitIp' });
-  const trafficReset = useWatch({ control: methods.control, name: 'trafficReset' });
+  const trafficReset = useWatch({
+    control: methods.control,
+    name: 'trafficReset',
+  });
   const [delayedStart, setDelayedStart] = useState(false);
   const [saving, setSaving] = useState(false);
   const fail2ban = useFail2banStatusQuery();
@@ -352,18 +359,20 @@ export default function ClientBulkAddModal({
               </Space.Compact>
             </Form.Item>
 
-            <FormField
-              name="group"
-              label={t('pages.clients.group')}
-              tooltip={t('pages.clients.groupDesc')}
-              transform={{ output: (v) => v ?? '' }}
-            >
-              <AutoComplete
-                placeholder={t('pages.clients.groupPlaceholder')}
-                options={groups.map((g) => ({ value: g }))}
-                allowClear
-              />
-            </FormField>
+            {!isRestrictedAdmin() && (
+              <FormField
+                name="group"
+                label={t('pages.clients.group')}
+                tooltip={t('pages.clients.groupDesc')}
+                transform={{ output: (v) => v ?? '' }}
+              >
+                <AutoComplete
+                  placeholder={t('pages.clients.groupPlaceholder')}
+                  options={groups.map((g) => ({ value: g }))}
+                  allowClear
+                />
+              </FormField>
+            )}
 
             <FormField
               name="limitHwid"

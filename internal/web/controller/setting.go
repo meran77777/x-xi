@@ -121,6 +121,11 @@ func (a *SettingController) getDefaultSettings(c *gin.Context) {
 		jsonMsg(c, I18nWeb(c, "pages.settings.toasts.getSettings"), err)
 		return
 	}
+	if values, ok := result.(map[string]any); ok && restrictedUser(c) != nil {
+		for _, key := range []string{"defaultCert", "defaultKey", "subThemeDir", "webDomain"} {
+			values[key] = ""
+		}
+	}
 	jsonObj(c, result, nil)
 }
 

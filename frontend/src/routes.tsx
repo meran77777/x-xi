@@ -1,9 +1,10 @@
 import { Suspense } from 'react';
-import { createBrowserRouter, type RouteObject } from 'react-router';
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 import { Spin } from 'antd';
 
+import { isRestrictedAdmin } from '@/lib/admin/access';
 import PanelLayout from '@/layouts/PanelLayout';
-import { PANEL_ROUTES } from '@/routes/panelRoutes';
+import { RESTRICTED_HOME, visiblePanelRoutes } from '@/routes/panelRoutes';
 
 function withSuspense(node: React.ReactNode) {
   return (
@@ -26,16 +27,20 @@ function withSuspense(node: React.ReactNode) {
   );
 }
 
-export const routes: RouteObject[] = [
-  {
-    path: '/',
-    element: <PanelLayout />,
-    children: PANEL_ROUTES.map((route) => {
-      const element = withSuspense(<route.component />);
-      return route.path === '/' ? { index: true, element } : { path: route.path.slice(1), element };
-    }),
-  },
-];
+export function buildRoutes(): RouteObject[] {
+  const children: RouteObject[] = visiblePanelRoutes().map((route) => {
+    const element = withSuspense(<route.component />);
+    return route.path === '/' ? { index: true, element } : { path: route.path.slice(1), element };
+  });
+  if (isRestrictedAdmin()) {
+    const home = <Navigate to={RESTRICTED_HOME} replace />;
+    // At the root the layout route outranks a splat, so the index needs its own entry.
+    children.push({ index: true, element: home }, { path: '*', element: home });
+  }
+  return [{ path: '/', element: <PanelLayout />, children }];
+}
+
+export const routes = buildRoutes();
 
 function computeBasename() {
   const raw = (typeof window !== 'undefined' && window.X_UI_BASE_PATH) || '/';

@@ -10,6 +10,7 @@ import {
   type AllSettingInput,
 } from '@/schemas/setting';
 import { keys } from '@/api/queryKeys';
+import { isRestrictedAdmin } from '@/lib/admin/access';
 import { useServerDraft } from '@/hooks/useServerDraft';
 
 type SettingSavePayload = Partial<AllSetting> & Record<string, unknown>;
@@ -19,7 +20,9 @@ type SettingSaveResult = {
 };
 
 async function fetchAllSetting(): Promise<AllSettingInput | null> {
-  const msg = await HttpUtil.post('/panel/api/setting/all', undefined, { silent: true });
+  const msg = await HttpUtil.post('/panel/api/setting/all', undefined, {
+    silent: true,
+  });
   if (!msg?.success) throw new Error(msg?.msg || 'Failed to fetch settings');
   const validated = parseMsg(msg, AllSettingResponseSchema, 'setting/all');
   return validated.obj;
@@ -32,6 +35,7 @@ export function useAllSettings() {
   const query = useQuery({
     queryKey: keys.settings.all(),
     queryFn: fetchAllSetting,
+    enabled: !isRestrictedAdmin(),
     staleTime: Infinity,
   });
 

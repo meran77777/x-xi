@@ -36,6 +36,16 @@ export type ReplicaRetireConflict = z.infer<typeof ReplicaRetireConflictSchema>;
 export const RowSchema = z.lazy(() => InboundSummaryRowSchema);
 export type Row = z.infer<typeof RowSchema>;
 
+export const AdminViewSchema = z.object({
+  clientCount: z.number().int(),
+  disabled: z.boolean(),
+  id: z.number().int(),
+  inboundIds: z.array(z.number().int()),
+  permissions: z.array(z.string()),
+  username: z.string(),
+});
+export type AdminView = z.infer<typeof AdminViewSchema>;
+
 export const AllSettingSchema = z.object({
   clientTrafficAlertMB: z.number().int().min(0).max(104857600),
   clientTrafficAlertMinutes: z.number().int().min(0).max(1440),
@@ -532,6 +542,38 @@ export const AttachSelectionResultSchema = z.object({
   skipped: z.number().int(),
 });
 export type AttachSelectionResult = z.infer<typeof AttachSelectionResultSchema>;
+
+export const AuditChangeSchema = z.object({
+  new: z.string(),
+  old: z.string(),
+  path: z.string(),
+});
+export type AuditChange = z.infer<typeof AuditChangeSchema>;
+
+export const AuditLogPageSchema = z.object({
+  items: z.array(z.lazy(() => AuditLogViewSchema)),
+  page: z.number().int(),
+  pageSize: z.number().int(),
+  total: z.number().int(),
+});
+export type AuditLogPage = z.infer<typeof AuditLogPageSchema>;
+
+export const AuditLogViewSchema = z.object({
+  action: z.string(),
+  at: z.number().int(),
+  changes: z.array(z.lazy(() => AuditChangeSchema)),
+  id: z.number().int(),
+  ip: z.string(),
+  message: z.string(),
+  request: z.string(),
+  success: z.boolean(),
+  target: z.string(),
+  token: z.string(),
+  userId: z.number().int(),
+  username: z.string(),
+  via: z.string(),
+});
+export type AuditLogView = z.infer<typeof AuditLogViewSchema>;
 
 export const BlockerSchema = z.object({
   code: z.lazy(() => BlockerCodeSchema),
@@ -1946,8 +1988,12 @@ export const TuicServerSettingsSchema = z.object({
 export type TuicServerSettings = z.infer<typeof TuicServerSettingsSchema>;
 
 export const UserSchema = z.object({
+  disabled: z.boolean(),
   id: z.number().int(),
+  inboundIds: z.array(z.number().int()),
   password: z.string(),
+  permissions: z.array(z.string()),
+  role: z.string(),
   username: z.string(),
 });
 export type User = z.infer<typeof UserSchema>;

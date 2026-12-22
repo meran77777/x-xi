@@ -10,6 +10,7 @@ import {
   RetweetOutlined,
 } from '@ant-design/icons';
 
+import { can } from '@/lib/admin/access';
 import { formatInboundLabel } from '@/lib/inbounds/label';
 import type { InboundOption } from '@/hooks/useClients';
 
@@ -59,47 +60,55 @@ export const ClientRowActions = memo(function ClientRowActions({
           onClick={() => onShowInfo(email)}
         />
       </Tooltip>
-      <Tooltip title={t('pages.inbounds.resetTraffic')}>
-        <Button
-          size="small"
-          type="text"
-          style={ICON_BUTTON_STYLE}
-          icon={<RetweetOutlined aria-hidden />}
-          aria-label={t('pages.inbounds.resetTraffic')}
-          onClick={() => onResetTraffic(email)}
-        />
-      </Tooltip>
-      <Tooltip title={t('edit')}>
-        <Button
-          size="small"
-          type="text"
-          style={ICON_BUTTON_STYLE}
-          icon={<EditOutlined aria-hidden />}
-          aria-label={t('edit')}
-          onClick={() => onEdit(email)}
-        />
-      </Tooltip>
-      <Tooltip title={t('pages.inbounds.clone')}>
-        <Button
-          size="small"
-          type="text"
-          style={ICON_BUTTON_STYLE}
-          icon={<CopyOutlined aria-hidden />}
-          aria-label={t('pages.inbounds.clone')}
-          onClick={() => onClone(email)}
-        />
-      </Tooltip>
-      <Tooltip title={t('delete')}>
-        <Button
-          size="small"
-          type="text"
-          danger
-          style={ICON_BUTTON_STYLE}
-          icon={<DeleteOutlined aria-hidden />}
-          aria-label={t('delete')}
-          onClick={() => onDelete(email)}
-        />
-      </Tooltip>
+      {can('client.reset') && (
+        <Tooltip title={t('pages.inbounds.resetTraffic')}>
+          <Button
+            size="small"
+            type="text"
+            style={ICON_BUTTON_STYLE}
+            icon={<RetweetOutlined aria-hidden />}
+            aria-label={t('pages.inbounds.resetTraffic')}
+            onClick={() => onResetTraffic(email)}
+          />
+        </Tooltip>
+      )}
+      {can('client.edit') && (
+        <Tooltip title={t('edit')}>
+          <Button
+            size="small"
+            type="text"
+            style={ICON_BUTTON_STYLE}
+            icon={<EditOutlined aria-hidden />}
+            aria-label={t('edit')}
+            onClick={() => onEdit(email)}
+          />
+        </Tooltip>
+      )}
+      {can('client.create') && (
+        <Tooltip title={t('pages.inbounds.clone')}>
+          <Button
+            size="small"
+            type="text"
+            style={ICON_BUTTON_STYLE}
+            icon={<CopyOutlined aria-hidden />}
+            aria-label={t('pages.inbounds.clone')}
+            onClick={() => onClone(email)}
+          />
+        </Tooltip>
+      )}
+      {can('client.delete') && (
+        <Tooltip title={t('delete')}>
+          <Button
+            size="small"
+            type="text"
+            danger
+            style={ICON_BUTTON_STYLE}
+            icon={<DeleteOutlined aria-hidden />}
+            aria-label={t('delete')}
+            onClick={() => onDelete(email)}
+          />
+        </Tooltip>
+      )}
     </Space>
   );
 });

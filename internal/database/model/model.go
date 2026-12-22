@@ -48,6 +48,11 @@ type User struct {
 	Username   string `json:"username"`
 	Password   string `json:"password"`
 	LoginEpoch int64  `json:"-" gorm:"default:0"`
+
+	Role        string   `json:"role" gorm:"not null;default:''"` // "owner", or empty for a restricted admin
+	Disabled    bool     `json:"disabled" gorm:"not null;default:false"`
+	Permissions []string `json:"permissions" gorm:"serializer:json;type:text"`
+	InboundIds  []int    `json:"inboundIds" gorm:"serializer:json;type:text;column:inbound_ids"`
 }
 
 // Inbound represents an Xray inbound configuration with traffic statistics and settings.

@@ -5,12 +5,15 @@ import { HttpUtil } from '@/utils';
 import { parseMsg } from '@/utils/zodValidate';
 import { NodeListSchema, NodeOverviewSchema } from '@/schemas/node';
 import type { NodeRecord } from '@/schemas/node';
+import { isRestrictedAdmin } from '@/lib/admin/access';
 import { keys } from '@/api/queryKeys';
 
 export type { NodeRecord };
 
 async function fetchNodeOverview() {
-  const msg = await HttpUtil.get('/panel/api/nodes/overview', undefined, { silent: true });
+  const msg = await HttpUtil.get('/panel/api/nodes/overview', undefined, {
+    silent: true,
+  });
   if (!msg.success || msg.obj == null) throw new Error(msg.msg || 'Failed to fetch node overview');
   return NodeOverviewSchema.parse(msg.obj);
 }
@@ -84,7 +87,9 @@ export function summarizeNodes(nodes: NodeRecord[]): NodeTotals {
 }
 
 async function fetchNodes(): Promise<NodeRecord[]> {
-  const msg = await HttpUtil.get('/panel/api/nodes/list', undefined, { silent: true });
+  const msg = await HttpUtil.get('/panel/api/nodes/list', undefined, {
+    silent: true,
+  });
   if (!msg?.success) throw new Error(msg?.msg || 'Failed to fetch nodes');
   const validated = parseMsg(msg, NodeListSchema, 'nodes/list');
   return Array.isArray(validated.obj) ? validated.obj : [];
@@ -94,6 +99,7 @@ export function useNodesQuery() {
   const query = useQuery({
     queryKey: keys.nodes.list(),
     queryFn: fetchNodes,
+    enabled: !isRestrictedAdmin(),
   });
 
   const nodes = useMemo(() => query.data ?? [], [query.data]);

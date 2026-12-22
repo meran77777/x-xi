@@ -1,4 +1,11 @@
 export const keys = {
+  admins: {
+    root: () => ['admins'] as const,
+    list: () => ['admins', 'list'] as const,
+  },
+  audit: {
+    list: (params: object) => ['audit', 'list', params] as const,
+  },
   server: {
     status: () => ['server', 'status'] as const,
     networkInterfaces: () => ['server', 'networkInterfaces'] as const,

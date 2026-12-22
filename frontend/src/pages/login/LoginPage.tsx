@@ -28,7 +28,7 @@ import { HttpUtil, LanguageManager } from '@/utils';
 import { FormField, rhfZodValidate } from '@/components/form/rhf';
 import { setMessageInstance } from '@/utils/messageBus';
 import { pauseAnimationsUntilLeave, themeModeKey, useTheme } from '@/hooks/useTheme';
-import { LoginFormSchema, TwoFactorCodeSchema, type LoginFormValues } from '@/schemas/login';
+import { LoginFormSchema, type LoginFormValues } from '@/schemas/login';
 import './LoginPage.css';
 
 type LoginForm = LoginFormValues;
@@ -93,17 +93,21 @@ export default function LoginPage() {
 
   const langMenuItems = useMemo(
     () =>
-      (LanguageManager.supportedLanguages as { value: string; name: string; icon: string }[]).map(
-        (l) => ({
-          key: l.value,
-          label: (
-            <Space size={8}>
-              <span aria-hidden="true">{l.icon}</span>
-              <span>{l.name}</span>
-            </Space>
-          ),
-        }),
-      ),
+      (
+        LanguageManager.supportedLanguages as {
+          value: string;
+          name: string;
+          icon: string;
+        }[]
+      ).map((l) => ({
+        key: l.value,
+        label: (
+          <Space size={8}>
+            <span aria-hidden="true">{l.icon}</span>
+            <span>{l.name}</span>
+          </Space>
+        ),
+      })),
     [],
   );
 
@@ -185,7 +189,9 @@ export default function LoginPage() {
                     <FormField
                       name="username"
                       label={t('username')}
-                      rules={{ validate: rhfZodValidate(LoginFormSchema.shape.username) }}
+                      rules={{
+                        validate: rhfZodValidate(LoginFormSchema.shape.username),
+                      }}
                     >
                       <Input
                         prefix={<UserOutlined aria-hidden />}
@@ -199,7 +205,9 @@ export default function LoginPage() {
                     <FormField
                       name="password"
                       label={t('password')}
-                      rules={{ validate: rhfZodValidate(LoginFormSchema.shape.password) }}
+                      rules={{
+                        validate: rhfZodValidate(LoginFormSchema.shape.password),
+                      }}
                     >
                       <Input.Password
                         prefix={<LockOutlined aria-hidden />}
@@ -213,7 +221,7 @@ export default function LoginPage() {
                       <FormField
                         name="twoFactorCode"
                         label={t('twoFactorCode')}
-                        rules={{ validate: rhfZodValidate(TwoFactorCodeSchema) }}
+                        extra={t('pages.admins.twoFactorHint')}
                       >
                         <Input
                           prefix={<KeyOutlined aria-hidden />}

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { HttpUtil } from '@/utils';
+import { isRestrictedAdmin } from '@/lib/admin/access';
 import { keys } from '@/api/queryKeys';
 
 export interface Fail2banStatus {
@@ -36,6 +37,7 @@ export function useFail2banStatusQuery() {
   const query = useQuery({
     queryKey: keys.server.fail2banStatus(),
     queryFn: fetchFail2banStatus,
+    enabled: !isRestrictedAdmin(),
     staleTime: 60_000,
   });
 

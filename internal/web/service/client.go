@@ -50,6 +50,8 @@ type ClientService struct {
 	MasterGuid string
 	// WriteOrigin specifies who initiated a client mutation for provenance transitions.
 	WriteOrigin ClientWriteOrigin
+	// OwnerUserID limits writes to this restricted admin's clients and claims new ones; 0 is unrestricted.
+	OwnerUserID int
 }
 
 // ErrClientNotInInbound is returned (wrapped) when a client cannot be located

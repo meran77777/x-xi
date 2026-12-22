@@ -132,7 +132,9 @@
     "themeLight": "Light",
     "themeDark": "Dark",
     "themeUltraDark": "Ultra Dark",
-    "themeSystem": "System"
+    "themeSystem": "System",
+    "admins": "Admins",
+    "audit": "Activity log"
   },
   "pages": {
     "login": {
@@ -2874,6 +2876,37 @@
       "routingScript": "Routing Script",
       "routingScriptDesc": "Path to a .lua file defining HandleRoute, absolute or relative to the Xray bin folder. The script then picks every route and Xray ignores all routing rules, the panel's api rule included: send the api inbound to the api outbound or traffic stats and live client changes stop. Xray will not start if the file is missing or invalid.",
       "routingScriptActive": "A routing script is set under {section}, so Xray ignores these rules."
+    },
+    "admins": {
+      "saved": "Saved",
+      "add": "Add admin",
+      "edit": "Edit admin",
+      "intro": "Each admin sees only their own clients and the inbounds you select. Nodes, hosts, Xray and panel settings stay with the main admin.",
+      "passwordKeep": "Leave empty to keep the current password.",
+      "passwordRule": "At least 8 characters.",
+      "permissions": "Permissions",
+      "permCreate": "Create clients",
+      "permEdit": "Edit and renew clients",
+      "permReset": "Reset traffic",
+      "permDelete": "Delete clients",
+      "inbounds": "Allowed inbounds",
+      "deleteConfirm": "Delete admin {name}?",
+      "deleteHint": "Their clients keep working and move to the main admin.",
+      "assign": "Assign to admin",
+      "mainAdmin": "Main admin",
+      "changePassword": "Change password",
+      "oldPassword": "Current password",
+      "newPassword": "New password",
+      "twoFactorHint": "Only the main admin needs this code."
+    },
+    "audit": {
+      "time": "Time",
+      "admin": "Admin",
+      "action": "Action",
+      "target": "Target",
+      "changes": "Changes",
+      "request": "Request",
+      "failedOnly": "Refused or failed only"
     }
   },
   "tgbot": {

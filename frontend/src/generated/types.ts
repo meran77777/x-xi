@@ -12,6 +12,15 @@ export type Protocol = string;
 export type ReplicaRetireConflict = string;
 export type Row = InboundSummaryRow;
 
+export interface AdminView {
+  clientCount: number;
+  disabled: boolean;
+  id: number;
+  inboundIds: number[];
+  permissions: string[];
+  username: string;
+}
+
 export interface AllSetting {
   clientTrafficAlertMB: number;
   clientTrafficAlertMinutes: number;
@@ -498,6 +507,35 @@ export interface AttachSelectionResult {
   attached: number;
   errors: number;
   skipped: number;
+}
+
+export interface AuditChange {
+  new: string;
+  old: string;
+  path: string;
+}
+
+export interface AuditLogPage {
+  items: AuditLogView[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+export interface AuditLogView {
+  action: string;
+  at: number;
+  changes: AuditChange[];
+  id: number;
+  ip: string;
+  message: string;
+  request: string;
+  success: boolean;
+  target: string;
+  token: string;
+  userId: number;
+  username: string;
+  via: string;
 }
 
 export interface Blocker {
@@ -1796,8 +1834,12 @@ export interface TuicServerSettings {
 }
 
 export interface User {
+  disabled: boolean;
   id: number;
+  inboundIds: number[];
   password: string;
+  permissions: string[];
+  role: string;
   username: string;
 }
 

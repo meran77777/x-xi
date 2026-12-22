@@ -281,6 +281,10 @@ func (s *ClientService) syncInboundDeltas(tx *gorm.DB, deltas []inboundClientDel
 		}
 	}
 
+	if err := s.requireOwnedClients(tx, existing); err != nil {
+		return err
+	}
+
 	owners, err := resolveTunnelClientOwners(tx, deltas, metaByInbound, existing, prune)
 	if err != nil {
 		return err
@@ -424,6 +428,9 @@ func (s *ClientService) syncInboundDeltas(tx *gorm.DB, deltas []inboundClientDel
 			if !wantEnable[i] {
 				disabledIDs = append(disabledIDs, rec.Id)
 			}
+		}
+		if err := s.claimClients(tx, toCreate); err != nil {
+			return err
 		}
 		for _, batch := range chunkInts(disabledIDs, sqlInChunk) {
 			if err := tx.Model(&model.ClientRecord{}).Where("id IN ?", batch).

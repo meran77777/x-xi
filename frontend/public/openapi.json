@@ -26,6 +26,55 @@
       }
     },
     "schemas": {
+      "AdminView": {
+        "properties": {
+          "clientCount": {
+            "example": 120,
+            "type": "integer"
+          },
+          "disabled": {
+            "example": false,
+            "type": "boolean"
+          },
+          "id": {
+            "example": 2,
+            "type": "integer"
+          },
+          "inboundIds": {
+            "example": [
+              3,
+              5
+            ],
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "permissions": {
+            "example": [
+              "client.create",
+              "client.edit"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "username": {
+            "example": "reseller1",
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientCount",
+          "disabled",
+          "id",
+          "inboundIds",
+          "permissions",
+          "username"
+        ],
+        "type": "object"
+      },
       "AllSetting": {
         "properties": {
           "clientTrafficAlertMB": {
@@ -2114,6 +2163,133 @@
           "attached",
           "errors",
           "skipped"
+        ],
+        "type": "object"
+      },
+      "AuditChange": {
+        "properties": {
+          "new": {
+            "example": "21474836480",
+            "type": "string"
+          },
+          "old": {
+            "example": "10737418240",
+            "type": "string"
+          },
+          "path": {
+            "example": "client#12.totalGB",
+            "type": "string"
+          }
+        },
+        "required": [
+          "new",
+          "old",
+          "path"
+        ],
+        "type": "object"
+      },
+      "AuditLogPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AuditLogView"
+            },
+            "type": "array"
+          },
+          "page": {
+            "example": 1,
+            "type": "integer"
+          },
+          "pageSize": {
+            "example": 25,
+            "type": "integer"
+          },
+          "total": {
+            "example": 1,
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "type": "object"
+      },
+      "AuditLogView": {
+        "description": "AuditLogView is a log row with its change list decoded.",
+        "properties": {
+          "action": {
+            "example": "POST /clients/update/:email",
+            "type": "string"
+          },
+          "at": {
+            "example": 1735689600000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/AuditChange"
+            },
+            "type": "array"
+          },
+          "id": {
+            "example": 42,
+            "format": "int64",
+            "type": "integer"
+          },
+          "ip": {
+            "example": "203.0.113.7",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "request": {
+            "example": "{}",
+            "type": "string"
+          },
+          "success": {
+            "example": true,
+            "type": "boolean"
+          },
+          "target": {
+            "example": "alice@example.com",
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "userId": {
+            "example": 2,
+            "type": "integer"
+          },
+          "username": {
+            "example": "reseller1",
+            "type": "string"
+          },
+          "via": {
+            "example": "panel",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "at",
+          "changes",
+          "id",
+          "ip",
+          "message",
+          "request",
+          "success",
+          "target",
+          "token",
+          "userId",
+          "username",
+          "via"
         ],
         "type": "object"
       },
@@ -7896,10 +8072,29 @@
       "User": {
         "description": "User represents a user account in the x-xi panel.",
         "properties": {
+          "disabled": {
+            "type": "boolean"
+          },
           "id": {
             "type": "integer"
           },
+          "inboundIds": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
           "password": {
+            "type": "string"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "role": {
+            "description": "\"owner\", or empty for a restricted admin",
             "type": "string"
           },
           "username": {
@@ -7907,8 +8102,12 @@
           }
         },
         "required": [
+          "disabled",
           "id",
+          "inboundIds",
           "password",
+          "permissions",
+          "role",
           "username"
         ],
         "type": "object"
@@ -8221,6 +8420,10 @@
     {
       "name": "Settings",
       "description": "Panel configuration and user credentials. All endpoints live under /panel/api/setting and require a logged-in session or Bearer token."
+    },
+    {
+      "name": "Admins and activity log",
+      "description": "Restricted admins and the record of what every admin changed. A restricted admin reaches only their own clients, the inbounds assigned to them, their password and their own log entries; every other route answers 403. API tokens act as the main admin."
     },
     {
       "name": "API Tokens",
@@ -21300,6 +21503,532 @@
                       "type": "string"
                     },
                     "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/admins/list": {
+      "get": {
+        "tags": [
+          "Admins and activity log"
+        ],
+        "summary": "List the restricted admins with their permissions, inbounds and client count.",
+        "operationId": "get_panel_api_admins_list",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdminView"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": [
+                    {
+                      "clientCount": 120,
+                      "disabled": false,
+                      "id": 2,
+                      "inboundIds": [
+                        3,
+                        5
+                      ],
+                      "permissions": [
+                        "client.create",
+                        "client.edit"
+                      ],
+                      "username": "reseller1"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/admins/add": {
+      "post": {
+        "tags": [
+          "Admins and activity log"
+        ],
+        "summary": "Create a restricted admin. Permissions: client.create, client.edit, client.reset, client.delete. Viewing their own clients is always allowed.",
+        "operationId": "post_panel_api_admins_add",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "description": "Unique sign-in name."
+                  },
+                  "password": {
+                    "type": "string",
+                    "description": "At least 8 characters."
+                  },
+                  "disabled": {
+                    "type": "boolean",
+                    "description": "Refuse sign-in."
+                  },
+                  "permissions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Granted permissions."
+                  },
+                  "inboundIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "description": "Inbounds the admin can attach clients to."
+                  }
+                },
+                "required": [
+                  "username",
+                  "password"
+                ]
+              },
+              "example": {
+                "username": "reseller1",
+                "password": "a-long-password",
+                "disabled": false,
+                "permissions": [
+                  "client.create",
+                  "client.edit"
+                ],
+                "inboundIds": [
+                  3,
+                  5
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "msg": "Saved",
+                  "obj": {
+                    "id": 2
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/admins/update/{id}": {
+      "post": {
+        "tags": [
+          "Admins and activity log"
+        ],
+        "summary": "Replace a restricted admin and end their sessions. An empty password keeps the current one.",
+        "operationId": "post_panel_api_admins_update_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Admin ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "description": "Unique sign-in name."
+                  },
+                  "password": {
+                    "type": "string",
+                    "description": "At least 8 characters."
+                  },
+                  "disabled": {
+                    "type": "boolean",
+                    "description": "Refuse sign-in."
+                  },
+                  "permissions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Granted permissions."
+                  },
+                  "inboundIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "description": "Inbounds the admin can attach clients to."
+                  }
+                },
+                "required": [
+                  "username",
+                  "password"
+                ]
+              },
+              "example": {
+                "username": "reseller1",
+                "password": "a-long-password",
+                "disabled": false,
+                "permissions": [
+                  "client.create",
+                  "client.edit"
+                ],
+                "inboundIds": [
+                  3,
+                  5
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/admins/del/{id}": {
+      "post": {
+        "tags": [
+          "Admins and activity log"
+        ],
+        "summary": "Delete a restricted admin. Their clients keep working and move to the main admin; their log entries stay.",
+        "operationId": "post_panel_api_admins_del_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Admin ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/admins/assignClients/{id}": {
+      "post": {
+        "tags": [
+          "Admins and activity log"
+        ],
+        "summary": "Move clients to an admin. ID 0 returns them to the main admin.",
+        "operationId": "post_panel_api_admins_assignClients_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Admin ID, or 0 for the main admin.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "emails": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Emails of the clients to move."
+                  }
+                },
+                "required": [
+                  "emails"
+                ]
+              },
+              "example": {
+                "emails": [
+                  "alice@example.com"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "msg": "Saved",
+                  "obj": {
+                    "missing": []
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/account/password": {
+      "post": {
+        "tags": [
+          "Admins and activity log"
+        ],
+        "summary": "Change the password of the signed-in restricted admin and end their other sessions. The main admin uses /panel/api/setting/updateUser.",
+        "operationId": "post_panel_api_account_password",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "oldPassword": {
+                    "type": "string",
+                    "description": "Current password."
+                  },
+                  "newPassword": {
+                    "type": "string",
+                    "description": "At least 8 characters."
+                  }
+                },
+                "required": [
+                  "oldPassword",
+                  "newPassword"
+                ]
+              },
+              "example": {
+                "oldPassword": "old-password",
+                "newPassword": "new-password"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/audit/list": {
+      "get": {
+        "tags": [
+          "Admins and activity log"
+        ],
+        "summary": "Page through the activity log, newest first. It holds every change made through the panel or the API and every refused attempt, for 365 days, with secrets masked. A restricted admin gets only their own entries.",
+        "operationId": "get_panel_api_audit_list",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number, from 1.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "Rows per page.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "required": false,
+            "description": "Only this admin.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Text in the username, token name, IP, action or target.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "failed",
+            "in": "query",
+            "required": false,
+            "description": "Only refused or failed requests.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "$ref": "#/components/schemas/AuditLogPage"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": {
+                    "items": [
+                      {
+                        "action": "POST /clients/update/:email",
+                        "at": 1735689600000,
+                        "changes": [
+                          {
+                            "new": "21474836480",
+                            "old": "10737418240",
+                            "path": "client#12.totalGB"
+                          }
+                        ],
+                        "id": 42,
+                        "ip": "203.0.113.7",
+                        "message": "",
+                        "request": "{}",
+                        "success": true,
+                        "target": "alice@example.com",
+                        "token": "",
+                        "userId": 2,
+                        "username": "reseller1",
+                        "via": "panel"
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 25,
+                    "total": 1
                   }
                 }
               }

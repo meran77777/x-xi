@@ -1,6 +1,7 @@
 package controller
 
 import (
+	"slices"
 	"strconv"
 
 	"github.com/mhsanaei/3x-ui/v3/internal/util/wirecodec/nodepb"
@@ -43,6 +44,19 @@ func (a *HostController) list(c *gin.Context) {
 	hosts, err := a.hostService.GetHosts()
 	if err != nil {
 		jsonMsg(c, I18nWeb(c, "pages.hosts.toasts.list"), err)
+		return
+	}
+	if user := restrictedUser(c); user != nil {
+		visible := hosts[:0]
+		for _, host := range hosts {
+			host.InboundIds = slices.DeleteFunc(slices.Clone(host.InboundIds), func(id int) bool {
+				return !slices.Contains(user.InboundIds, id)
+			})
+			if len(host.InboundIds) > 0 {
+				visible = append(visible, host)
+			}
+		}
+		jsonObj(c, visible, nil)
 		return
 	}
 	writeNodeObj(c, hosts, nil, func() *nodepb.Envelope {

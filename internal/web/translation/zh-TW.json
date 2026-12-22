@@ -132,7 +132,9 @@
     "themeLight": "淺色",
     "themeDark": "深色",
     "themeUltraDark": "極致深色",
-    "themeSystem": "跟隨系統"
+    "themeSystem": "跟隨系統",
+    "admins": "管理員",
+    "audit": "操作日誌"
   },
   "pages": {
     "login": {
@@ -2874,6 +2876,37 @@
       "dragToReorder": "拖曳以重新排列 {name}",
       "dialerProxyPlaceholder": "輸入用戶端出站標籤",
       "dialerProxyHint": "請輸入用戶端最終設定中的確切出站標籤。面板不會建立或驗證該出站。留空可取消設定。不受支援的訂閱格式或協定可能不會包含此選項。"
+    },
+    "admins": {
+      "saved": "已儲存",
+      "add": "新增管理員",
+      "edit": "編輯管理員",
+      "intro": "每個管理員只能看到自己的客戶端和您選擇的入站。節點、主機、Xray 和面板設定仍由主管理員管理。",
+      "passwordKeep": "留空則保留目前的密碼。",
+      "passwordRule": "至少 8 個字元。",
+      "permissions": "權限",
+      "permCreate": "建立客戶端",
+      "permEdit": "編輯和續期客戶端",
+      "permReset": "重設流量",
+      "permDelete": "刪除客戶端",
+      "inbounds": "允許的入站",
+      "deleteConfirm": "刪除管理員 {name}？",
+      "deleteHint": "其客戶端會繼續運作，並轉給主管理員。",
+      "assign": "指派給管理員",
+      "mainAdmin": "主管理員",
+      "changePassword": "變更密碼",
+      "oldPassword": "目前的密碼",
+      "newPassword": "新密碼",
+      "twoFactorHint": "只有主管理員需要此驗證碼。"
+    },
+    "audit": {
+      "time": "時間",
+      "admin": "管理員",
+      "action": "操作",
+      "target": "對象",
+      "changes": "變更",
+      "request": "請求",
+      "failedOnly": "僅顯示被拒絕或失敗的操作"
     }
   },
   "tgbot": {

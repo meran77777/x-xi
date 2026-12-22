@@ -50,6 +50,7 @@ import {
   TagsOutlined,
   TeamOutlined,
   UploadOutlined,
+  UserSwitchOutlined,
   UsergroupAddOutlined,
   UsergroupDeleteOutlined,
 } from '@ant-design/icons';
@@ -60,6 +61,7 @@ import { formatInboundLabel } from '@/lib/inbounds/label';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useWebSocket } from '@/hooks/useWebSocket';
 import { useClients } from '@/hooks/useClients';
+import { can, isRestrictedAdmin, type AdminPermission } from '@/lib/admin/access';
 import { useNodesQuery } from '@/api/queries/useNodesQuery';
 import { useHostsQuery } from '@/api/queries/useHostsQuery';
 import { useDatepicker } from '@/hooks/useDatepicker';
@@ -88,6 +90,7 @@ const ClientBulkAddModal = lazy(() => import('./ClientBulkAddModal'));
 const ClientBulkAdjustModal = lazy(() => import('./ClientBulkAdjustModal'));
 const FilterDrawer = lazy(() => import('./FilterDrawer'));
 const SubLinksModal = lazy(() => import('./SubLinksModal'));
+const AssignAdminModal = lazy(() => import('./AssignAdminModal'));
 const BulkAddToGroupModal = lazy(() => import('./BulkAddToGroupModal'));
 const BulkAttachInboundsModal = lazy(() => import('./BulkAttachInboundsModal'));
 const BulkDetachInboundsModal = lazy(() => import('./BulkDetachInboundsModal'));
@@ -104,6 +107,25 @@ import './ClientsPage.css';
 const FILTER_STATE_KEY = 'clientsFilterState';
 const DISABLED_PAGE_SIZE = 200;
 const DEFAULT_TABLE_PAGE_SIZE = 25;
+
+const MENU_ITEM_PERMISSIONS: Record<string, AdminPermission> = {
+  attach: 'client.edit',
+  detach: 'client.edit',
+  enable: 'client.edit',
+  disable: 'client.edit',
+  adjust: 'client.edit',
+  bulk: 'client.create',
+};
+
+// An item without a permission of its own acts on every client of the panel.
+function allowedMenuItems<T extends { key?: string }>(items: T[]): T[] {
+  if (!isRestrictedAdmin()) return items;
+  return items.filter(({ key }) => {
+    if (key === undefined) return false;
+    const permission = MENU_ITEM_PERMISSIONS[key];
+    return permission ? can(permission) : key === 'subLinks';
+  });
+}
 
 function UngroupIcon() {
   return (
@@ -419,6 +441,7 @@ export default function ClientsPage() {
   const [bulkAdjustOpen, setBulkAdjustOpen] = useState(false);
   const [subLinksOpen, setSubLinksOpen] = useState(false);
   const [bulkGroupOpen, setBulkGroupOpen] = useState(false);
+  const [assignOpen, setAssignOpen] = useState(false);
   const [bulkAttachOpen, setBulkAttachOpen] = useState(false);
   const [bulkDetachOpen, setBulkDetachOpen] = useState(false);
 
@@ -494,7 +517,12 @@ export default function ClientsPage() {
 
   // A filter or sort change returns to page 1 — otherwise an empty result set
   // on a high page number leaves the user staring at "no clients".
-  const [pagedFor, setPagedFor] = useState({ debouncedSearch, filters, sortColumn, sortOrder });
+  const [pagedFor, setPagedFor] = useState({
+    debouncedSearch,
+    filters,
+    sortColumn,
+    sortOrder,
+  });
   if (
     pagedFor.debouncedSearch !== debouncedSearch ||
     pagedFor.filters !== filters ||
@@ -739,7 +767,13 @@ export default function ClientsPage() {
               externalLinks: full.externalLinks,
               tunnelAllowedIPs: full.tunnelAllowedIPs,
             }
-          : { id, mode: 'add', client: null, cloneOf: full.client, attachedIds };
+          : {
+              id,
+              mode: 'add',
+              client: null,
+              cloneOf: full.client,
+              attachedIds,
+            };
 
       intent.active = id;
       setFormSession(nextSession);
@@ -953,7 +987,10 @@ export default function ClientsPage() {
           messageApi.warning(
             firstError
               ? `${t('pages.clients.toasts.importedMixed', { ok: created, failed: skipped.length })} — ${firstError}`
-              : t('pages.clients.toasts.importedMixed', { ok: created, failed: skipped.length }),
+              : t('pages.clients.toasts.importedMixed', {
+                  ok: created,
+                  failed: skipped.length,
+                }),
           );
         }
         return true;
@@ -1028,7 +1065,9 @@ export default function ClientsPage() {
     const emails = [...selectedRowKeys];
     if (emails.length === 0) return;
     modal.confirm({
-      title: t('pages.clients.bulkDeleteConfirmTitle', { count: emails.length }),
+      title: t('pages.clients.bulkDeleteConfirmTitle', {
+        count: emails.length,
+      }),
       content: t('pages.clients.bulkDeleteConfirmContent'),
       okText: t('delete'),
       okType: 'danger',
@@ -1134,6 +1173,7 @@ export default function ClientsPage() {
         render: (_v, record) => (
           <Switch
             checked={!!record.enable}
+            disabled={!can('client.edit')}
             size="small"
             loading={togglingEmail === record.email}
             aria-label={t('pages.clients.enabled')}
@@ -1200,7 +1240,11 @@ export default function ClientsPage() {
           if (!record.group) return <Typography.Text type="secondary">—</Typography.Text>;
           const isActive = filters.groups.includes(record.group);
           const filterByGroup = () => {
-            if (!isActive) setFilters({ ...filters, groups: [...filters.groups, record.group!] });
+            if (!isActive)
+              setFilters({
+                ...filters,
+                groups: [...filters.groups, record.group!],
+              });
           };
           return (
             <Tag
@@ -1478,6 +1522,7 @@ export default function ClientsPage() {
                             <Button
                               type="primary"
                               icon={<PlusOutlined aria-hidden />}
+                              disabled={!can('client.create')}
                               onClick={onAdd}
                               aria-label={t('pages.clients.addClients')}
                             >
@@ -1488,16 +1533,22 @@ export default function ClientsPage() {
                               color="blue"
                               closable
                               onClose={() => setSelectedRowKeys([])}
-                              style={{ marginInlineEnd: 0, padding: '4px 8px', fontSize: 13 }}
+                              style={{
+                                marginInlineEnd: 0,
+                                padding: '4px 8px',
+                                fontSize: 13,
+                              }}
                             >
-                              {t('pages.clients.selectedCount', { count: selectedRowKeys.length })}
+                              {t('pages.clients.selectedCount', {
+                                count: selectedRowKeys.length,
+                              })}
                             </Tag>
                           )}
                           <Dropdown
                             trigger={['click']}
                             placement="bottomRight"
                             menu={{
-                              items:
+                              items: allowedMenuItems(
                                 selectedRowKeys.length > 0
                                   ? [
                                       {
@@ -1525,6 +1576,12 @@ export default function ClientsPage() {
                                         label: t('pages.clients.ungroup'),
                                         danger: true,
                                         onClick: onBulkUngroup,
+                                      },
+                                      {
+                                        key: 'assignAdmin',
+                                        icon: <UserSwitchOutlined aria-hidden />,
+                                        label: t('pages.admins.assign'),
+                                        onClick: () => setAssignOpen(true),
                                       },
                                       { type: 'divider' as const },
                                       {
@@ -1594,6 +1651,7 @@ export default function ClientsPage() {
                                         onClick: onDeleteOrphans,
                                       },
                                     ],
+                              ),
                             }}
                           >
                             <Button icon={<MoreOutlined aria-hidden />} aria-label={t('more')}>
@@ -1603,6 +1661,7 @@ export default function ClientsPage() {
                           {selectedRowKeys.length > 0 && (
                             <Button
                               danger
+                              disabled={!can('client.delete')}
                               icon={<DeleteOutlined aria-hidden />}
                               onClick={onBulkDelete}
                               style={{ marginInlineStart: 'auto' }}
@@ -1669,7 +1728,10 @@ export default function ClientsPage() {
                         )}
                         {(activeCount > 0 || debouncedSearch.trim().length > 0) && (
                           <span className="filter-count">
-                            {t('pages.clients.showingCount', { shown: filtered, total })}
+                            {t('pages.clients.showingCount', {
+                              shown: filtered,
+                              total,
+                            })}
                           </span>
                         )}
                       </div>
@@ -1894,6 +1956,7 @@ export default function ClientsPage() {
                                       </Tooltip>
                                       <Switch
                                         checked={!!row.enable}
+                                        disabled={!can('client.edit')}
                                         size="small"
                                         loading={togglingEmail === row.email}
                                         aria-label={t('pages.clients.enabled')}
@@ -1914,45 +1977,61 @@ export default function ClientsPage() {
                                               ),
                                               onClick: () => onShowQr(row.email),
                                             },
-                                            {
-                                              key: 'reset',
-                                              label: (
-                                                <>
-                                                  <RetweetOutlined aria-hidden />{' '}
-                                                  {t('pages.inbounds.resetTraffic')}
-                                                </>
-                                              ),
-                                              onClick: () => onResetTraffic(row.email),
-                                            },
-                                            {
-                                              key: 'edit',
-                                              label: (
-                                                <>
-                                                  <EditOutlined aria-hidden /> {t('edit')}
-                                                </>
-                                              ),
-                                              onClick: () => onEdit(row.email),
-                                            },
-                                            {
-                                              key: 'clone',
-                                              label: (
-                                                <>
-                                                  <CopyOutlined aria-hidden />{' '}
-                                                  {t('pages.inbounds.clone')}
-                                                </>
-                                              ),
-                                              onClick: () => onClone(row.email),
-                                            },
-                                            {
-                                              key: 'delete',
-                                              danger: true,
-                                              label: (
-                                                <>
-                                                  <DeleteOutlined aria-hidden /> {t('delete')}
-                                                </>
-                                              ),
-                                              onClick: () => onDelete(row.email),
-                                            },
+                                            ...(can('client.reset')
+                                              ? [
+                                                  {
+                                                    key: 'reset',
+                                                    label: (
+                                                      <>
+                                                        <RetweetOutlined aria-hidden />{' '}
+                                                        {t('pages.inbounds.resetTraffic')}
+                                                      </>
+                                                    ),
+                                                    onClick: () => onResetTraffic(row.email),
+                                                  },
+                                                ]
+                                              : []),
+                                            ...(can('client.edit')
+                                              ? [
+                                                  {
+                                                    key: 'edit',
+                                                    label: (
+                                                      <>
+                                                        <EditOutlined aria-hidden /> {t('edit')}
+                                                      </>
+                                                    ),
+                                                    onClick: () => onEdit(row.email),
+                                                  },
+                                                ]
+                                              : []),
+                                            ...(can('client.create')
+                                              ? [
+                                                  {
+                                                    key: 'clone',
+                                                    label: (
+                                                      <>
+                                                        <CopyOutlined aria-hidden />{' '}
+                                                        {t('pages.inbounds.clone')}
+                                                      </>
+                                                    ),
+                                                    onClick: () => onClone(row.email),
+                                                  },
+                                                ]
+                                              : []),
+                                            ...(can('client.delete')
+                                              ? [
+                                                  {
+                                                    key: 'delete',
+                                                    danger: true,
+                                                    label: (
+                                                      <>
+                                                        <DeleteOutlined aria-hidden /> {t('delete')}
+                                                      </>
+                                                    ),
+                                                    onClick: () => onDelete(row.email),
+                                                  },
+                                                ]
+                                              : []),
                                           ],
                                         }}
                                       >
@@ -2080,6 +2159,14 @@ export default function ClientsPage() {
             onOpenChange={setSubLinksOpen}
           />
         </LazyMount>
+        <LazyMount when={assignOpen}>
+          <AssignAdminModal
+            open={assignOpen}
+            emails={[...selectedRowKeys]}
+            onClose={() => setAssignOpen(false)}
+            onAssigned={() => setSelectedRowKeys([])}
+          />
+        </LazyMount>
         <LazyMount when={bulkGroupOpen}>
           <BulkAddToGroupModal
             open={bulkGroupOpen}
@@ -2090,7 +2177,11 @@ export default function ClientsPage() {
               const msg = await bulkAddToGroup([...selectedRowKeys], group);
               if (msg?.success) {
                 setSelectedRowKeys([]);
-                return (msg.obj as { affected?: number } | undefined) ?? { affected: 0 };
+                return (
+                  (msg.obj as { affected?: number } | undefined) ?? {
+                    affected: 0,
+                  }
+                );
               }
               return null;
             }}

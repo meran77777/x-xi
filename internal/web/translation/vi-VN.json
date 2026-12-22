@@ -132,7 +132,9 @@
     "themeLight": "Sáng",
     "themeDark": "Tối",
     "themeUltraDark": "Siêu tối",
-    "themeSystem": "Hệ thống"
+    "themeSystem": "Hệ thống",
+    "admins": "Quản trị viên",
+    "audit": "Nhật ký hoạt động"
   },
   "pages": {
     "login": {
@@ -2874,6 +2876,37 @@
       "dragToReorder": "Kéo để sắp xếp lại {name}",
       "dialerProxyPlaceholder": "Nhập thẻ outbound phía máy khách",
       "dialerProxyHint": "Nhập chính xác thẻ outbound trong cấu hình cuối cùng của máy khách. Bảng điều khiển không tạo hoặc xác thực outbound này. Để trống để bỏ thiết lập. Định dạng đăng ký hoặc giao thức không được hỗ trợ có thể không mang theo tùy chọn này."
+    },
+    "admins": {
+      "saved": "Đã lưu",
+      "add": "Thêm quản trị viên",
+      "edit": "Sửa quản trị viên",
+      "intro": "Mỗi quản trị viên chỉ thấy khách hàng của mình và các inbound bạn chọn. Node, host, Xray và cài đặt bảng điều khiển vẫn thuộc quản trị viên chính.",
+      "passwordKeep": "Để trống để giữ mật khẩu hiện tại.",
+      "passwordRule": "Ít nhất 8 ký tự.",
+      "permissions": "Quyền",
+      "permCreate": "Tạo khách hàng",
+      "permEdit": "Sửa và gia hạn khách hàng",
+      "permReset": "Đặt lại lưu lượng",
+      "permDelete": "Xóa khách hàng",
+      "inbounds": "Inbound được phép",
+      "deleteConfirm": "Xóa quản trị viên {name}?",
+      "deleteHint": "Khách hàng của họ vẫn hoạt động và chuyển sang quản trị viên chính.",
+      "assign": "Gán cho quản trị viên",
+      "mainAdmin": "Quản trị viên chính",
+      "changePassword": "Đổi mật khẩu",
+      "oldPassword": "Mật khẩu hiện tại",
+      "newPassword": "Mật khẩu mới",
+      "twoFactorHint": "Chỉ quản trị viên chính cần mã này."
+    },
+    "audit": {
+      "time": "Thời gian",
+      "admin": "Quản trị viên",
+      "action": "Thao tác",
+      "target": "Đối tượng",
+      "changes": "Thay đổi",
+      "request": "Yêu cầu",
+      "failedOnly": "Chỉ mục bị từ chối hoặc thất bại"
     }
   },
   "tgbot": {
