@@ -322,6 +322,8 @@ export function useClients(options: UseClientsOptions = {}) {
       queryClient.invalidateQueries({ queryKey: keys.clients.root() }),
       invalidateInboundQueries(queryClient),
       queryClient.invalidateQueries({ queryKey: keys.xray.config() }),
+      // A create or an extension is a sale on the caller's account.
+      queryClient.invalidateQueries({ queryKey: keys.billing.root() }),
     ]);
   }, [queryClient]);
 

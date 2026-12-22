@@ -6,13 +6,16 @@ import (
 	htmlpkg "html"
 	"io/fs"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
 
 	"github.com/mhsanaei/3x-ui/v3/internal/config"
+	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
 	"github.com/mhsanaei/3x-ui/v3/internal/logger"
+	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/session"
 )
 
@@ -135,7 +138,7 @@ func serveDistPage(c *gin.Context, status int, name string) {
 		script += `;window.X_UI_CUR_VER=` + marshalJSString(config.GetPanelVersion())
 		script += `;window.X_UI_DB_TYPE=` + marshalJSString(config.GetDBKind())
 		if user := restrictedUser(c); user != nil {
-			account, _ := json.Marshal(gin.H{"username": user.Username, "permissions": append([]string{}, user.Permissions...)})
+			account, _ := json.Marshal(gin.H{"username": user.Username, "permissions": usablePermissions(user)})
 			script += `;window.X_UI_RESTRICTED_ADMIN=` + string(account)
 		}
 	}
@@ -152,4 +155,13 @@ func serveDistPage(c *gin.Context, status int, name string) {
 	c.Header("Expires", "0")
 	c.Header("Last-Modified", distPageBuildTime.UTC().Format(http.TimeFormat))
 	c.Data(status, "text/html; charset=utf-8", out)
+}
+
+// usablePermissions drops the traffic reset of a billed admin, which the API refuses.
+func usablePermissions(user *model.User) []string {
+	account, err := (&service.BillingService{}).Account(user.Id)
+	billed := err == nil && account.Billed
+	return slices.DeleteFunc(append([]string{}, user.Permissions...), func(permission string) bool {
+		return billed && permission == model.AdminPermClientReset
+	})
 }

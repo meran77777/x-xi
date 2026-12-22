@@ -250,10 +250,10 @@ func apiRoutes(t *testing.T) []apiRoute {
 }
 
 // adminRoutes pins the reach of a restricted admin: widening it must be a visible decision.
-var adminRoutes = regexp.MustCompile(`^(POST /account/password|GET /audit/list|GET /inbounds/options|GET /hosts/list|POST /setting/defaultSettings|` +
+var adminRoutes = regexp.MustCompile(`^(POST /account/password|GET /audit/list|GET /billing/(account|plans|transactions)|GET /inbounds/options|GET /hosts/list|POST /setting/defaultSettings|` +
 	`GET /clients/(list/paged|get|get/:email|traffic/:email|usageHistory/:email|links/:email|wireguardDevices|subLinks/:subId)|` +
 	`POST /clients/(onlines|renewalPreview|ips/:email|hwids/:email|subLinks/lookup|happLink/:id|add|bulkCreate|update|update/:email|:email/attach|:email/detach|:email/externalLinks|` +
-	`bulkAdjust|bulkEnable|bulkDisable|bulkAttach|bulkDetach|clearIps/:email|hwids/:email/:id/block|wireguardDevices|resetTraffic/:email|bulkResetTraffic|del|del/:email|bulkDel)|` +
+	`renew|bulkAdjust|bulkEnable|bulkDisable|bulkAttach|bulkDetach|clearIps/:email|hwids/:email/:id/block|wireguardDevices|resetTraffic/:email|bulkResetTraffic|del|del/:email|bulkDel)|` +
 	`DELETE /clients/(hwids/:email|hwids/:email/:id|wireguardDevices/:deviceId)|PUT /clients/wireguardDevices/limit|PATCH /clients/wireguardDevices/:deviceId)$`)
 
 func allowedForAdmins(r apiRoute) bool { return adminRoutes.MatchString(r.Method + " " + r.Path) }

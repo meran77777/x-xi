@@ -134,7 +134,8 @@
     "themeUltraDark": "Ultra Dark",
     "themeSystem": "System",
     "admins": "Admins",
-    "audit": "Activity log"
+    "audit": "Activity log",
+    "billing": "Finance"
   },
   "pages": {
     "login": {
@@ -2907,6 +2908,55 @@
       "changes": "Changes",
       "request": "Request",
       "failedOnly": "Refused or failed only"
+    },
+    "billing": {
+      "accounts": "Admin accounts",
+      "plans": "Plans",
+      "transactions": "Transactions",
+      "balance": "Balance",
+      "credit": "Available credit",
+      "debtLimit": "Debt limit",
+      "debtLimitHint": "0 allows prepaid sales only.",
+      "billed": "Charge this admin",
+      "billedHint": "When off, sales are recorded at no cost.",
+      "customSales": "Allow any traffic and duration",
+      "customSalesHint": "When off, the admin can sell plans only.",
+      "pricePerGB": "Price per GB",
+      "pricePerDay": "Price per day",
+      "prices": "Set prices",
+      "sales": "Sales",
+      "payments": "Payments",
+      "addEntry": "Record payment",
+      "amount": "Amount",
+      "adjustmentHint": "A negative amount takes money from the balance.",
+      "note": "Note",
+      "kind": "Type",
+      "client": "Client",
+      "sold": "Sold",
+      "days": "{count} days",
+      "toman": "{amount} toman",
+      "currency": "toman",
+      "currencyNote": "All amounts are in toman.",
+      "addPlan": "Add plan",
+      "editPlan": "Edit plan",
+      "deletePlan": "Delete plan {name}?",
+      "planName": "Plan name",
+      "planDays": "Days (0 = unlimited)",
+      "planGB": "Traffic in GB (0 = unlimited)",
+      "price": "Price",
+      "plan": "Plan",
+      "custom": "Custom",
+      "renew": "Renew",
+      "renewHint": "Time is added from now or from the expiry, whichever is later. Traffic is added to what is left.",
+      "insufficient": "Not enough credit",
+      "plansOnly": "Your account can sell plans only.",
+      "unlimitedRefused": "Set a traffic limit and an expiry, or choose a plan.",
+      "kinds": {
+        "create": "Creation",
+        "renew": "Renewal",
+        "payment": "Payment",
+        "adjustment": "Correction"
+      }
     }
   },
   "tgbot": {

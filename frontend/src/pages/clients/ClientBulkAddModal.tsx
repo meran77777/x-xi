@@ -19,6 +19,9 @@ import type { Dayjs } from 'dayjs';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 
 import { isRestrictedAdmin } from '@/lib/admin/access';
+import { useBillingPlans, useOwnBillingAccount } from '@/api/queries/useBilling';
+import { PlanSelect, SaleQuote } from '@/components/billing';
+import { saleOf } from '@/lib/billing/sale';
 import { RandomUtil, SizeFormatter } from '@/utils';
 import { formatInboundLabel } from '@/lib/inbounds/label';
 import { TLS_FLOW_CONTROL, TRAFFIC_RESETS } from '@/schemas/primitives';
@@ -104,6 +107,13 @@ export default function ClientBulkAddModal({
   });
   const [delayedStart, setDelayedStart] = useState(false);
   const [saving, setSaving] = useState(false);
+  const billed = !!useOwnBillingAccount().data?.billed;
+  const { data: plans = [] } = useBillingPlans();
+  const [planId, setPlanId] = useState(0);
+  const plan = plans.find((p) => p.id === planId);
+  const totalGB = useWatch({ control: methods.control, name: 'totalGB' });
+  const quantity = useWatch({ control: methods.control, name: 'quantity' });
+  const lastNum = useWatch({ control: methods.control, name: 'lastNum' });
   const fail2ban = useFail2banStatusQuery();
   const limitIpDisabled = !fail2ban.usable;
   const limitIpNotice = getLimitIpNotice(fail2ban, t);
@@ -114,6 +124,7 @@ export default function ClientBulkAddModal({
     if (open) {
       methods.reset(EMPTY);
       setDelayedStart(false);
+      setPlanId(0);
     }
   }
 
@@ -202,6 +213,7 @@ export default function ClientBulkAddModal({
       const subIdPrefix = emails.length > 1 ? current.subId : '';
       const payloads = emails.map((email) => ({
         subIdPrefix: subIdPrefix || undefined,
+        planId: plan?.id,
         client: {
           email,
           subId: subIdPrefix ? '' : current.subId || RandomUtil.randomLowerAndNum(16),
@@ -211,8 +223,9 @@ export default function ClientBulkAddModal({
             : RandomUtil.randomLowerAndNum(16),
           auth: RandomUtil.randomLowerAndNum(16),
           flow: showFlow ? current.flow || '' : '',
-          totalGB: Math.round((current.totalGB || 0) * SizeFormatter.ONE_GB),
-          expiryTime: current.expiryTime,
+          // The server fills in a plan's traffic and days; a negative expiry starts on first use.
+          totalGB: plan ? 0 : Math.round((current.totalGB || 0) * SizeFormatter.ONE_GB),
+          expiryTime: plan ? (delayedStart ? -1 : 0) : current.expiryTime,
           reset: Number(current.reset) || 0,
           resetDay: Number(current.resetDay) || 0,
           resetWeekday: Number(current.resetWeekday) || 0,
@@ -251,6 +264,12 @@ export default function ClientBulkAddModal({
       setSaving(false);
     }
   }
+
+  const nextLimits = {
+    totalGB: Math.round((totalGB || 0) * SizeFormatter.ONE_GB),
+    expiryTime,
+  };
+  const saleAt = (now: number) => saleOf(null, nextLimits, now);
 
   return (
     <>
@@ -414,14 +433,22 @@ export default function ClientBulkAddModal({
               </Tooltip>
             </Form.Item>
 
-            <FormField
-              name="totalGB"
-              label={t('pages.clients.totalGB')}
-              tooltip={t('pages.clients.totalGBDesc')}
-              transform={{ output: (v) => Number(v) || 0 }}
-            >
-              <InputNumber min={0} step={1} />
-            </FormField>
+            {plans.length > 0 && (
+              <Form.Item label={t('pages.billing.plan')} htmlFor={`${uid}-plan`}>
+                <PlanSelect id={`${uid}-plan`} plans={plans} value={planId} onChange={setPlanId} />
+              </Form.Item>
+            )}
+
+            {!plan && (
+              <FormField
+                name="totalGB"
+                label={t('pages.clients.totalGB')}
+                tooltip={t('pages.clients.totalGBDesc')}
+                transform={{ output: (v) => Number(v) || 0 }}
+              >
+                <InputNumber min={0} step={1} />
+              </FormField>
+            )}
 
             <Form.Item label={t('pages.clients.delayedStart')} htmlFor={`${uid}-delayed-start`}>
               <Switch
@@ -434,7 +461,7 @@ export default function ClientBulkAddModal({
               />
             </Form.Item>
 
-            {delayedStart ? (
+            {plan ? null : delayedStart ? (
               <Form.Item label={t('pages.clients.expireDays')} htmlFor={`${uid}-expire-days`}>
                 <InputNumber
                   id={`${uid}-expire-days`}
@@ -453,31 +480,45 @@ export default function ClientBulkAddModal({
               </Form.Item>
             )}
 
-            <ClientRenewalFields
-              active={open}
-              delayedStart={delayedStart}
-              expiryTime={expiryTime}
-              bulk
-              setExpiry={(expiry) => methods.setValue('expiryTime', expiry)}
-            />
+            {!billed && (
+              <>
+                <ClientRenewalFields
+                  active={open}
+                  delayedStart={delayedStart}
+                  expiryTime={expiryTime}
+                  bulk
+                  setExpiry={(expiry) => methods.setValue('expiryTime', expiry)}
+                />
 
-            <FormField name="trafficReset" label={t('pages.inbounds.periodicTrafficResetTitle')}>
-              <Select
-                options={TRAFFIC_RESETS.map((r) => ({
-                  value: r,
-                  label: t(`pages.inbounds.periodicTrafficReset.${r}`),
-                }))}
+                <FormField
+                  name="trafficReset"
+                  label={t('pages.inbounds.periodicTrafficResetTitle')}
+                >
+                  <Select
+                    options={TRAFFIC_RESETS.map((r) => ({
+                      value: r,
+                      label: t(`pages.inbounds.periodicTrafficReset.${r}`),
+                    }))}
+                  />
+                </FormField>
+
+                {trafficReset === 'monthly' && (
+                  <FormField
+                    name="trafficResetDay"
+                    label={t('pages.inbounds.periodicTrafficResetDay')}
+                    transform={{ output: (v) => Number(v) || 1 }}
+                  >
+                    <InputNumber min={1} max={31} />
+                  </FormField>
+                )}
+              </>
+            )}
+            {open && (
+              <SaleQuote
+                saleAt={saleAt}
+                plan={plan}
+                count={Math.max(emailMethod > 1 ? lastNum - firstNum + 1 : quantity, 1)}
               />
-            </FormField>
-
-            {trafficReset === 'monthly' && (
-              <FormField
-                name="trafficResetDay"
-                label={t('pages.inbounds.periodicTrafficResetDay')}
-                transform={{ output: (v) => Number(v) || 1 }}
-              >
-                <InputNumber min={1} max={31} />
-              </FormField>
             )}
           </Form>
         </FormProvider>

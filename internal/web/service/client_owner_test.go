@@ -15,6 +15,11 @@ import (
 func TestRestrictedWriteCannotTakeOverAClient(t *testing.T) {
 	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-xi.db"))
 	db := database.GetDB()
+	for id, name := range map[int]string{2: "alice", 3: "bob"} {
+		if err := db.Create(&model.User{Id: id, Username: name, Password: "x", Role: "admin"}).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
 	for i, tag := range []string{"a", "b"} {
 		if err := db.Create(&model.Inbound{Tag: tag, Port: 22001 + i, Protocol: model.VLESS, Settings: `{"clients":[]}`}).Error; err != nil {
 			t.Fatal(err)

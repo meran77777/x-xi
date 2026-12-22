@@ -6,6 +6,13 @@ export const keys = {
   audit: {
     list: (params: object) => ['audit', 'list', params] as const,
   },
+  billing: {
+    root: () => ['billing'] as const,
+    account: () => ['billing', 'account'] as const,
+    accounts: () => ['billing', 'accounts'] as const,
+    plans: () => ['billing', 'plans'] as const,
+    transactions: (params: object) => ['billing', 'transactions', params] as const,
+  },
   server: {
     status: () => ['server', 'status'] as const,
     networkInterfaces: () => ['server', 'networkInterfaces'] as const,

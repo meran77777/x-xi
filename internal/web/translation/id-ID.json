@@ -134,7 +134,8 @@
     "themeUltraDark": "Gelap Ultra",
     "themeSystem": "Sistem",
     "admins": "Admin",
-    "audit": "Log aktivitas"
+    "audit": "Log aktivitas",
+    "billing": "Keuangan"
   },
   "pages": {
     "login": {
@@ -2907,6 +2908,55 @@
       "changes": "Perubahan",
       "request": "Permintaan",
       "failedOnly": "Hanya yang ditolak atau gagal"
+    },
+    "billing": {
+      "accounts": "Akun admin",
+      "plans": "Paket",
+      "transactions": "Transaksi",
+      "balance": "Saldo",
+      "credit": "Kredit tersedia",
+      "debtLimit": "Batas utang",
+      "debtLimitHint": "0 hanya mengizinkan penjualan prabayar.",
+      "billed": "Tagih admin ini",
+      "billedHint": "Jika nonaktif, penjualan dicatat tanpa biaya.",
+      "customSales": "Izinkan trafik dan durasi bebas",
+      "customSalesHint": "Jika nonaktif, admin hanya dapat menjual paket.",
+      "pricePerGB": "Harga per GB",
+      "pricePerDay": "Harga per hari",
+      "prices": "Atur harga",
+      "sales": "Penjualan",
+      "payments": "Pembayaran",
+      "addEntry": "Catat pembayaran",
+      "amount": "Jumlah",
+      "adjustmentHint": "Jumlah negatif mengurangi saldo.",
+      "note": "Catatan",
+      "kind": "Jenis",
+      "client": "Klien",
+      "sold": "Terjual",
+      "days": "{count} hari",
+      "toman": "{amount} toman",
+      "currency": "toman",
+      "currencyNote": "Semua jumlah dalam toman.",
+      "addPlan": "Tambah paket",
+      "editPlan": "Edit paket",
+      "deletePlan": "Hapus paket {name}?",
+      "planName": "Nama paket",
+      "planDays": "Hari (0 = tak terbatas)",
+      "planGB": "Trafik dalam GB (0 = tak terbatas)",
+      "price": "Harga",
+      "plan": "Paket",
+      "custom": "Kustom",
+      "renew": "Perpanjang",
+      "renewHint": "Waktu ditambahkan dari sekarang atau dari masa berlaku, mana yang lebih akhir. Trafik ditambahkan ke sisa.",
+      "insufficient": "Kredit tidak cukup",
+      "plansOnly": "Akun Anda hanya dapat menjual paket.",
+      "unlimitedRefused": "Tetapkan batas trafik dan masa berlaku, atau pilih paket.",
+      "kinds": {
+        "create": "Pembuatan",
+        "renew": "Perpanjangan",
+        "payment": "Pembayaran",
+        "adjustment": "Koreksi"
+      }
     }
   },
   "tgbot": {

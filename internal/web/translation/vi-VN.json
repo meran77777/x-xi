@@ -134,7 +134,8 @@
     "themeUltraDark": "Siêu tối",
     "themeSystem": "Hệ thống",
     "admins": "Quản trị viên",
-    "audit": "Nhật ký hoạt động"
+    "audit": "Nhật ký hoạt động",
+    "billing": "Tài chính"
   },
   "pages": {
     "login": {
@@ -2907,6 +2908,55 @@
       "changes": "Thay đổi",
       "request": "Yêu cầu",
       "failedOnly": "Chỉ mục bị từ chối hoặc thất bại"
+    },
+    "billing": {
+      "accounts": "Tài khoản quản trị viên",
+      "plans": "Gói",
+      "transactions": "Giao dịch",
+      "balance": "Số dư",
+      "credit": "Tín dụng khả dụng",
+      "debtLimit": "Hạn mức nợ",
+      "debtLimitHint": "0 chỉ cho phép bán trả trước.",
+      "billed": "Tính phí quản trị viên này",
+      "billedHint": "Khi tắt, các lần bán được ghi lại miễn phí.",
+      "customSales": "Cho phép lưu lượng và thời hạn tùy ý",
+      "customSalesHint": "Khi tắt, quản trị viên chỉ có thể bán gói.",
+      "pricePerGB": "Giá mỗi GB",
+      "pricePerDay": "Giá mỗi ngày",
+      "prices": "Đặt giá",
+      "sales": "Doanh số",
+      "payments": "Thanh toán",
+      "addEntry": "Ghi nhận thanh toán",
+      "amount": "Số tiền",
+      "adjustmentHint": "Số tiền âm sẽ trừ vào số dư.",
+      "note": "Ghi chú",
+      "kind": "Loại",
+      "client": "Khách hàng",
+      "sold": "Đã bán",
+      "days": "{count} ngày",
+      "toman": "{amount} toman",
+      "currency": "toman",
+      "currencyNote": "Mọi số tiền tính bằng toman.",
+      "addPlan": "Thêm gói",
+      "editPlan": "Sửa gói",
+      "deletePlan": "Xóa gói {name}?",
+      "planName": "Tên gói",
+      "planDays": "Số ngày (0 = không giới hạn)",
+      "planGB": "Lưu lượng GB (0 = không giới hạn)",
+      "price": "Giá",
+      "plan": "Gói",
+      "custom": "Tùy chỉnh",
+      "renew": "Gia hạn",
+      "renewHint": "Thời gian được cộng từ bây giờ hoặc từ ngày hết hạn, tùy cái nào muộn hơn. Lưu lượng được cộng vào phần còn lại.",
+      "insufficient": "Không đủ tín dụng",
+      "plansOnly": "Tài khoản của bạn chỉ có thể bán gói.",
+      "unlimitedRefused": "Đặt giới hạn lưu lượng và ngày hết hạn, hoặc chọn một gói.",
+      "kinds": {
+        "create": "Tạo mới",
+        "renew": "Gia hạn",
+        "payment": "Thanh toán",
+        "adjustment": "Điều chỉnh"
+      }
     }
   },
   "tgbot": {

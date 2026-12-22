@@ -45,6 +45,9 @@ func run(root, outDir string) error {
 				"SubBalancer",
 				"ClientTrafficWindow",
 				"ClientChangeLog",
+				"BillingAccount",
+				"BillingPlan",
+				"BillingTransaction",
 			),
 			AliasAllow: setOf("Protocol"),
 			Overrides: map[string][]walkOverride{
@@ -133,6 +136,8 @@ func run(root, outDir string) error {
 				"AuditChange",
 				"AuditLogView",
 				"AuditLogPage",
+				"BillingAccountView",
+				"BillingTransactionPage",
 				"InboundTagChangeCheck",
 				"InboundMovePreview",
 				"InboundMoveStatus",

@@ -134,7 +134,8 @@
     "themeUltraDark": "Ultra escuro",
     "themeSystem": "Sistema",
     "admins": "Administradores",
-    "audit": "Registro de atividades"
+    "audit": "Registro de atividades",
+    "billing": "Finanças"
   },
   "pages": {
     "login": {
@@ -2907,6 +2908,55 @@
       "changes": "Alterações",
       "request": "Solicitação",
       "failedOnly": "Somente recusadas ou com falha"
+    },
+    "billing": {
+      "accounts": "Contas de administradores",
+      "plans": "Planos",
+      "transactions": "Transações",
+      "balance": "Saldo",
+      "credit": "Crédito disponível",
+      "debtLimit": "Limite de dívida",
+      "debtLimitHint": "0 permite apenas vendas pré-pagas.",
+      "billed": "Cobrar deste administrador",
+      "billedHint": "Se desativado, as vendas são registradas sem custo.",
+      "customSales": "Permitir qualquer tráfego e duração",
+      "customSalesHint": "Se desativado, o administrador só pode vender planos.",
+      "pricePerGB": "Preço por GB",
+      "pricePerDay": "Preço por dia",
+      "prices": "Definir preços",
+      "sales": "Vendas",
+      "payments": "Pagamentos",
+      "addEntry": "Registrar pagamento",
+      "amount": "Valor",
+      "adjustmentHint": "Um valor negativo retira dinheiro do saldo.",
+      "note": "Observação",
+      "kind": "Tipo",
+      "client": "Cliente",
+      "sold": "Vendido",
+      "days": "{count} dias",
+      "toman": "{amount} tomans",
+      "currency": "tomans",
+      "currencyNote": "Todos os valores estão em tomans.",
+      "addPlan": "Adicionar plano",
+      "editPlan": "Editar plano",
+      "deletePlan": "Excluir o plano {name}?",
+      "planName": "Nome do plano",
+      "planDays": "Dias (0 = ilimitado)",
+      "planGB": "Tráfego em GB (0 = ilimitado)",
+      "price": "Preço",
+      "plan": "Plano",
+      "custom": "Personalizado",
+      "renew": "Renovar",
+      "renewHint": "O tempo é somado a partir de agora ou do vencimento, o que for mais tarde. O tráfego é somado ao restante.",
+      "insufficient": "Crédito insuficiente",
+      "plansOnly": "Sua conta só pode vender planos.",
+      "unlimitedRefused": "Defina um limite de tráfego e um vencimento, ou escolha um plano.",
+      "kinds": {
+        "create": "Criação",
+        "renew": "Renovação",
+        "payment": "Pagamento",
+        "adjustment": "Correção"
+      }
     }
   },
   "tgbot": {

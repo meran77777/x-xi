@@ -393,6 +393,7 @@ func (s *ClientService) syncInboundDeltas(tx *gorm.DB, deltas []inboundClientDel
 	}
 
 	var rotatedSubIDs []string
+	var sold []clientChange
 	for _, email := range touchedExisting {
 		row := existing[email]
 		if reflect.DeepEqual(*row, beforeByEmail[email]) {
@@ -410,6 +411,8 @@ func (s *ClientService) syncInboundDeltas(tx *gorm.DB, deltas []inboundClientDel
 		if err := save.Save(row).Error; err != nil {
 			return err
 		}
+		before := beforeByEmail[email]
+		sold = append(sold, clientChange{before: &before, after: row})
 	}
 
 	if len(toCreate) > 0 {
@@ -428,6 +431,7 @@ func (s *ClientService) syncInboundDeltas(tx *gorm.DB, deltas []inboundClientDel
 			if !wantEnable[i] {
 				disabledIDs = append(disabledIDs, rec.Id)
 			}
+			sold = append(sold, clientChange{after: rec})
 		}
 		if err := s.claimClients(tx, toCreate); err != nil {
 			return err
@@ -438,6 +442,9 @@ func (s *ClientService) syncInboundDeltas(tx *gorm.DB, deltas []inboundClientDel
 				return err
 			}
 		}
+	}
+	if err := s.recordSales(tx, sold); err != nil {
+		return err
 	}
 	if len(rotatedSubIDs) > 0 {
 		var err error

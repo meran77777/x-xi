@@ -167,7 +167,8 @@ func (s *AdminService) Update(id int, req AdminRequest) error {
 	})
 }
 
-// Delete removes the admin; its clients keep working and return to the main admin.
+// Delete removes the admin and its balance; its clients keep working and return to the
+// main admin, and the recorded transactions stay.
 func (s *AdminService) Delete(id int) error {
 	return database.GetDB().Transaction(func(tx *gorm.DB) error {
 		user, err := restrictedAdmin(tx, id)
@@ -175,6 +176,9 @@ func (s *AdminService) Delete(id int) error {
 			return err
 		}
 		if err := tx.Where("user_id = ?", id).Delete(&model.ClientOwner{}).Error; err != nil {
+			return err
+		}
+		if err := tx.Where("user_id = ?", id).Delete(&model.BillingAccount{}).Error; err != nil {
 			return err
 		}
 		return tx.Delete(user).Error

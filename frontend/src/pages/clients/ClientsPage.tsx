@@ -36,6 +36,7 @@ import {
   DownloadOutlined,
   CopyOutlined,
   EditOutlined,
+  FieldTimeOutlined,
   FilterOutlined,
   InfoCircleOutlined,
   LinkOutlined,
@@ -90,6 +91,7 @@ const ClientBulkAddModal = lazy(() => import('./ClientBulkAddModal'));
 const ClientBulkAdjustModal = lazy(() => import('./ClientBulkAdjustModal'));
 const FilterDrawer = lazy(() => import('./FilterDrawer'));
 const SubLinksModal = lazy(() => import('./SubLinksModal'));
+const RenewModal = lazy(() => import('./RenewModal'));
 const AssignAdminModal = lazy(() => import('./AssignAdminModal'));
 const BulkAddToGroupModal = lazy(() => import('./BulkAddToGroupModal'));
 const BulkAttachInboundsModal = lazy(() => import('./BulkAttachInboundsModal'));
@@ -114,6 +116,7 @@ const MENU_ITEM_PERMISSIONS: Record<string, AdminPermission> = {
   enable: 'client.edit',
   disable: 'client.edit',
   adjust: 'client.edit',
+  renew: 'client.edit',
   bulk: 'client.create',
 };
 
@@ -442,6 +445,17 @@ export default function ClientsPage() {
   const [subLinksOpen, setSubLinksOpen] = useState(false);
   const [bulkGroupOpen, setBulkGroupOpen] = useState(false);
   const [assignOpen, setAssignOpen] = useState(false);
+  const [renewing, setRenewing] = useState<{ session: number; open: boolean; emails: string[] }>({
+    session: 0,
+    open: false,
+    emails: [],
+  });
+  const startRenewal = useCallback(
+    (emails: string[]) =>
+      setRenewing((prev) => ({ session: prev.session + 1, open: true, emails })),
+    [],
+  );
+  const onRenew = useCallback((email: string) => startRenewal([email]), [startRenewal]);
   const [bulkAttachOpen, setBulkAttachOpen] = useState(false);
   const [bulkDetachOpen, setBulkDetachOpen] = useState(false);
 
@@ -1160,6 +1174,7 @@ export default function ClientsPage() {
             onShowQr={onShowQr}
             onShowInfo={onShowInfo}
             onResetTraffic={onResetTraffic}
+            onRenew={onRenew}
             onEdit={onEdit}
             onClone={onClone}
             onDelete={onDelete}
@@ -1598,6 +1613,12 @@ export default function ClientsPage() {
                                         onClick: () => onBulkSetEnable(false),
                                       },
                                       {
+                                        key: 'renew',
+                                        icon: <FieldTimeOutlined aria-hidden />,
+                                        label: t('pages.billing.renew'),
+                                        onClick: () => startRenewal([...selectedRowKeys]),
+                                      },
+                                      {
                                         key: 'adjust',
                                         icon: <ClockCircleOutlined aria-hidden />,
                                         label: t('pages.clients.adjust'),
@@ -1994,6 +2015,16 @@ export default function ClientsPage() {
                                             ...(can('client.edit')
                                               ? [
                                                   {
+                                                    key: 'renew',
+                                                    label: (
+                                                      <>
+                                                        <FieldTimeOutlined aria-hidden />{' '}
+                                                        {t('pages.billing.renew')}
+                                                      </>
+                                                    ),
+                                                    onClick: () => onRenew(row.email),
+                                                  },
+                                                  {
                                                     key: 'edit',
                                                     label: (
                                                       <>
@@ -2091,7 +2122,7 @@ export default function ClientsPage() {
             tgBotEnable={tgBotEnable}
             groups={allGroups}
             save={onSave}
-            resetTraffic={resetTraffic}
+            resetTraffic={can('client.reset') ? resetTraffic : undefined}
             onOpenChange={onFormOpenChange}
           />
         </LazyMount>
@@ -2157,6 +2188,15 @@ export default function ClientsPage() {
             clients={selectedClients}
             subSettings={subSettings}
             onOpenChange={setSubLinksOpen}
+          />
+        </LazyMount>
+        <LazyMount when={renewing.open}>
+          <RenewModal
+            key={renewing.session}
+            open={renewing.open}
+            emails={renewing.emails}
+            onClose={() => setRenewing((prev) => ({ ...prev, open: false }))}
+            onRenewed={() => setSelectedRowKeys([])}
           />
         </LazyMount>
         <LazyMount when={assignOpen}>

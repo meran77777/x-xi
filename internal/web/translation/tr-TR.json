@@ -134,7 +134,8 @@
     "themeUltraDark": "Ultra koyu",
     "themeSystem": "Sistem",
     "admins": "Yöneticiler",
-    "audit": "Etkinlik günlüğü"
+    "audit": "Etkinlik günlüğü",
+    "billing": "Finans"
   },
   "pages": {
     "login": {
@@ -2907,6 +2908,55 @@
       "changes": "Değişiklikler",
       "request": "İstek",
       "failedOnly": "Yalnızca reddedilen veya başarısız olanlar"
+    },
+    "billing": {
+      "accounts": "Yönetici hesapları",
+      "plans": "Paketler",
+      "transactions": "İşlemler",
+      "balance": "Bakiye",
+      "credit": "Kullanılabilir kredi",
+      "debtLimit": "Borç limiti",
+      "debtLimitHint": "0 yalnızca ön ödemeli satışa izin verir.",
+      "billed": "Bu yöneticiyi ücretlendir",
+      "billedHint": "Kapalıysa satışlar ücretsiz kaydedilir.",
+      "customSales": "Her trafik ve süreye izin ver",
+      "customSalesHint": "Kapalıysa yönetici yalnızca paket satabilir.",
+      "pricePerGB": "GB başına fiyat",
+      "pricePerDay": "Gün başına fiyat",
+      "prices": "Fiyatları belirle",
+      "sales": "Satışlar",
+      "payments": "Ödemeler",
+      "addEntry": "Ödeme kaydet",
+      "amount": "Tutar",
+      "adjustmentHint": "Negatif tutar bakiyeden düşülür.",
+      "note": "Not",
+      "kind": "Tür",
+      "client": "İstemci",
+      "sold": "Satılan",
+      "days": "{count} gün",
+      "toman": "{amount} tümen",
+      "currency": "tümen",
+      "currencyNote": "Tüm tutarlar tümen cinsindendir.",
+      "addPlan": "Paket ekle",
+      "editPlan": "Paketi düzenle",
+      "deletePlan": "{name} paketi silinsin mi?",
+      "planName": "Paket adı",
+      "planDays": "Gün (0 = sınırsız)",
+      "planGB": "GB cinsinden trafik (0 = sınırsız)",
+      "price": "Fiyat",
+      "plan": "Paket",
+      "custom": "Özel",
+      "renew": "Yenile",
+      "renewHint": "Süre, şimdi veya bitiş tarihinden hangisi daha geçse ondan eklenir. Trafik kalana eklenir.",
+      "insufficient": "Yetersiz kredi",
+      "plansOnly": "Hesabınız yalnızca paket satabilir.",
+      "unlimitedRefused": "Trafik limiti ve bitiş tarihi belirleyin veya bir paket seçin.",
+      "kinds": {
+        "create": "Oluşturma",
+        "renew": "Yenileme",
+        "payment": "Ödeme",
+        "adjustment": "Düzeltme"
+      }
     }
   },
   "tgbot": {

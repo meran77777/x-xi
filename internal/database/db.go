@@ -111,6 +111,9 @@ func allModels() []any {
 		&model.MasterRouting{},
 		&model.ClientOwner{},
 		&model.AuditLog{},
+		&model.BillingAccount{},
+		&model.BillingPlan{},
+		&model.BillingTransaction{},
 	}
 }
 

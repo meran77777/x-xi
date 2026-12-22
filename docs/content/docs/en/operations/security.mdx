@@ -33,6 +33,24 @@ these limits on each request, not only the menus.
 - Changing or disabling an admin signs them out at once.
 - The panel's two-factor code protects the main admin only.
 
+### Billing
+
+Every client that an added admin creates or renews is recorded as a sale on the **Finance** page.
+Amounts are in toman. To charge an admin, open **Finance → Admin accounts → Set prices**:
+
+- **Plans** have a fixed number of days, traffic and price. The main admin defines them.
+- With **Allow any traffic and duration**, the admin can also sell other amounts at your price per
+  GB and per day. Raising the limits of an existing client is charged the same way.
+- **Debt limit** is how far the balance can go below zero. At 0 the admin must pay first. A sale
+  over the limit is refused as a whole.
+
+Use **Record payment** when an admin pays you. Deleting a client or lowering its limits returns
+nothing; to give money back, record a correction. An admin whose account is not charged still has
+their sales recorded, at a price of 0. Sales by the main admin are not on this page.
+
+A charged admin cannot reset traffic or set automatic renewal and periodic traffic resets, because
+these give away traffic or time. Schedules that a client already has keep running, at no cost.
+
 The **Activity log** page records each sign-in and each change made through the panel or the API:
 who, when, from which IP, and the values before and after. Refused attempts are recorded too.
 Passwords, keys and tokens are masked, and entries are kept for 365 days. The main admin sees all

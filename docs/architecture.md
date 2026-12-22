@@ -541,6 +541,9 @@ for AutoMigrate in `internal/database/db.go`.
 | ------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `User`                          | Admin login                               | bcrypt password, `LoginEpoch` (invalidates sessions), `Role` (`owner` or restricted), `Permissions`, `InboundIds`                                                                                                               |
 | `ClientOwner`                   | Client → restricted admin                 | no row = the client belongs to the main admin |
+| `BillingAccount`                | Balance and prices of a restricted admin  | toman; no row = not charged |
+| `BillingPlan`                   | Fixed days + traffic + price              | `0` days or GB = unlimited |
+| `BillingTransaction`            | Sales, payments, corrections              | append-only; `Bytes`/`Duration` `-1` = unlimited |
 | `AuditLog`                      | Activity log                              | who, IP, route, target, masked request and field changes; kept 365 days |
 | `Inbound`                       | An Xray inbound                           | `Tag` (unique), `Port`, `Protocol`, `Settings`/`StreamSettings`/`Sniffing` (JSON), `Enable`, `TrafficReset`, `NodeID`, **`OriginNodeGuid`**, `ClientStats` (assoc) |
 | `Client`                        | In-memory client view                     | UUID/email/flow/limits (parsed from inbound JSON; not persisted)                                                                                                   |
@@ -587,6 +590,7 @@ for AutoMigrate in `internal/database/db.go`.
 | **Settings** not saving / defaults                                                | `service/setting.go`, `controller/setting.go`                                | model `Setting`                                                                                     |
 | **Login / 2FA / sessions / CSRF**                                                 | `controller/index.go`, `service/panel/user.go`, `middleware/`                | `session/`                                                                                          |
 | **Admins, permissions, activity log** | `controller/admin_guard.go`, `controller/audit.go`, `service/client_owner.go` | `service/panel/admin.go`, `service/audit_log.go`, `frontend/src/lib/admin/access.ts` |
+| **Billing of admins** | `service/client_sale.go`, `service/billing.go`, `controller/billing.go` | `frontend/src/lib/billing/sale.ts`, `frontend/src/pages/billing/` |
 | **API tokens**                                                                    | `service/panel/api_token.go`, `controller/setting.go`                        | model `ApiToken`                                                                                    |
 | **Port conflict** on inbound add                                                  | `service/port_conflict.go`                                                   | `controller/inbound.go`                                                                             |
 | **Fallbacks** (shared 443, SNI routing)                                           | `service/fallback.go`, `controller/inbound.go`                               | model `InboundFallback`                                                                             |
@@ -634,7 +638,11 @@ for AutoMigrate in `internal/database/db.go`.
    writes take their service from `ClientController.clientWrites`, which also enforces
    ownership inside the transaction. A POST that changes nothing goes in
    `auditReadOnlyRoutes`, or it is logged.
-10. **Cross-cutting notifications go through `internal/eventbus/`** — publish an event instead
+10. **A write that raises a client's limits is a sale.** `recordSales`
+   (`service/client_sale.go`) charges it in the transaction that writes the client; a new write
+   path must call it there, and `checkSales` before its first write. `frontend/src/lib/billing/sale.ts`
+   mirrors the price only for the preview.
+11. **Cross-cutting notifications go through `internal/eventbus/`** — publish an event instead
    of importing the Telegram/Discord/email services into producers.
 
 ### Inbound move reservations (#7237)

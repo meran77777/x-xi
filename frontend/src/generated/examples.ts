@@ -574,6 +574,74 @@ export const EXAMPLES: Record<string, unknown> = {
     "username": "reseller1",
     "via": "panel"
   },
+  "BillingAccount": {
+    "balance": 250000,
+    "billed": true,
+    "customSales": true,
+    "debtLimit": 100000,
+    "pricePerDay": 500,
+    "pricePerGB": 2000,
+    "userId": 2
+  },
+  "BillingAccountView": {
+    "balance": 250000,
+    "billed": true,
+    "customSales": true,
+    "debtLimit": 100000,
+    "payments": 1750000,
+    "pricePerDay": 500,
+    "pricePerGB": 2000,
+    "sales": 1500000,
+    "userId": 2,
+    "username": "reseller1"
+  },
+  "BillingPlan": {
+    "days": 30,
+    "enabled": true,
+    "id": 1,
+    "name": "30 days, 50 GB",
+    "price": 150000,
+    "totalGB": 50
+  },
+  "BillingTransaction": {
+    "actor": "reseller1",
+    "amount": -150000,
+    "at": 1735689600000,
+    "balance": 100000,
+    "bytes": 53687091200,
+    "clientId": 14,
+    "duration": 2592000000,
+    "email": "alice@example.com",
+    "id": 42,
+    "kind": "create",
+    "note": "",
+    "plan": "30 days, 50 GB",
+    "userId": 2,
+    "username": "reseller1"
+  },
+  "BillingTransactionPage": {
+    "items": [
+      {
+        "actor": "reseller1",
+        "amount": -150000,
+        "at": 1735689600000,
+        "balance": 100000,
+        "bytes": 53687091200,
+        "clientId": 14,
+        "duration": 2592000000,
+        "email": "alice@example.com",
+        "id": 42,
+        "kind": "create",
+        "note": "",
+        "plan": "30 days, 50 GB",
+        "userId": 2,
+        "username": "reseller1"
+      }
+    ],
+    "page": 1,
+    "pageSize": 25,
+    "total": 1
+  },
   "Blocker": {
     "code": "tools",
     "detail": "awg"

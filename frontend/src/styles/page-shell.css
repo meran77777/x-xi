@@ -7,6 +7,7 @@
   .nodes-page,
   .admins-page,
   .audit-page,
+  .billing-page,
   .groups-page,
   .hosts-page,
   .api-docs-page
@@ -41,6 +42,7 @@
 .nodes-page .content-area,
 .admins-page .content-area,
 .audit-page .content-area,
+.billing-page .content-area,
 .groups-page .content-area,
 .hosts-page .content-area {
   padding: 24px;
@@ -53,6 +55,7 @@
   .nodes-page .content-area,
   .admins-page .content-area,
   .audit-page .content-area,
+  .billing-page .content-area,
   .groups-page .content-area,
   .hosts-page .content-area {
     padding: 60px 8px 8px;

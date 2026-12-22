@@ -2267,6 +2267,277 @@ export const SCHEMAS: Record<string, unknown> = {
     ],
     "type": "object"
   },
+  "BillingAccount": {
+    "description": "BillingAccount holds the prices and the balance of one restricted admin, in toman.\nAn admin without a row, or with Billed off, sells for free but is still recorded.",
+    "properties": {
+      "balance": {
+        "example": 250000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "billed": {
+        "example": true,
+        "type": "boolean"
+      },
+      "customSales": {
+        "description": "CustomSales allows any quota and duration at the two rates; off means plans only.",
+        "example": true,
+        "type": "boolean"
+      },
+      "debtLimit": {
+        "example": 100000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "pricePerDay": {
+        "example": 500,
+        "format": "int64",
+        "type": "integer"
+      },
+      "pricePerGB": {
+        "example": 2000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "userId": {
+        "example": 2,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "balance",
+      "billed",
+      "customSales",
+      "debtLimit",
+      "pricePerDay",
+      "pricePerGB",
+      "userId"
+    ],
+    "type": "object"
+  },
+  "BillingAccountView": {
+    "description": "BillingAccountView is an account with its owner's name and lifetime totals.",
+    "properties": {
+      "balance": {
+        "example": 250000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "billed": {
+        "example": true,
+        "type": "boolean"
+      },
+      "customSales": {
+        "description": "CustomSales allows any quota and duration at the two rates; off means plans only.",
+        "example": true,
+        "type": "boolean"
+      },
+      "debtLimit": {
+        "example": 100000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "payments": {
+        "example": 1750000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "pricePerDay": {
+        "example": 500,
+        "format": "int64",
+        "type": "integer"
+      },
+      "pricePerGB": {
+        "example": 2000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "sales": {
+        "example": 1500000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "userId": {
+        "example": 2,
+        "type": "integer"
+      },
+      "username": {
+        "example": "reseller1",
+        "type": "string"
+      }
+    },
+    "required": [
+      "balance",
+      "billed",
+      "customSales",
+      "debtLimit",
+      "payments",
+      "pricePerDay",
+      "pricePerGB",
+      "sales",
+      "userId",
+      "username"
+    ],
+    "type": "object"
+  },
+  "BillingPlan": {
+    "description": "BillingPlan is a fixed quota and duration for a fixed price; zero GB or days is unlimited.",
+    "properties": {
+      "days": {
+        "example": 30,
+        "type": "integer"
+      },
+      "enabled": {
+        "example": true,
+        "type": "boolean"
+      },
+      "id": {
+        "example": 1,
+        "type": "integer"
+      },
+      "name": {
+        "example": "30 days, 50 GB",
+        "type": "string"
+      },
+      "price": {
+        "example": 150000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "totalGB": {
+        "example": 50,
+        "format": "int64",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "days",
+      "enabled",
+      "id",
+      "name",
+      "price",
+      "totalGB"
+    ],
+    "type": "object"
+  },
+  "BillingTransaction": {
+    "description": "BillingTransaction is one line of an admin's account. Lines are only ever added: a\nmistake is corrected with an adjustment. The names outlive the admin and the client.",
+    "properties": {
+      "actor": {
+        "example": "reseller1",
+        "type": "string"
+      },
+      "amount": {
+        "description": "negative for a sale",
+        "example": -150000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "at": {
+        "example": 1735689600000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "balance": {
+        "description": "after this line",
+        "example": 100000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "bytes": {
+        "description": "quota sold; -1 is unlimited",
+        "example": 53687091200,
+        "format": "int64",
+        "type": "integer"
+      },
+      "clientId": {
+        "example": 14,
+        "type": "integer"
+      },
+      "duration": {
+        "description": "time sold in ms; -1 is unlimited",
+        "example": 2592000000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "email": {
+        "example": "alice@example.com",
+        "type": "string"
+      },
+      "id": {
+        "example": 42,
+        "format": "int64",
+        "type": "integer"
+      },
+      "kind": {
+        "description": "create | renew | payment | adjustment",
+        "example": "create",
+        "type": "string"
+      },
+      "note": {
+        "type": "string"
+      },
+      "plan": {
+        "example": "30 days, 50 GB",
+        "type": "string"
+      },
+      "userId": {
+        "example": 2,
+        "type": "integer"
+      },
+      "username": {
+        "example": "reseller1",
+        "type": "string"
+      }
+    },
+    "required": [
+      "actor",
+      "amount",
+      "at",
+      "balance",
+      "bytes",
+      "clientId",
+      "duration",
+      "email",
+      "id",
+      "kind",
+      "note",
+      "plan",
+      "userId",
+      "username"
+    ],
+    "type": "object"
+  },
+  "BillingTransactionPage": {
+    "properties": {
+      "items": {
+        "items": {
+          "$ref": "#/components/schemas/BillingTransaction"
+        },
+        "type": "array"
+      },
+      "page": {
+        "example": 1,
+        "type": "integer"
+      },
+      "pageSize": {
+        "example": 25,
+        "type": "integer"
+      },
+      "total": {
+        "example": 1,
+        "format": "int64",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "items",
+      "page",
+      "pageSize",
+      "total"
+    ],
+    "type": "object"
+  },
   "Blocker": {
     "description": "Blocker is one unmet requirement.",
     "properties": {
