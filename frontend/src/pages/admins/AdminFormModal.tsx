@@ -14,6 +14,7 @@ const PERMISSION_LABELS: Record<AdminPermission, string> = {
   'client.edit': 'pages.admins.permEdit',
   'client.reset': 'pages.admins.permReset',
   'client.delete': 'pages.admins.permDelete',
+  'shop.bots': 'pages.admins.permShop',
 };
 
 const MIN_PASSWORD = 8;

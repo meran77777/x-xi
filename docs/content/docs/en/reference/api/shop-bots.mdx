@@ -1,0 +1,163 @@
+---
+title: Shop bots
+description: Telegram bots that sell clients. Each bot has its own customers,
+  plans, wallets and books. A bot belongs to the admin who created it, and its
+  sales are charged to the billing account of that admin. Every route under a
+  bot refuses other restricted admins.
+full: true
+_openapi:
+  preload:
+    - ./public/openapi.json
+  toc:
+    - depth: 2
+      title: List the shop bots with their live state. Secrets are masked. A
+        restricted admin gets only their own.
+      url: '#list-the-shop-bots-with-their-live-state-secrets-are-masked-a-restricted-admin-gets-only-their-own'
+    - depth: 2
+      title: Create a shop bot. It belongs to the admin who creates it.
+      url: '#create-a-shop-bot-it-belongs-to-the-admin-who-creates-it'
+    - depth: 2
+      title: Replace the settings of a bot. A masked token or key keeps the stored
+        one; an empty key turns that payment method off.
+      url: '#replace-the-settings-of-a-bot-a-masked-token-or-key-keeps-the-stored-one-an-empty-key-turns-that-payment-method-off'
+    - depth: 2
+      title: Delete a bot with its customers, orders and wallets. The clients it sold
+        keep working.
+      url: '#delete-a-bot-with-its-customers-orders-and-wallets-the-clients-it-sold-keep-working'
+    - depth: 2
+      title: List the plans a bot sells.
+      url: '#list-the-plans-a-bot-sells'
+    - depth: 2
+      title: Add a plan. Zero days or GB is unlimited. With billingPlanId, both come
+        from that billing plan.
+      url: '#add-a-plan-zero-days-or-gb-is-unlimited-with-billingplanid-both-come-from-that-billing-plan'
+    - depth: 2
+      title: Replace a plan. Placed orders keep their price and limits.
+      url: '#replace-a-plan-placed-orders-keep-their-price-and-limits'
+    - depth: 2
+      title: Delete a plan.
+      url: '#delete-a-plan'
+    - depth: 2
+      title: List the discount codes of a bot.
+      url: '#list-the-discount-codes-of-a-bot'
+    - depth: 2
+      title: Add a discount code. A customer can use a code once.
+      url: '#add-a-discount-code-a-customer-can-use-a-code-once'
+    - depth: 2
+      title: Replace a discount code. The number of uses is kept.
+      url: '#replace-a-discount-code-the-number-of-uses-is-kept'
+    - depth: 2
+      title: Delete a discount code.
+      url: '#delete-a-discount-code'
+    - depth: 2
+      title: Page through the orders, newest first.
+      url: '#page-through-the-orders-newest-first'
+    - depth: 2
+      title: 'Settle an unclear order: a renewal that was cut off when the panel
+        stopped. delivered = false returns the money to the wallet.'
+      url: '#settle-an-unclear-order-a-renewal-that-was-cut-off-when-the-panel-stopped-delivered--false-returns-the-money-to-the-wallet'
+    - depth: 2
+      title: Page through the payments, newest first.
+      url: '#page-through-the-payments-newest-first'
+    - depth: 2
+      title: The receipt picture of a card payment, as an image.
+      url: '#the-receipt-picture-of-a-card-payment-as-an-image'
+    - depth: 2
+      title: 'Accept a receipt: the wallet is credited and the order is delivered.'
+      url: '#accept-a-receipt-the-wallet-is-credited-and-the-order-is-delivered'
+    - depth: 2
+      title: Refuse a receipt. The customer is told.
+      url: '#refuse-a-receipt-the-customer-is-told'
+    - depth: 2
+      title: Page through the customers, newest first.
+      url: '#page-through-the-customers-newest-first'
+    - depth: 2
+      title: Change the wallet of a customer by hand. The balance cannot go below
+        zero.
+      url: '#change-the-wallet-of-a-customer-by-hand-the-balance-cannot-go-below-zero'
+    - depth: 2
+      title: Block or unblock a customer. The bot does not answer a blocked one.
+      url: '#block-or-unblock-a-customer-the-bot-does-not-answer-a-blocked-one'
+    - depth: 2
+      title: Page through the wallet entries, newest first.
+      url: '#page-through-the-wallet-entries-newest-first'
+    - depth: 2
+      title: 'The books of one bot: sales, money received by method, customers and
+        wallets.'
+      url: '#the-books-of-one-bot-sales-money-received-by-method-customers-and-wallets'
+    - depth: 2
+      title: Send a text to every customer who is not blocked. The progress is in the
+        status of the bot.
+      url: '#send-a-text-to-every-customer-who-is-not-blocked-the-progress-is-in-the-status-of-the-bot'
+  structuredData:
+    headings:
+      - content: List the shop bots with their live state. Secrets are masked. A
+          restricted admin gets only their own.
+        id: list-the-shop-bots-with-their-live-state-secrets-are-masked-a-restricted-admin-gets-only-their-own
+      - content: Create a shop bot. It belongs to the admin who creates it.
+        id: create-a-shop-bot-it-belongs-to-the-admin-who-creates-it
+      - content: Replace the settings of a bot. A masked token or key keeps the stored
+          one; an empty key turns that payment method off.
+        id: replace-the-settings-of-a-bot-a-masked-token-or-key-keeps-the-stored-one-an-empty-key-turns-that-payment-method-off
+      - content: Delete a bot with its customers, orders and wallets. The clients it
+          sold keep working.
+        id: delete-a-bot-with-its-customers-orders-and-wallets-the-clients-it-sold-keep-working
+      - content: List the plans a bot sells.
+        id: list-the-plans-a-bot-sells
+      - content: Add a plan. Zero days or GB is unlimited. With billingPlanId, both come
+          from that billing plan.
+        id: add-a-plan-zero-days-or-gb-is-unlimited-with-billingplanid-both-come-from-that-billing-plan
+      - content: Replace a plan. Placed orders keep their price and limits.
+        id: replace-a-plan-placed-orders-keep-their-price-and-limits
+      - content: Delete a plan.
+        id: delete-a-plan
+      - content: List the discount codes of a bot.
+        id: list-the-discount-codes-of-a-bot
+      - content: Add a discount code. A customer can use a code once.
+        id: add-a-discount-code-a-customer-can-use-a-code-once
+      - content: Replace a discount code. The number of uses is kept.
+        id: replace-a-discount-code-the-number-of-uses-is-kept
+      - content: Delete a discount code.
+        id: delete-a-discount-code
+      - content: Page through the orders, newest first.
+        id: page-through-the-orders-newest-first
+      - content: 'Settle an unclear order: a renewal that was cut off when the panel
+          stopped. delivered = false returns the money to the wallet.'
+        id: settle-an-unclear-order-a-renewal-that-was-cut-off-when-the-panel-stopped-delivered--false-returns-the-money-to-the-wallet
+      - content: Page through the payments, newest first.
+        id: page-through-the-payments-newest-first
+      - content: The receipt picture of a card payment, as an image.
+        id: the-receipt-picture-of-a-card-payment-as-an-image
+      - content: 'Accept a receipt: the wallet is credited and the order is delivered.'
+        id: accept-a-receipt-the-wallet-is-credited-and-the-order-is-delivered
+      - content: Refuse a receipt. The customer is told.
+        id: refuse-a-receipt-the-customer-is-told
+      - content: Page through the customers, newest first.
+        id: page-through-the-customers-newest-first
+      - content: Change the wallet of a customer by hand. The balance cannot go below
+          zero.
+        id: change-the-wallet-of-a-customer-by-hand-the-balance-cannot-go-below-zero
+      - content: Block or unblock a customer. The bot does not answer a blocked one.
+        id: block-or-unblock-a-customer-the-bot-does-not-answer-a-blocked-one
+      - content: Page through the wallet entries, newest first.
+        id: page-through-the-wallet-entries-newest-first
+      - content: 'The books of one bot: sales, money received by method, customers and
+          wallets.'
+        id: the-books-of-one-bot-sales-money-received-by-method-customers-and-wallets
+      - content: Send a text to every customer who is not blocked. The progress is in
+          the status of the bot.
+        id: send-a-text-to-every-customer-who-is-not-blocked-the-progress-is-in-the-status-of-the-bot
+    contents: []
+---
+
+{/* This file was generated by Fumadocs. Do not edit this file directly. Any changes should be made by running the generation command again. */}
+
+export default function Layout(props) {
+  const { OpenAPIPage } = props.components ?? {};
+  return (
+    <>
+      {props.children}
+      <OpenAPIPage document="./public/openapi.json" webhooks={[]} operations={[{"path":"/panel/api/shop/bots","method":"get"},{"path":"/panel/api/shop/bots/add","method":"post"},{"path":"/panel/api/shop/bots/update/{id}","method":"post"},{"path":"/panel/api/shop/bots/del/{id}","method":"post"},{"path":"/panel/api/shop/bots/{id}/plans","method":"get"},{"path":"/panel/api/shop/bots/{id}/plans/add","method":"post"},{"path":"/panel/api/shop/bots/{id}/plans/update/{item}","method":"post"},{"path":"/panel/api/shop/bots/{id}/plans/del/{item}","method":"post"},{"path":"/panel/api/shop/bots/{id}/discounts","method":"get"},{"path":"/panel/api/shop/bots/{id}/discounts/add","method":"post"},{"path":"/panel/api/shop/bots/{id}/discounts/update/{item}","method":"post"},{"path":"/panel/api/shop/bots/{id}/discounts/del/{item}","method":"post"},{"path":"/panel/api/shop/bots/{id}/orders","method":"get"},{"path":"/panel/api/shop/bots/{id}/orders/resolve/{item}","method":"post"},{"path":"/panel/api/shop/bots/{id}/payments","method":"get"},{"path":"/panel/api/shop/bots/{id}/payments/receipt/{item}","method":"get"},{"path":"/panel/api/shop/bots/{id}/payments/approve/{item}","method":"post"},{"path":"/panel/api/shop/bots/{id}/payments/reject/{item}","method":"post"},{"path":"/panel/api/shop/bots/{id}/customers","method":"get"},{"path":"/panel/api/shop/bots/{id}/customers/wallet/{item}","method":"post"},{"path":"/panel/api/shop/bots/{id}/customers/block/{item}","method":"post"},{"path":"/panel/api/shop/bots/{id}/wallet","method":"get"},{"path":"/panel/api/shop/bots/{id}/report","method":"get"},{"path":"/panel/api/shop/bots/{id}/broadcast","method":"post"}]} showTitle />
+    </>
+  );
+}

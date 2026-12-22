@@ -251,6 +251,8 @@ func apiRoutes(t *testing.T) []apiRoute {
 
 // adminRoutes pins the reach of a restricted admin: widening it must be a visible decision.
 var adminRoutes = regexp.MustCompile(`^(POST /account/password|GET /audit/list|GET /billing/(account|plans|transactions)|GET /inbounds/options|GET /hosts/list|POST /setting/defaultSettings|` +
+	`GET /shop/bots(/:id/(plans|discounts|orders|payments|payments/receipt/:item|customers|wallet|report))?|` +
+	`POST /shop/bots/(add|update/:id|del/:id|:id/(plans|discounts)/(add|update/:item|del/:item)|:id/orders/resolve/:item|:id/payments/(approve|reject)/:item|:id/customers/(wallet|block)/:item|:id/broadcast)|` +
 	`GET /clients/(list/paged|get|get/:email|traffic/:email|usageHistory/:email|links/:email|wireguardDevices|subLinks/:subId)|` +
 	`POST /clients/(onlines|renewalPreview|ips/:email|hwids/:email|subLinks/lookup|happLink/:id|add|bulkCreate|update|update/:email|:email/attach|:email/detach|:email/externalLinks|` +
 	`renew|bulkAdjust|bulkEnable|bulkDisable|bulkAttach|bulkDetach|clearIps/:email|hwids/:email/:id/block|wireguardDevices|resetTraffic/:email|bulkResetTraffic|del|del/:email|bulkDel)|` +

@@ -289,6 +289,7 @@ func (a *APIController) initRouter(g *gin.RouterGroup, router http.Handler) {
 	NewAdminController(api)
 	NewAuditController(api.Group("/audit"))
 	NewBillingController(api.Group("/billing"))
+	NewShopController(api.Group("/shop/bots"))
 
 	// Extra routes
 	api.POST("/backuptotgbot", a.BackuptoTgbot)

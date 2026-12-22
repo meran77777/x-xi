@@ -114,6 +114,14 @@ func allModels() []any {
 		&model.BillingAccount{},
 		&model.BillingPlan{},
 		&model.BillingTransaction{},
+		&model.ShopBot{},
+		&model.ShopPlan{},
+		&model.ShopDiscount{},
+		&model.ShopCustomer{},
+		&model.ShopService{},
+		&model.ShopOrder{},
+		&model.ShopPayment{},
+		&model.ShopWalletEntry{},
 	}
 }
 

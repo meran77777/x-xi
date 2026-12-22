@@ -646,6 +646,54 @@ export const EXAMPLES: Record<string, unknown> = {
     "code": "tools",
     "detail": "awg"
   },
+  "BotStatus": {
+    "broadcast": null,
+    "problem": "",
+    "running": true,
+    "username": "my_shop_bot"
+  },
+  "BotView": {
+    "cardHolder": "A. Example",
+    "cardNumber": "6037000000000000",
+    "channel": "@my_channel",
+    "clientPrefix": "shop",
+    "createdAt": 1735689600000,
+    "cryptoCurrency": "usdttrc20",
+    "enabled": true,
+    "help": "Install the app and import the link.",
+    "id": 1,
+    "inboundIds": [
+      1,
+      3
+    ],
+    "language": "fa",
+    "limitIp": 2,
+    "name": "My shop",
+    "nowpaymentsKey": "",
+    "operatorChats": "123456789",
+    "ownerId": 2,
+    "ownerName": "reseller1",
+    "referralPercent": 10,
+    "status": {
+      "broadcast": null,
+      "problem": "",
+      "running": true,
+      "username": "my_shop_bot"
+    },
+    "support": "@my_support",
+    "testHours": 24,
+    "testMB": 200,
+    "token": "•••wXyZ",
+    "usdRate": 100000,
+    "welcome": "Welcome!",
+    "zarinpalCallback": "https://shop.example.com/thanks",
+    "zarinpalKey": ""
+  },
+  "BroadcastStatus": {
+    "failed": 2,
+    "sent": 80,
+    "total": 120
+  },
   "BulkAdjustReport": {
     "email": "carol",
     "reason": "client not found"
@@ -1111,6 +1159,23 @@ export const EXAMPLES: Record<string, unknown> = {
     ],
     "onlineCount": 1,
     "total": 2000
+  },
+  "CustomerPage": {
+    "items": [
+      {
+        "balance": 50000,
+        "blocked": false,
+        "botId": 1,
+        "chatId": 123456789,
+        "createdAt": 1735689600000,
+        "id": 7,
+        "name": "Alice",
+        "referrerId": 0,
+        "testAt": 0,
+        "username": "alice"
+      }
+    ],
+    "total": 1
   },
   "DetachCandidate": {
     "comment": "",
@@ -1975,6 +2040,53 @@ export const EXAMPLES: Record<string, unknown> = {
     "truncated": false,
     "validated": false
   },
+  "OrderPage": {
+    "items": [
+      {
+        "billingPlanId": 0,
+        "botId": 1,
+        "bytes": 53687091200,
+        "clientId": 14,
+        "createdAt": 1735689600000,
+        "customer": "Alice @alice",
+        "customerId": 7,
+        "discountCode": "NOWRUZ",
+        "discountId": 0,
+        "doneAt": 1735689700000,
+        "duration": 2592000000,
+        "email": "shop-120-x7k2",
+        "id": 120,
+        "kind": "buy",
+        "listPrice": 190000,
+        "message": "",
+        "plan": "30 days, 50 GB",
+        "price": 152000,
+        "status": "done"
+      }
+    ],
+    "total": 1
+  },
+  "OrderView": {
+    "billingPlanId": 0,
+    "botId": 1,
+    "bytes": 53687091200,
+    "clientId": 14,
+    "createdAt": 1735689600000,
+    "customer": "Alice @alice",
+    "customerId": 7,
+    "discountCode": "NOWRUZ",
+    "discountId": 0,
+    "doneAt": 1735689700000,
+    "duration": 2592000000,
+    "email": "shop-120-x7k2",
+    "id": 120,
+    "kind": "buy",
+    "listPrice": 190000,
+    "message": "",
+    "plan": "30 days, 50 GB",
+    "price": 152000,
+    "status": "done"
+  },
   "OutboundTraffics": {
     "down": 0,
     "id": 0,
@@ -1993,6 +2105,43 @@ export const EXAMPLES: Record<string, unknown> = {
     "finishedAt": 1735689612,
     "runId": "1735689600123456789",
     "state": "success"
+  },
+  "PaymentPage": {
+    "items": [
+      {
+        "actor": "reseller1",
+        "amount": 152000,
+        "botId": 1,
+        "createdAt": 1735689600000,
+        "customer": "Alice @alice",
+        "customerId": 7,
+        "details": "",
+        "hasReceipt": true,
+        "id": 55,
+        "method": "card",
+        "orderId": 120,
+        "paidAt": 1735689700000,
+        "reference": "",
+        "status": "review"
+      }
+    ],
+    "total": 1
+  },
+  "PaymentView": {
+    "actor": "reseller1",
+    "amount": 152000,
+    "botId": 1,
+    "createdAt": 1735689600000,
+    "customer": "Alice @alice",
+    "customerId": 7,
+    "details": "",
+    "hasReceipt": true,
+    "id": 55,
+    "method": "card",
+    "orderId": 120,
+    "paidAt": 1735689700000,
+    "reference": "",
+    "status": "review"
   },
   "PeerActivity": {
     "allowedIPs": "10.8.1.2/32",
@@ -2100,6 +2249,18 @@ export const EXAMPLES: Record<string, unknown> = {
     "remark": "VLESS-443",
     "tag": "in-443"
   },
+  "ReportView": {
+    "customers": 120,
+    "orders": 140,
+    "pendingReviews": 2,
+    "received": {},
+    "referrals": 120000,
+    "sales": 42000000,
+    "salesMonth": 9500000,
+    "salesToday": 450000,
+    "services": 95,
+    "walletTotal": 350000
+  },
   "ServerSettings": {
     "clientAllowedIPs": "",
     "contentPaddingAddition": "",
@@ -2162,6 +2323,116 @@ export const EXAMPLES: Record<string, unknown> = {
         "type": "field"
       }
     ]
+  },
+  "ShopBot": {
+    "cardHolder": "A. Example",
+    "cardNumber": "6037000000000000",
+    "channel": "@my_channel",
+    "clientPrefix": "shop",
+    "createdAt": 1735689600000,
+    "cryptoCurrency": "usdttrc20",
+    "enabled": true,
+    "help": "Install the app and import the link.",
+    "id": 1,
+    "inboundIds": [
+      1,
+      3
+    ],
+    "language": "fa",
+    "limitIp": 2,
+    "name": "My shop",
+    "nowpaymentsKey": "",
+    "operatorChats": "123456789",
+    "ownerId": 2,
+    "referralPercent": 10,
+    "support": "@my_support",
+    "testHours": 24,
+    "testMB": 200,
+    "token": "•••wXyZ",
+    "usdRate": 100000,
+    "welcome": "Welcome!",
+    "zarinpalCallback": "https://shop.example.com/thanks",
+    "zarinpalKey": ""
+  },
+  "ShopCustomer": {
+    "balance": 50000,
+    "blocked": false,
+    "botId": 1,
+    "chatId": 123456789,
+    "createdAt": 1735689600000,
+    "id": 7,
+    "name": "Alice",
+    "referrerId": 0,
+    "testAt": 0,
+    "username": "alice"
+  },
+  "ShopDiscount": {
+    "botId": 1,
+    "code": "NOWRUZ",
+    "enabled": true,
+    "expiresAt": 0,
+    "id": 1,
+    "maxUses": 100,
+    "percent": 20,
+    "used": 12
+  },
+  "ShopOrder": {
+    "billingPlanId": 0,
+    "botId": 1,
+    "bytes": 53687091200,
+    "clientId": 14,
+    "createdAt": 1735689600000,
+    "customerId": 7,
+    "discountCode": "NOWRUZ",
+    "discountId": 0,
+    "doneAt": 1735689700000,
+    "duration": 2592000000,
+    "email": "shop-120-x7k2",
+    "id": 120,
+    "kind": "buy",
+    "listPrice": 190000,
+    "message": "",
+    "plan": "30 days, 50 GB",
+    "price": 152000,
+    "status": "done"
+  },
+  "ShopPayment": {
+    "actor": "reseller1",
+    "amount": 152000,
+    "botId": 1,
+    "createdAt": 1735689600000,
+    "customerId": 7,
+    "details": "",
+    "id": 55,
+    "method": "card",
+    "orderId": 120,
+    "paidAt": 1735689700000,
+    "reference": "",
+    "status": "review"
+  },
+  "ShopPlan": {
+    "billingPlanId": 0,
+    "botId": 1,
+    "days": 30,
+    "enabled": true,
+    "id": 1,
+    "name": "30 days, 50 GB",
+    "price": 190000,
+    "sort": 0,
+    "totalGB": 50
+  },
+  "ShopWalletEntry": {
+    "actor": "",
+    "amount": -152000,
+    "at": 1735689600000,
+    "balance": 48000,
+    "botId": 1,
+    "customerId": 7,
+    "id": 300,
+    "kind": "purchase",
+    "note": "",
+    "orderId": 120,
+    "paymentId": 0
   },
   "Status": {
     "amneziawg": null,
@@ -2285,6 +2556,24 @@ export const EXAMPLES: Record<string, unknown> = {
     ],
     "role": "",
     "username": ""
+  },
+  "WalletPage": {
+    "items": [
+      {
+        "actor": "",
+        "amount": -152000,
+        "at": 1735689600000,
+        "balance": 48000,
+        "botId": 1,
+        "customerId": 7,
+        "id": 300,
+        "kind": "purchase",
+        "note": "",
+        "orderId": 120,
+        "paymentId": 0
+      }
+    ],
+    "total": 1
   },
   "WireguardDevice": {
     "allowedIPs": [

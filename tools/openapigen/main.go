@@ -48,6 +48,13 @@ func run(root, outDir string) error {
 				"BillingAccount",
 				"BillingPlan",
 				"BillingTransaction",
+				"ShopBot",
+				"ShopPlan",
+				"ShopDiscount",
+				"ShopCustomer",
+				"ShopOrder",
+				"ShopPayment",
+				"ShopWalletEntry",
 			),
 			AliasAllow: setOf("Protocol"),
 			Overrides: map[string][]walkOverride{
@@ -211,6 +218,12 @@ func run(root, outDir string) error {
 				"SubBalancerProblem",
 			),
 			AliasAllow: setOf("ProcessState"),
+		},
+		{
+			Path: resolveRel(root, "internal/web/service/shop"),
+			StructAllow: setOf("BotView", "BotStatus", "BroadcastStatus", "ReportView", "OrderView", "OrderPage", "PaymentView", "PaymentPage",
+				"CustomerPage", "WalletPage"),
+			AliasAllow: setOf(),
 		},
 		{
 			Path:        resolveRel(root, "internal/web/service/panel"),

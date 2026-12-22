@@ -3,6 +3,7 @@ export const ADMIN_PERMISSIONS = [
   'client.edit',
   'client.reset',
   'client.delete',
+  'shop.bots',
 ] as const;
 
 export type AdminPermission = (typeof ADMIN_PERMISSIONS)[number];

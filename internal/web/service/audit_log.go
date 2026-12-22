@@ -125,9 +125,13 @@ type AuditScope struct {
 	// BillingUserID is the admin whose account changes.
 	BillingUserID int
 	PlanID        int
-	HostGroup     string
-	Settings      bool
-	Xray          bool
+	ShopBotID     int
+	// ShopItem is the bot's object the route changes: "plans", "discounts", "customers", "orders" or "payments".
+	ShopItem   string
+	ShopItemID int
+	HostGroup  string
+	Settings   bool
+	Xray       bool
 
 	clientIDs []int
 }
@@ -188,6 +192,9 @@ func (s *AuditLogService) Snapshot(scope *AuditScope) map[string]any {
 			put("plan", row)
 		}
 	}
+	if scope.ShopBotID > 0 {
+		snapshotShop(db, scope, put)
+	}
 	if scope.HostGroup != "" {
 		var rows []model.Host
 		if db.Where("group_id = ?", scope.HostGroup).Order("id").Find(&rows).Error == nil {
@@ -200,6 +207,23 @@ func (s *AuditLogService) Snapshot(scope *AuditScope) map[string]any {
 		snapshotSettings(db, scope, out)
 	}
 	return out
+}
+
+func snapshotShop(db *gorm.DB, scope *AuditScope, put func(string, any, ...string)) {
+	if scope.ShopItem == "" {
+		var row model.ShopBot
+		if db.Where("id = ?", scope.ShopBotID).Limit(1).Find(&row).RowsAffected == 1 {
+			put("bot", row)
+		}
+		return
+	}
+	row, ok := map[string]any{
+		"plans": &model.ShopPlan{}, "discounts": &model.ShopDiscount{}, "customers": &model.ShopCustomer{},
+		"orders": &model.ShopOrder{}, "payments": &model.ShopPayment{},
+	}[scope.ShopItem]
+	if ok && db.Where("id = ? AND bot_id = ?", scope.ShopItemID, scope.ShopBotID).Limit(1).Find(row).RowsAffected == 1 {
+		put(strings.TrimSuffix(scope.ShopItem, "s"), row)
+	}
 }
 
 func (s *AuditLogService) snapshotClients(db *gorm.DB, scope *AuditScope, out map[string]any) {

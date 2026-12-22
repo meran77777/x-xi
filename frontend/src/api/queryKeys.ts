@@ -13,6 +13,11 @@ export const keys = {
     plans: () => ['billing', 'plans'] as const,
     transactions: (params: object) => ['billing', 'transactions', params] as const,
   },
+  shop: {
+    root: () => ['shop'] as const,
+    bots: () => ['shop', 'bots'] as const,
+    part: (bot: number, part: string, params: object = {}) => ['shop', bot, part, params] as const,
+  },
   server: {
     status: () => ['server', 'status'] as const,
     networkInterfaces: () => ['server', 'networkInterfaces'] as const,

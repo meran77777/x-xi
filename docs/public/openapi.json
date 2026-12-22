@@ -2581,6 +2581,217 @@
         ],
         "type": "object"
       },
+      "BotStatus": {
+        "description": "BotStatus is the live state of one bot.",
+        "properties": {
+          "broadcast": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastStatus"
+              },
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true,
+                "type": "object"
+              }
+            ]
+          },
+          "problem": {
+            "type": "string"
+          },
+          "running": {
+            "example": true,
+            "type": "boolean"
+          },
+          "username": {
+            "example": "my_shop_bot",
+            "type": "string"
+          }
+        },
+        "required": [
+          "problem",
+          "running",
+          "username"
+        ],
+        "type": "object"
+      },
+      "BotView": {
+        "description": "BotView is a bot with its secrets masked and its live state.",
+        "properties": {
+          "cardHolder": {
+            "example": "A. Example",
+            "type": "string"
+          },
+          "cardNumber": {
+            "example": "6037000000000000",
+            "type": "string"
+          },
+          "channel": {
+            "description": "buyers must be members; empty is off",
+            "example": "@my_channel",
+            "type": "string"
+          },
+          "clientPrefix": {
+            "example": "shop",
+            "type": "string"
+          },
+          "createdAt": {
+            "example": 1735689600000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "cryptoCurrency": {
+            "example": "usdttrc20",
+            "type": "string"
+          },
+          "enabled": {
+            "example": true,
+            "type": "boolean"
+          },
+          "help": {
+            "example": "Install the app and import the link.",
+            "type": "string"
+          },
+          "id": {
+            "example": 1,
+            "type": "integer"
+          },
+          "inboundIds": {
+            "example": [
+              1,
+              3
+            ],
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "language": {
+            "description": "fa | en",
+            "example": "fa",
+            "type": "string"
+          },
+          "limitIp": {
+            "example": 2,
+            "type": "integer"
+          },
+          "name": {
+            "example": "My shop",
+            "type": "string"
+          },
+          "nowpaymentsKey": {
+            "type": "string"
+          },
+          "operatorChats": {
+            "description": "comma-separated Telegram ids",
+            "example": "123456789",
+            "type": "string"
+          },
+          "ownerId": {
+            "example": 2,
+            "type": "integer"
+          },
+          "ownerName": {
+            "example": "reseller1",
+            "type": "string"
+          },
+          "referralPercent": {
+            "example": 10,
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BotStatus"
+          },
+          "support": {
+            "example": "@my_support",
+            "type": "string"
+          },
+          "testHours": {
+            "example": 24,
+            "type": "integer"
+          },
+          "testMB": {
+            "example": 200,
+            "format": "int64",
+            "type": "integer"
+          },
+          "token": {
+            "example": "•••wXyZ",
+            "type": "string"
+          },
+          "usdRate": {
+            "description": "toman per dollar",
+            "example": 100000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "welcome": {
+            "example": "Welcome!",
+            "type": "string"
+          },
+          "zarinpalCallback": {
+            "example": "https://shop.example.com/thanks",
+            "type": "string"
+          },
+          "zarinpalKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "cardHolder",
+          "cardNumber",
+          "channel",
+          "clientPrefix",
+          "createdAt",
+          "cryptoCurrency",
+          "enabled",
+          "help",
+          "id",
+          "inboundIds",
+          "language",
+          "limitIp",
+          "name",
+          "nowpaymentsKey",
+          "operatorChats",
+          "ownerId",
+          "ownerName",
+          "referralPercent",
+          "status",
+          "support",
+          "testHours",
+          "testMB",
+          "token",
+          "usdRate",
+          "welcome",
+          "zarinpalCallback",
+          "zarinpalKey"
+        ],
+        "type": "object"
+      },
+      "BroadcastStatus": {
+        "properties": {
+          "failed": {
+            "example": 2,
+            "type": "integer"
+          },
+          "sent": {
+            "example": 80,
+            "type": "integer"
+          },
+          "total": {
+            "example": 120,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "failed",
+          "sent",
+          "total"
+        ],
+        "type": "object"
+      },
       "BulkAdjustReport": {
         "properties": {
           "email": {
@@ -4009,6 +4220,26 @@
           "expiringCount",
           "online",
           "onlineCount",
+          "total"
+        ],
+        "type": "object"
+      },
+      "CustomerPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ShopCustomer"
+            },
+            "type": "array"
+          },
+          "total": {
+            "example": 1,
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
           "total"
         ],
         "type": "object"
@@ -7190,6 +7421,139 @@
         ],
         "type": "object"
       },
+      "OrderPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OrderView"
+            },
+            "type": "array"
+          },
+          "total": {
+            "example": 1,
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object"
+      },
+      "OrderView": {
+        "description": "OrderView and PaymentView add who the customer is.",
+        "properties": {
+          "billingPlanId": {
+            "example": 0,
+            "type": "integer"
+          },
+          "botId": {
+            "example": 1,
+            "type": "integer"
+          },
+          "bytes": {
+            "description": "0 is unlimited",
+            "example": 53687091200,
+            "format": "int64",
+            "type": "integer"
+          },
+          "clientId": {
+            "example": 14,
+            "type": "integer"
+          },
+          "createdAt": {
+            "example": 1735689600000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "customer": {
+            "example": "Alice @alice",
+            "type": "string"
+          },
+          "customerId": {
+            "example": 7,
+            "type": "integer"
+          },
+          "discountCode": {
+            "example": "NOWRUZ",
+            "type": "string"
+          },
+          "discountId": {
+            "example": 0,
+            "type": "integer"
+          },
+          "doneAt": {
+            "example": 1735689700000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "duration": {
+            "description": "ms; 0 is unlimited",
+            "example": 2592000000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "email": {
+            "example": "shop-120-x7k2",
+            "type": "string"
+          },
+          "id": {
+            "example": 120,
+            "format": "int64",
+            "type": "integer"
+          },
+          "kind": {
+            "description": "buy | renew | test",
+            "example": "buy",
+            "type": "string"
+          },
+          "listPrice": {
+            "example": 190000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "plan": {
+            "example": "30 days, 50 GB",
+            "type": "string"
+          },
+          "price": {
+            "example": 152000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "status": {
+            "description": "open | delivering | done | failed | canceled | unclear",
+            "example": "done",
+            "type": "string"
+          }
+        },
+        "required": [
+          "billingPlanId",
+          "botId",
+          "bytes",
+          "clientId",
+          "createdAt",
+          "customer",
+          "customerId",
+          "discountCode",
+          "discountId",
+          "doneAt",
+          "duration",
+          "email",
+          "id",
+          "kind",
+          "listPrice",
+          "message",
+          "plan",
+          "price",
+          "status"
+        ],
+        "type": "object"
+      },
       "OutboundTraffics": {
         "description": "OutboundTraffics tracks traffic statistics for Xray outbound connections.",
         "properties": {
@@ -7275,6 +7639,110 @@
           "finishedAt",
           "runId",
           "state"
+        ],
+        "type": "object"
+      },
+      "PaymentPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentView"
+            },
+            "type": "array"
+          },
+          "total": {
+            "example": 1,
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object"
+      },
+      "PaymentView": {
+        "properties": {
+          "actor": {
+            "example": "reseller1",
+            "type": "string"
+          },
+          "amount": {
+            "example": 152000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "botId": {
+            "example": 1,
+            "type": "integer"
+          },
+          "createdAt": {
+            "example": 1735689600000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "customer": {
+            "example": "Alice @alice",
+            "type": "string"
+          },
+          "customerId": {
+            "example": 7,
+            "type": "integer"
+          },
+          "details": {
+            "type": "string"
+          },
+          "hasReceipt": {
+            "example": true,
+            "type": "boolean"
+          },
+          "id": {
+            "example": 55,
+            "format": "int64",
+            "type": "integer"
+          },
+          "method": {
+            "description": "card | zarinpal | crypto",
+            "example": "card",
+            "type": "string"
+          },
+          "orderId": {
+            "description": "0 is a wallet top-up",
+            "example": 120,
+            "format": "int64",
+            "type": "integer"
+          },
+          "paidAt": {
+            "example": 1735689700000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "reference": {
+            "description": "the gateway's own id",
+            "type": "string"
+          },
+          "status": {
+            "description": "pending | review | paid | rejected | expired",
+            "example": "review",
+            "type": "string"
+          }
+        },
+        "required": [
+          "actor",
+          "amount",
+          "botId",
+          "createdAt",
+          "customer",
+          "customerId",
+          "details",
+          "hasReceipt",
+          "id",
+          "method",
+          "orderId",
+          "paidAt",
+          "reference",
+          "status"
         ],
         "type": "object"
       },
@@ -7712,6 +8180,76 @@
         ],
         "type": "object"
       },
+      "ReportView": {
+        "description": "ReportView is a bot's books. Sales count delivered orders; received counts money that came in.",
+        "properties": {
+          "customers": {
+            "example": 120,
+            "format": "int64",
+            "type": "integer"
+          },
+          "orders": {
+            "example": 140,
+            "format": "int64",
+            "type": "integer"
+          },
+          "pendingReviews": {
+            "example": 2,
+            "format": "int64",
+            "type": "integer"
+          },
+          "received": {
+            "additionalProperties": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "referrals": {
+            "example": 120000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "sales": {
+            "example": 42000000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "salesMonth": {
+            "example": 9500000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "salesToday": {
+            "example": 450000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "services": {
+            "example": 95,
+            "format": "int64",
+            "type": "integer"
+          },
+          "walletTotal": {
+            "example": 350000,
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "customers",
+          "orders",
+          "pendingReviews",
+          "received",
+          "referrals",
+          "sales",
+          "salesMonth",
+          "salesToday",
+          "services",
+          "walletTotal"
+        ],
+        "type": "object"
+      },
       "ServerSettings": {
         "description": "ServerSettings is the \"server\" block of an AmneziaWG inbound's Settings\nJSON: the interface-level configuration shared by every client/peer. The\nlisten port is deliberately not duplicated here — it lives on the inbound\nrow itself (Inbound.Port), like every other protocol.",
         "properties": {
@@ -7918,6 +8456,568 @@
           "hash",
           "nodeIds",
           "rules"
+        ],
+        "type": "object"
+      },
+      "ShopBot": {
+        "description": "ShopBot is one Telegram shop with its own customers, plans and money. Its clients\nbelong to OwnerId, a restricted admin, or to the main admin when that is 0.",
+        "properties": {
+          "cardHolder": {
+            "example": "A. Example",
+            "type": "string"
+          },
+          "cardNumber": {
+            "example": "6037000000000000",
+            "type": "string"
+          },
+          "channel": {
+            "description": "buyers must be members; empty is off",
+            "example": "@my_channel",
+            "type": "string"
+          },
+          "clientPrefix": {
+            "example": "shop",
+            "type": "string"
+          },
+          "createdAt": {
+            "example": 1735689600000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "cryptoCurrency": {
+            "example": "usdttrc20",
+            "type": "string"
+          },
+          "enabled": {
+            "example": true,
+            "type": "boolean"
+          },
+          "help": {
+            "example": "Install the app and import the link.",
+            "type": "string"
+          },
+          "id": {
+            "example": 1,
+            "type": "integer"
+          },
+          "inboundIds": {
+            "example": [
+              1,
+              3
+            ],
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "language": {
+            "description": "fa | en",
+            "example": "fa",
+            "type": "string"
+          },
+          "limitIp": {
+            "example": 2,
+            "type": "integer"
+          },
+          "name": {
+            "example": "My shop",
+            "type": "string"
+          },
+          "nowpaymentsKey": {
+            "type": "string"
+          },
+          "operatorChats": {
+            "description": "comma-separated Telegram ids",
+            "example": "123456789",
+            "type": "string"
+          },
+          "ownerId": {
+            "example": 2,
+            "type": "integer"
+          },
+          "referralPercent": {
+            "example": 10,
+            "type": "integer"
+          },
+          "support": {
+            "example": "@my_support",
+            "type": "string"
+          },
+          "testHours": {
+            "example": 24,
+            "type": "integer"
+          },
+          "testMB": {
+            "example": 200,
+            "format": "int64",
+            "type": "integer"
+          },
+          "token": {
+            "example": "•••wXyZ",
+            "type": "string"
+          },
+          "usdRate": {
+            "description": "toman per dollar",
+            "example": 100000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "welcome": {
+            "example": "Welcome!",
+            "type": "string"
+          },
+          "zarinpalCallback": {
+            "example": "https://shop.example.com/thanks",
+            "type": "string"
+          },
+          "zarinpalKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "cardHolder",
+          "cardNumber",
+          "channel",
+          "clientPrefix",
+          "createdAt",
+          "cryptoCurrency",
+          "enabled",
+          "help",
+          "id",
+          "inboundIds",
+          "language",
+          "limitIp",
+          "name",
+          "nowpaymentsKey",
+          "operatorChats",
+          "ownerId",
+          "referralPercent",
+          "support",
+          "testHours",
+          "testMB",
+          "token",
+          "usdRate",
+          "welcome",
+          "zarinpalCallback",
+          "zarinpalKey"
+        ],
+        "type": "object"
+      },
+      "ShopCustomer": {
+        "properties": {
+          "balance": {
+            "example": 50000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "blocked": {
+            "example": false,
+            "type": "boolean"
+          },
+          "botId": {
+            "example": 1,
+            "type": "integer"
+          },
+          "chatId": {
+            "example": 123456789,
+            "format": "int64",
+            "type": "integer"
+          },
+          "createdAt": {
+            "example": 1735689600000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "example": 7,
+            "type": "integer"
+          },
+          "name": {
+            "example": "Alice",
+            "type": "string"
+          },
+          "referrerId": {
+            "example": 0,
+            "type": "integer"
+          },
+          "testAt": {
+            "description": "0 is still available",
+            "example": 0,
+            "format": "int64",
+            "type": "integer"
+          },
+          "username": {
+            "example": "alice",
+            "type": "string"
+          }
+        },
+        "required": [
+          "balance",
+          "blocked",
+          "botId",
+          "chatId",
+          "createdAt",
+          "id",
+          "name",
+          "referrerId",
+          "testAt",
+          "username"
+        ],
+        "type": "object"
+      },
+      "ShopDiscount": {
+        "properties": {
+          "botId": {
+            "example": 1,
+            "type": "integer"
+          },
+          "code": {
+            "example": "NOWRUZ",
+            "type": "string"
+          },
+          "enabled": {
+            "example": true,
+            "type": "boolean"
+          },
+          "expiresAt": {
+            "description": "0 is never",
+            "example": 0,
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "example": 1,
+            "type": "integer"
+          },
+          "maxUses": {
+            "description": "0 is no limit",
+            "example": 100,
+            "type": "integer"
+          },
+          "percent": {
+            "example": 20,
+            "type": "integer"
+          },
+          "used": {
+            "example": 12,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "botId",
+          "code",
+          "enabled",
+          "expiresAt",
+          "id",
+          "maxUses",
+          "percent",
+          "used"
+        ],
+        "type": "object"
+      },
+      "ShopOrder": {
+        "description": "ShopOrder keeps the price and limits it was placed with, whatever happens to the plan.",
+        "properties": {
+          "billingPlanId": {
+            "example": 0,
+            "type": "integer"
+          },
+          "botId": {
+            "example": 1,
+            "type": "integer"
+          },
+          "bytes": {
+            "description": "0 is unlimited",
+            "example": 53687091200,
+            "format": "int64",
+            "type": "integer"
+          },
+          "clientId": {
+            "example": 14,
+            "type": "integer"
+          },
+          "createdAt": {
+            "example": 1735689600000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "customerId": {
+            "example": 7,
+            "type": "integer"
+          },
+          "discountCode": {
+            "example": "NOWRUZ",
+            "type": "string"
+          },
+          "discountId": {
+            "example": 0,
+            "type": "integer"
+          },
+          "doneAt": {
+            "example": 1735689700000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "duration": {
+            "description": "ms; 0 is unlimited",
+            "example": 2592000000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "email": {
+            "example": "shop-120-x7k2",
+            "type": "string"
+          },
+          "id": {
+            "example": 120,
+            "format": "int64",
+            "type": "integer"
+          },
+          "kind": {
+            "description": "buy | renew | test",
+            "example": "buy",
+            "type": "string"
+          },
+          "listPrice": {
+            "example": 190000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "plan": {
+            "example": "30 days, 50 GB",
+            "type": "string"
+          },
+          "price": {
+            "example": 152000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "status": {
+            "description": "open | delivering | done | failed | canceled | unclear",
+            "example": "done",
+            "type": "string"
+          }
+        },
+        "required": [
+          "billingPlanId",
+          "botId",
+          "bytes",
+          "clientId",
+          "createdAt",
+          "customerId",
+          "discountCode",
+          "discountId",
+          "doneAt",
+          "duration",
+          "email",
+          "id",
+          "kind",
+          "listPrice",
+          "message",
+          "plan",
+          "price",
+          "status"
+        ],
+        "type": "object"
+      },
+      "ShopPayment": {
+        "description": "ShopPayment brings money into a customer's wallet; one with an OrderId then pays that order.",
+        "properties": {
+          "actor": {
+            "example": "reseller1",
+            "type": "string"
+          },
+          "amount": {
+            "example": 152000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "botId": {
+            "example": 1,
+            "type": "integer"
+          },
+          "createdAt": {
+            "example": 1735689600000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "customerId": {
+            "example": 7,
+            "type": "integer"
+          },
+          "details": {
+            "type": "string"
+          },
+          "id": {
+            "example": 55,
+            "format": "int64",
+            "type": "integer"
+          },
+          "method": {
+            "description": "card | zarinpal | crypto",
+            "example": "card",
+            "type": "string"
+          },
+          "orderId": {
+            "description": "0 is a wallet top-up",
+            "example": 120,
+            "format": "int64",
+            "type": "integer"
+          },
+          "paidAt": {
+            "example": 1735689700000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "reference": {
+            "description": "the gateway's own id",
+            "type": "string"
+          },
+          "status": {
+            "description": "pending | review | paid | rejected | expired",
+            "example": "review",
+            "type": "string"
+          }
+        },
+        "required": [
+          "actor",
+          "amount",
+          "botId",
+          "createdAt",
+          "customerId",
+          "details",
+          "id",
+          "method",
+          "orderId",
+          "paidAt",
+          "reference",
+          "status"
+        ],
+        "type": "object"
+      },
+      "ShopPlan": {
+        "description": "ShopPlan is what a bot sells; zero GB or days is unlimited. BillingPlanId resells a plan\nof the main admin, whose limits then replace these.",
+        "properties": {
+          "billingPlanId": {
+            "example": 0,
+            "type": "integer"
+          },
+          "botId": {
+            "example": 1,
+            "type": "integer"
+          },
+          "days": {
+            "example": 30,
+            "type": "integer"
+          },
+          "enabled": {
+            "example": true,
+            "type": "boolean"
+          },
+          "id": {
+            "example": 1,
+            "type": "integer"
+          },
+          "name": {
+            "example": "30 days, 50 GB",
+            "type": "string"
+          },
+          "price": {
+            "example": 190000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "sort": {
+            "example": 0,
+            "type": "integer"
+          },
+          "totalGB": {
+            "example": 50,
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "billingPlanId",
+          "botId",
+          "days",
+          "enabled",
+          "id",
+          "name",
+          "price",
+          "sort",
+          "totalGB"
+        ],
+        "type": "object"
+      },
+      "ShopWalletEntry": {
+        "description": "ShopWalletEntry is one line of a customer's wallet. Lines are only ever added.",
+        "properties": {
+          "actor": {
+            "type": "string"
+          },
+          "amount": {
+            "example": -152000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "at": {
+            "example": 1735689600000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "balance": {
+            "example": 48000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "botId": {
+            "example": 1,
+            "type": "integer"
+          },
+          "customerId": {
+            "example": 7,
+            "type": "integer"
+          },
+          "id": {
+            "example": 300,
+            "format": "int64",
+            "type": "integer"
+          },
+          "kind": {
+            "description": "topup | purchase | refund | referral | adjustment",
+            "example": "purchase",
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "orderId": {
+            "example": 120,
+            "format": "int64",
+            "type": "integer"
+          },
+          "paymentId": {
+            "example": 0,
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "actor",
+          "amount",
+          "at",
+          "balance",
+          "botId",
+          "customerId",
+          "id",
+          "kind",
+          "note",
+          "orderId",
+          "paymentId"
         ],
         "type": "object"
       },
@@ -8383,6 +9483,26 @@
         ],
         "type": "object"
       },
+      "WalletPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ShopWalletEntry"
+            },
+            "type": "array"
+          },
+          "total": {
+            "example": 1,
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object"
+      },
       "WireguardDevice": {
         "description": "WireguardDevice is an additional peer sharing its client's quota and lifecycle.\nThe original client credentials remain the primary device for compatibility.",
         "properties": {
@@ -8699,6 +9819,10 @@
     {
       "name": "Billing",
       "description": "Accounts, prices and plans of the restricted admins, in toman. Every client an admin creates or extends is recorded as a sale in the transaction that writes the client. A charged admin pays the plan price, or the prices per GB and per day, and a sale that would pass the debt limit is refused. Deleting a client or lowering its limits returns nothing."
+    },
+    {
+      "name": "Shop bots",
+      "description": "Telegram bots that sell clients. Each bot has its own customers, plans, wallets and books. A bot belongs to the admin who created it, and its sales are charged to the billing account of that admin. Every route under a bot refuses other restricted admins."
     },
     {
       "name": "API Tokens",
@@ -22995,6 +24119,1692 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/shop/bots": {
+      "get": {
+        "tags": [
+          "Shop bots"
+        ],
+        "summary": "List the shop bots with their live state. Secrets are masked. A restricted admin gets only their own.",
+        "operationId": "get_panel_api_shop_bots",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/BotView"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": [
+                    {
+                      "cardHolder": "A. Example",
+                      "cardNumber": "6037000000000000",
+                      "channel": "@my_channel",
+                      "clientPrefix": "shop",
+                      "createdAt": 1735689600000,
+                      "cryptoCurrency": "usdttrc20",
+                      "enabled": true,
+                      "help": "Install the app and import the link.",
+                      "id": 1,
+                      "inboundIds": [
+                        1,
+                        3
+                      ],
+                      "language": "fa",
+                      "limitIp": 2,
+                      "name": "My shop",
+                      "nowpaymentsKey": "",
+                      "operatorChats": "123456789",
+                      "ownerId": 2,
+                      "ownerName": "reseller1",
+                      "referralPercent": 10,
+                      "status": {
+                        "broadcast": null,
+                        "problem": "",
+                        "running": true,
+                        "username": "my_shop_bot"
+                      },
+                      "support": "@my_support",
+                      "testHours": 24,
+                      "testMB": 200,
+                      "token": "•••wXyZ",
+                      "usdRate": 100000,
+                      "welcome": "Welcome!",
+                      "zarinpalCallback": "https://shop.example.com/thanks",
+                      "zarinpalKey": ""
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/shop/bots/add": {
+      "post": {
+        "tags": [
+          "Shop bots"
+        ],
+        "summary": "Create a shop bot. It belongs to the admin who creates it.",
+        "operationId": "post_panel_api_shop_bots_add",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "name": "My shop",
+                "token": "123456789:AAExampleExampleExampleExampleExamp",
+                "enabled": true,
+                "language": "fa",
+                "operatorChats": "123456789",
+                "inboundIds": [
+                  1,
+                  3
+                ],
+                "clientPrefix": "shop",
+                "limitIp": 2,
+                "welcome": "Welcome!",
+                "help": "",
+                "support": "@my_support",
+                "channel": "",
+                "cardNumber": "6037000000000000",
+                "cardHolder": "A. Example",
+                "zarinpalKey": "",
+                "zarinpalCallback": "",
+                "nowpaymentsKey": "",
+                "cryptoCurrency": "usdttrc20",
+                "usdRate": 0,
+                "testMB": 200,
+                "testHours": 24,
+                "referralPercent": 10
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "msg": "Saved",
+                  "obj": {
+                    "id": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/shop/bots/update/{id}": {
+      "post": {
+        "tags": [
+          "Shop bots"
+        ],
+        "summary": "Replace the settings of a bot. A masked token or key keeps the stored one; an empty key turns that payment method off.",
+        "operationId": "post_panel_api_shop_bots_update_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bot ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "name": "My shop",
+                "token": "123456789:AAExampleExampleExampleExampleExamp",
+                "enabled": true,
+                "language": "fa",
+                "operatorChats": "123456789",
+                "inboundIds": [
+                  1,
+                  3
+                ],
+                "clientPrefix": "shop",
+                "limitIp": 2,
+                "welcome": "Welcome!",
+                "help": "",
+                "support": "@my_support",
+                "channel": "",
+                "cardNumber": "6037000000000000",
+                "cardHolder": "A. Example",
+                "zarinpalKey": "",
+                "zarinpalCallback": "",
+                "nowpaymentsKey": "",
+                "cryptoCurrency": "usdttrc20",
+                "usdRate": 0,
+                "testMB": 200,
+                "testHours": 24,
+                "referralPercent": 10
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/shop/bots/del/{id}": {
+      "post": {
+        "tags": [
+          "Shop bots"
+        ],
+        "summary": "Delete a bot with its customers, orders and wallets. The clients it sold keep working.",
+        "operationId": "post_panel_api_shop_bots_del_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bot ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/shop/bots/{id}/plans": {
+      "get": {
+        "tags": [
+          "Shop bots"
+        ],
+        "summary": "List the plans a bot sells.",
+        "operationId": "get_panel_api_shop_bots_id_plans",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bot ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ShopPlan"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": [
+                    {
+                      "billingPlanId": 0,
+                      "botId": 1,
+                      "days": 30,
+                      "enabled": true,
+                      "id": 1,
+                      "name": "30 days, 50 GB",
+                      "price": 190000,
+                      "sort": 0,
+                      "totalGB": 50
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/shop/bots/{id}/plans/add": {
+      "post": {
+        "tags": [
+          "Shop bots"
+        ],
+        "summary": "Add a plan. Zero days or GB is unlimited. With billingPlanId, both come from that billing plan.",
+        "operationId": "post_panel_api_shop_bots_id_plans_add",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bot ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "name": "30 days, 50 GB",
+                "days": 30,
+                "totalGB": 50,
+                "price": 190000,
+                "enabled": true,
+                "sort": 0,
+                "billingPlanId": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "msg": "Saved",
+                  "obj": {
+                    "id": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/shop/bots/{id}/plans/update/{item}": {
+      "post": {
+        "tags": [
+          "Shop bots"
+        ],
+        "summary": "Replace a plan. Placed orders keep their price and limits.",
+        "operationId": "post_panel_api_shop_bots_id_plans_update_item",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bot ID.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "item",
+            "in": "path",
+            "required": true,
+            "description": "Plan ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "name": "30 days, 50 GB",
+                "days": 30,
+                "totalGB": 50,
+                "price": 190000,
+                "enabled": true,
+                "sort": 0,
+                "billingPlanId": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "msg": "Saved",
+                  "obj": {
+                    "id": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/shop/bots/{id}/plans/del/{item}": {
+      "post": {
+        "tags": [
+          "Shop bots"
+        ],
+        "summary": "Delete a plan.",
+        "operationId": "post_panel_api_shop_bots_id_plans_del_item",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bot ID.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "item",
+            "in": "path",
+            "required": true,
+            "description": "Plan ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/shop/bots/{id}/discounts": {
+      "get": {
+        "tags": [
+          "Shop bots"
+        ],
+        "summary": "List the discount codes of a bot.",
+        "operationId": "get_panel_api_shop_bots_id_discounts",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bot ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ShopDiscount"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": [
+                    {
+                      "botId": 1,
+                      "code": "NOWRUZ",
+                      "enabled": true,
+                      "expiresAt": 0,
+                      "id": 1,
+                      "maxUses": 100,
+                      "percent": 20,
+                      "used": 12
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/shop/bots/{id}/discounts/add": {
+      "post": {
+        "tags": [
+          "Shop bots"
+        ],
+        "summary": "Add a discount code. A customer can use a code once.",
+        "operationId": "post_panel_api_shop_bots_id_discounts_add",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bot ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "code": "NOWRUZ",
+                "percent": 20,
+                "maxUses": 100,
+                "expiresAt": 0,
+                "enabled": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "msg": "Saved",
+                  "obj": {
+                    "id": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/shop/bots/{id}/discounts/update/{item}": {
+      "post": {
+        "tags": [
+          "Shop bots"
+        ],
+        "summary": "Replace a discount code. The number of uses is kept.",
+        "operationId": "post_panel_api_shop_bots_id_discounts_update_item",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bot ID.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "item",
+            "in": "path",
+            "required": true,
+            "description": "Discount ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "code": "NOWRUZ",
+                "percent": 20,
+                "maxUses": 100,
+                "expiresAt": 0,
+                "enabled": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "msg": "Saved",
+                  "obj": {
+                    "id": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/shop/bots/{id}/discounts/del/{item}": {
+      "post": {
+        "tags": [
+          "Shop bots"
+        ],
+        "summary": "Delete a discount code.",
+        "operationId": "post_panel_api_shop_bots_id_discounts_del_item",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bot ID.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "item",
+            "in": "path",
+            "required": true,
+            "description": "Discount ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/shop/bots/{id}/orders": {
+      "get": {
+        "tags": [
+          "Shop bots"
+        ],
+        "summary": "Page through the orders, newest first.",
+        "operationId": "get_panel_api_shop_bots_id_orders",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bot ID.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "open, delivering, done, failed, canceled or unclear.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "customerId",
+            "in": "query",
+            "required": false,
+            "description": "Only this customer.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number, from 1.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "Rows per page.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Text to look for.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "$ref": "#/components/schemas/OrderPage"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": {
+                    "items": [
+                      {
+                        "billingPlanId": 0,
+                        "botId": 1,
+                        "bytes": 53687091200,
+                        "clientId": 14,
+                        "createdAt": 1735689600000,
+                        "customer": "Alice @alice",
+                        "customerId": 7,
+                        "discountCode": "NOWRUZ",
+                        "discountId": 0,
+                        "doneAt": 1735689700000,
+                        "duration": 2592000000,
+                        "email": "shop-120-x7k2",
+                        "id": 120,
+                        "kind": "buy",
+                        "listPrice": 190000,
+                        "message": "",
+                        "plan": "30 days, 50 GB",
+                        "price": 152000,
+                        "status": "done"
+                      }
+                    ],
+                    "total": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/shop/bots/{id}/orders/resolve/{item}": {
+      "post": {
+        "tags": [
+          "Shop bots"
+        ],
+        "summary": "Settle an unclear order: a renewal that was cut off when the panel stopped. delivered = false returns the money to the wallet.",
+        "operationId": "post_panel_api_shop_bots_id_orders_resolve_item",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bot ID.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "item",
+            "in": "path",
+            "required": true,
+            "description": "Order ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "delivered": {
+                    "type": "boolean",
+                    "description": "Whether the client was renewed."
+                  }
+                },
+                "required": [
+                  "delivered"
+                ]
+              },
+              "example": {
+                "delivered": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/shop/bots/{id}/payments": {
+      "get": {
+        "tags": [
+          "Shop bots"
+        ],
+        "summary": "Page through the payments, newest first.",
+        "operationId": "get_panel_api_shop_bots_id_payments",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bot ID.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "pending, review, paid, rejected or expired.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "customerId",
+            "in": "query",
+            "required": false,
+            "description": "Only this customer.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number, from 1.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "Rows per page.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Text to look for.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "$ref": "#/components/schemas/PaymentPage"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": {
+                    "items": [
+                      {
+                        "actor": "reseller1",
+                        "amount": 152000,
+                        "botId": 1,
+                        "createdAt": 1735689600000,
+                        "customer": "Alice @alice",
+                        "customerId": 7,
+                        "details": "",
+                        "hasReceipt": true,
+                        "id": 55,
+                        "method": "card",
+                        "orderId": 120,
+                        "paidAt": 1735689700000,
+                        "reference": "",
+                        "status": "review"
+                      }
+                    ],
+                    "total": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/shop/bots/{id}/payments/receipt/{item}": {
+      "get": {
+        "tags": [
+          "Shop bots"
+        ],
+        "summary": "The receipt picture of a card payment, as an image.",
+        "operationId": "get_panel_api_shop_bots_id_payments_receipt_item",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bot ID.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "item",
+            "in": "path",
+            "required": true,
+            "description": "Payment ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/shop/bots/{id}/payments/approve/{item}": {
+      "post": {
+        "tags": [
+          "Shop bots"
+        ],
+        "summary": "Accept a receipt: the wallet is credited and the order is delivered.",
+        "operationId": "post_panel_api_shop_bots_id_payments_approve_item",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bot ID.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "item",
+            "in": "path",
+            "required": true,
+            "description": "Payment ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/shop/bots/{id}/payments/reject/{item}": {
+      "post": {
+        "tags": [
+          "Shop bots"
+        ],
+        "summary": "Refuse a receipt. The customer is told.",
+        "operationId": "post_panel_api_shop_bots_id_payments_reject_item",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bot ID.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "item",
+            "in": "path",
+            "required": true,
+            "description": "Payment ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/shop/bots/{id}/customers": {
+      "get": {
+        "tags": [
+          "Shop bots"
+        ],
+        "summary": "Page through the customers, newest first.",
+        "operationId": "get_panel_api_shop_bots_id_customers",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bot ID.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number, from 1.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "Rows per page.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Text to look for.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "$ref": "#/components/schemas/CustomerPage"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": {
+                    "items": [
+                      {
+                        "balance": 50000,
+                        "blocked": false,
+                        "botId": 1,
+                        "chatId": 123456789,
+                        "createdAt": 1735689600000,
+                        "id": 7,
+                        "name": "Alice",
+                        "referrerId": 0,
+                        "testAt": 0,
+                        "username": "alice"
+                      }
+                    ],
+                    "total": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/shop/bots/{id}/customers/wallet/{item}": {
+      "post": {
+        "tags": [
+          "Shop bots"
+        ],
+        "summary": "Change the wallet of a customer by hand. The balance cannot go below zero.",
+        "operationId": "post_panel_api_shop_bots_id_customers_wallet_item",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bot ID.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "item",
+            "in": "path",
+            "required": true,
+            "description": "Customer ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "integer",
+                    "description": "Toman; negative takes money away."
+                  },
+                  "note": {
+                    "type": "string",
+                    "description": "Free text."
+                  }
+                },
+                "required": [
+                  "amount"
+                ]
+              },
+              "example": {
+                "amount": 50000,
+                "note": "card payment without a receipt"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/shop/bots/{id}/customers/block/{item}": {
+      "post": {
+        "tags": [
+          "Shop bots"
+        ],
+        "summary": "Block or unblock a customer. The bot does not answer a blocked one.",
+        "operationId": "post_panel_api_shop_bots_id_customers_block_item",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bot ID.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "item",
+            "in": "path",
+            "required": true,
+            "description": "Customer ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "blocked": {
+                    "type": "boolean",
+                    "description": "Block when true."
+                  }
+                },
+                "required": [
+                  "blocked"
+                ]
+              },
+              "example": {
+                "blocked": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/shop/bots/{id}/wallet": {
+      "get": {
+        "tags": [
+          "Shop bots"
+        ],
+        "summary": "Page through the wallet entries, newest first.",
+        "operationId": "get_panel_api_shop_bots_id_wallet",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bot ID.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "customerId",
+            "in": "query",
+            "required": false,
+            "description": "Only this customer.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number, from 1.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "Rows per page.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Text to look for.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "$ref": "#/components/schemas/WalletPage"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": {
+                    "items": [
+                      {
+                        "actor": "",
+                        "amount": -152000,
+                        "at": 1735689600000,
+                        "balance": 48000,
+                        "botId": 1,
+                        "customerId": 7,
+                        "id": 300,
+                        "kind": "purchase",
+                        "note": "",
+                        "orderId": 120,
+                        "paymentId": 0
+                      }
+                    ],
+                    "total": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/shop/bots/{id}/report": {
+      "get": {
+        "tags": [
+          "Shop bots"
+        ],
+        "summary": "The books of one bot: sales, money received by method, customers and wallets.",
+        "operationId": "get_panel_api_shop_bots_id_report",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bot ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "$ref": "#/components/schemas/ReportView"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": {
+                    "customers": 120,
+                    "orders": 140,
+                    "pendingReviews": 2,
+                    "received": {},
+                    "referrals": 120000,
+                    "sales": 42000000,
+                    "salesMonth": 9500000,
+                    "salesToday": 450000,
+                    "services": 95,
+                    "walletTotal": 350000
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/shop/bots/{id}/broadcast": {
+      "post": {
+        "tags": [
+          "Shop bots"
+        ],
+        "summary": "Send a text to every customer who is not blocked. The progress is in the status of the bot.",
+        "operationId": "post_panel_api_shop_bots_id_broadcast",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bot ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "description": "Plain text, at most 4000 characters."
+                  }
+                },
+                "required": [
+                  "text"
+                ]
+              },
+              "example": {
+                "text": "New plans are available."
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful response",

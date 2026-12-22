@@ -236,6 +236,11 @@ func auditTarget(c *gin.Context, route string, body any) (string, *service.Audit
 		scope.BillingUserID = id
 	case strings.HasPrefix(route, "/billing/plans/"):
 		scope.PlanID = id
+	case strings.HasPrefix(route, "/shop/bots/"):
+		scope.ShopBotID = id
+		if item, err := strconv.Atoi(c.Param("item")); err == nil {
+			scope.ShopItem, scope.ShopItemID = strings.Split(route, "/")[4], item
+		}
 	case strings.HasPrefix(route, "/hosts/"):
 		scope.HostGroup = c.Param("groupId")
 	case strings.HasPrefix(route, "/setting/"):
