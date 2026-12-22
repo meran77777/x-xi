@@ -49,7 +49,7 @@ Everyone below is untrusted, in decreasing order of importance.
 ### 1. Unauthenticated network attacker on the panel port
 
 Reachable without credentials: `GET {base}/` (login page), `/csrf-token`,
-`/sponsors`, `/sponsors/logo/:name`, `POST /login`, `/logout`,
+`POST /login`, `/logout`,
 `/getTwoFactorEnable`, the PWA files (`/manifest.webmanifest`,
 `/service-worker.js`, `/pwa-register.js`, `/icons/:name`), `/assets/*`, and
 the refusal paths of `/ws`, `/panel/*` and `/panel/api/*`.
@@ -181,8 +181,6 @@ redirect:
 - share links and subscription bodies parsed on import
   (`util/link/`, `FuzzParseLink`);
 - geosite/geoip `.dat` files (`internal/xray/geodata/`);
-- the sponsor list and logos fetched for the public login page
-  (`service/panel/sponsor.go`), served from the panel's own origin;
 - PIA, WARP and NordVPN API responses (`internal/pia/`,
   `service/integration/`).
 
