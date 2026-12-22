@@ -33,6 +33,9 @@ import ClientExternalLinksFields from './ClientExternalLinksFields';
 import { useDatepicker } from '@/hooks/useDatepicker';
 import { useClientHwids } from '@/hooks/useClientHwids';
 import { isRestrictedAdmin } from '@/lib/admin/access';
+import { useBillingPlans, useOwnBillingAccount } from '@/api/queries/useBilling';
+import { PlanSelect, SaleQuote } from '@/components/billing';
+import { DAY_MS, saleOf } from '@/lib/billing/sale';
 import { useRawHostsQuery } from '@/api/queries/useRawHostsQuery';
 import { parseOutboundLink } from '@/api/outboundLink';
 import { DateTimePicker, SelectAllClearButtons, selectTagRender } from '@/components/form';
@@ -100,6 +103,7 @@ interface SaveMetaCreate {
 interface SaveCreatePayload {
   client: Record<string, unknown>;
   inboundIds: number[];
+  planId?: number;
 }
 
 interface ClientFormModalProps {
@@ -314,6 +318,11 @@ export default function ClientFormModal({
   const auth = useWatch({ control: methods.control, name: 'auth' });
   const wgPrivateKey = useWatch({ control: methods.control, name: 'wgPrivateKey' });
   const limitIp = useWatch({ control: methods.control, name: 'limitIp' });
+  const totalGB = useWatch({ control: methods.control, name: 'totalGB' });
+  const billed = !!useOwnBillingAccount().data?.billed;
+  const { data: plans = [] } = useBillingPlans();
+  const [planId, setPlanId] = useState(0);
+  const plan = isEdit ? undefined : plans.find((p) => p.id === planId);
 
   const [submitting, setSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState('basic');
@@ -369,6 +378,7 @@ export default function ClientFormModal({
   if (formSession !== seenFormSession) {
     setSeenFormSession(formSession);
     if (formSession) {
+      setPlanId(0);
       setIpsModalOpen(false);
       setHwidsModalOpen(false);
     }
@@ -853,6 +863,21 @@ export default function ClientFormModal({
       comment: values.comment,
       enable: !!values.enable,
     };
+    // The server fills in a plan's traffic and days; a negative expiry starts on first use.
+    if (plan) {
+      clientPayload.totalGB = 0;
+      clientPayload.expiryTime = values.delayedStart ? -1 : 0;
+    }
+    // A clone may carry a schedule, which a charged admin cannot sell.
+    if (billed && !isEdit) {
+      Object.assign(clientPayload, {
+        reset: 0,
+        resetDay: 0,
+        resetWeekday: 0,
+        resetMax: 0,
+        trafficReset: 'never',
+      });
+    }
     if (showWireguard) clientPayload.wgDeviceLimit = values.wgDeviceLimit;
     // Sent even when empty, so clearing the tag never rests on how the server
     // reads an omitted key.
@@ -944,7 +969,11 @@ export default function ClientFormModal({
         });
       } else {
         msg = await save(
-          { client: clientPayload, inboundIds: values.inboundIds },
+          {
+            client: clientPayload,
+            inboundIds: values.inboundIds,
+            ...(plan ? { planId: plan.id } : {}),
+          },
           { isEdit: false, email: clientPayload.email as string, externalLinks },
         );
       }
@@ -953,6 +982,14 @@ export default function ClientFormModal({
       setSubmitting(false);
     }
   }
+
+  const storedLimits =
+    isEdit && client ? { totalGB: client.totalGB || 0, expiryTime: client.expiryTime || 0 } : null;
+  const nextLimits = {
+    totalGB: resolveTotalBytes((isEdit ? client : cloneOf)?.totalGB ?? null, totalGB),
+    expiryTime: delayedStart ? -DAY_MS * (delayedDays || 0) : expiryDate || 0,
+  };
+  const saleAt = (now: number) => saleOf(storedLimits, nextLimits, now);
 
   return (
     <>
@@ -1023,6 +1060,17 @@ export default function ClientFormModal({
                   label: t('pages.clients.tabBasics'),
                   children: (
                     <>
+                      {!isEdit && plans.length > 0 && (
+                        <Form.Item label={t('pages.billing.plan')} htmlFor={`${uid}-plan`}>
+                          <PlanSelect
+                            id={`${uid}-plan`}
+                            plans={plans}
+                            value={planId}
+                            onChange={setPlanId}
+                          />
+                        </Form.Item>
+                      )}
+                      <SaleQuote saleAt={saleAt} plan={plan} />
                       <Row gutter={16}>
                         <Col xs={24} md={12}>
                           <Form.Item
@@ -1050,16 +1098,18 @@ export default function ClientFormModal({
                             </Space.Compact>
                           </Form.Item>
                         </Col>
-                        <Col xs={24} md={12}>
-                          <FormField
-                            name="totalGB"
-                            label={t('pages.clients.totalGB')}
-                            tooltip={t('pages.clients.totalGBDesc')}
-                            transform={{ output: (v) => Number(v) || 0 }}
-                          >
-                            <InputNumber min={0} step={1} style={{ width: '100%' }} />
-                          </FormField>
-                        </Col>
+                        {!plan && (
+                          <Col xs={24} md={12}>
+                            <FormField
+                              name="totalGB"
+                              label={t('pages.clients.totalGB')}
+                              tooltip={t('pages.clients.totalGBDesc')}
+                              transform={{ output: (v) => Number(v) || 0 }}
+                            >
+                              <InputNumber min={0} step={1} style={{ width: '100%' }} />
+                            </FormField>
+                          </Col>
+                        )}
                         <Col xs={24} md={12}>
                           <Form.Item
                             htmlFor={`${uid}-limit-ip`}
@@ -1161,30 +1211,32 @@ export default function ClientFormModal({
                       </Row>
 
                       <Row gutter={16}>
-                        <Col xs={24} md={12}>
-                          {delayedStart ? (
-                            <FormField
-                              name="delayedDays"
-                              label={t('pages.clients.expireDays')}
-                              transform={{ output: (v) => Number(v) || 0 }}
-                            >
-                              <InputNumber min={0} style={{ width: '100%' }} />
-                            </FormField>
-                          ) : (
-                            <Form.Item
-                              label={t('pages.clients.expiryTime')}
-                              htmlFor={`${uid}-expiry`}
-                            >
-                              <DateTimePicker
-                                id={`${uid}-expiry`}
-                                value={expiryDayjs}
-                                onChange={(d) =>
-                                  methods.setValue('expiryDate', d ? d.valueOf() : 0)
-                                }
-                              />
-                            </Form.Item>
-                          )}
-                        </Col>
+                        {!plan && (
+                          <Col xs={24} md={12}>
+                            {delayedStart ? (
+                              <FormField
+                                name="delayedDays"
+                                label={t('pages.clients.expireDays')}
+                                transform={{ output: (v) => Number(v) || 0 }}
+                              >
+                                <InputNumber min={0} style={{ width: '100%' }} />
+                              </FormField>
+                            ) : (
+                              <Form.Item
+                                label={t('pages.clients.expiryTime')}
+                                htmlFor={`${uid}-expiry`}
+                              >
+                                <DateTimePicker
+                                  id={`${uid}-expiry`}
+                                  value={expiryDayjs}
+                                  onChange={(d) =>
+                                    methods.setValue('expiryDate', d ? d.valueOf() : 0)
+                                  }
+                                />
+                              </Form.Item>
+                            )}
+                          </Col>
+                        )}
                         <Col xs={12} md={6}>
                           <Form.Item
                             label={t('pages.clients.delayedStart')}
@@ -1203,40 +1255,46 @@ export default function ClientFormModal({
                         </Col>
                       </Row>
 
-                      <Row gutter={16}>
-                        <Col xs={24} md={12}>
-                          <FormField
-                            name="trafficReset"
-                            label={t('pages.inbounds.periodicTrafficResetTitle')}
-                          >
-                            <Select
-                              options={TRAFFIC_RESETS.map((r) => ({
-                                value: r,
-                                label: t(`pages.inbounds.periodicTrafficReset.${r}`),
-                              }))}
-                            />
-                          </FormField>
-                        </Col>
-                        {trafficReset === 'monthly' && (
-                          <Col xs={24} md={12}>
-                            <FormField
-                              name="trafficResetDay"
-                              label={t('pages.inbounds.periodicTrafficResetDay')}
-                              transform={{ output: (v) => Number(v) || 1 }}
-                            >
-                              <InputNumber min={1} max={31} style={{ width: '100%' }} />
-                            </FormField>
-                          </Col>
-                        )}
-                      </Row>
+                      {!billed && (
+                        <>
+                          <Row gutter={16}>
+                            <Col xs={24} md={12}>
+                              <FormField
+                                name="trafficReset"
+                                label={t('pages.inbounds.periodicTrafficResetTitle')}
+                              >
+                                <Select
+                                  options={TRAFFIC_RESETS.map((r) => ({
+                                    value: r,
+                                    label: t(`pages.inbounds.periodicTrafficReset.${r}`),
+                                  }))}
+                                />
+                              </FormField>
+                            </Col>
+                            {trafficReset === 'monthly' && (
+                              <Col xs={24} md={12}>
+                                <FormField
+                                  name="trafficResetDay"
+                                  label={t('pages.inbounds.periodicTrafficResetDay')}
+                                  transform={{ output: (v) => Number(v) || 1 }}
+                                >
+                                  <InputNumber min={1} max={31} style={{ width: '100%' }} />
+                                </FormField>
+                              </Col>
+                            )}
+                          </Row>
 
-                      <ClientRenewalFields
-                        active={open}
-                        delayedStart={delayedStart}
-                        expiryTime={delayedStart ? -86400000 * (delayedDays || 0) : expiryDate || 0}
-                        resetCount={client?.traffic?.resetCount || 0}
-                        setExpiry={(expiry) => methods.setValue('expiryDate', expiry)}
-                      />
+                          <ClientRenewalFields
+                            active={open}
+                            delayedStart={delayedStart}
+                            expiryTime={
+                              delayedStart ? -86400000 * (delayedDays || 0) : expiryDate || 0
+                            }
+                            resetCount={client?.traffic?.resetCount || 0}
+                            setExpiry={(expiry) => methods.setValue('expiryDate', expiry)}
+                          />
+                        </>
+                      )}
 
                       <Row gutter={16}>
                         <Col xs={24} md={12}>

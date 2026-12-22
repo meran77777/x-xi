@@ -232,6 +232,10 @@ func auditTarget(c *gin.Context, route string, body any) (string, *service.Audit
 		scope.NodeID = id
 	case strings.HasPrefix(route, "/admins/"):
 		scope.AdminID = id
+	case strings.HasPrefix(route, "/billing/accounts/"):
+		scope.BillingUserID = id
+	case strings.HasPrefix(route, "/billing/plans/"):
+		scope.PlanID = id
 	case strings.HasPrefix(route, "/hosts/"):
 		scope.HostGroup = c.Param("groupId")
 	case strings.HasPrefix(route, "/setting/"):

@@ -14,6 +14,7 @@ import {
   TeamOutlined,
   ToolOutlined,
   UserSwitchOutlined,
+  WalletOutlined,
 } from '@ant-design/icons';
 
 import { isRestrictedAdmin } from '@/lib/admin/access';
@@ -27,6 +28,7 @@ const HostsPage = lazy(() => import('@/pages/hosts/HostsPage'));
 const SettingsPage = lazy(() => import('@/pages/settings/SettingsPage'));
 const XrayPage = lazy(() => import('@/pages/xray/XrayPage'));
 const AdminsPage = lazy(() => import('@/pages/admins/AdminsPage'));
+const BillingPage = lazy(() => import('@/pages/billing/BillingPage'));
 const AuditPage = lazy(() => import('@/pages/audit/AuditPage'));
 const ApiDocsPage = lazy(() => import('@/pages/api-docs/ApiDocsPage'));
 
@@ -108,6 +110,13 @@ export const PANEL_ROUTES: PanelRoute[] = [
     titleKey: 'menu.admins',
     icon: UserSwitchOutlined,
     component: AdminsPage,
+  },
+  {
+    path: '/billing',
+    titleKey: 'menu.billing',
+    icon: WalletOutlined,
+    component: BillingPage,
+    forAllAdmins: true,
   },
   {
     path: '/audit',

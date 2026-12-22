@@ -134,7 +134,8 @@
     "themeUltraDark": "極致深色",
     "themeSystem": "跟隨系統",
     "admins": "管理員",
-    "audit": "操作日誌"
+    "audit": "操作日誌",
+    "billing": "財務"
   },
   "pages": {
     "login": {
@@ -2907,6 +2908,55 @@
       "changes": "變更",
       "request": "請求",
       "failedOnly": "僅顯示被拒絕或失敗的操作"
+    },
+    "billing": {
+      "accounts": "管理員帳戶",
+      "plans": "方案",
+      "transactions": "交易紀錄",
+      "balance": "餘額",
+      "credit": "可用額度",
+      "debtLimit": "欠款上限",
+      "debtLimitHint": "0 表示僅允許預付銷售。",
+      "billed": "向此管理員計費",
+      "billedHint": "關閉時，銷售會免費記錄。",
+      "customSales": "允許任意流量和時長",
+      "customSalesHint": "關閉時，管理員只能銷售方案。",
+      "pricePerGB": "每 GB 價格",
+      "pricePerDay": "每天價格",
+      "prices": "設定價格",
+      "sales": "銷售額",
+      "payments": "付款",
+      "addEntry": "記錄付款",
+      "amount": "金額",
+      "adjustmentHint": "負數金額會從餘額中扣除。",
+      "note": "備註",
+      "kind": "類型",
+      "client": "用戶端",
+      "sold": "已售",
+      "days": "{count} 天",
+      "toman": "{amount} 土曼",
+      "currency": "土曼",
+      "currencyNote": "所有金額均為土曼。",
+      "addPlan": "新增方案",
+      "editPlan": "編輯方案",
+      "deletePlan": "刪除方案 {name}？",
+      "planName": "方案名稱",
+      "planDays": "天數（0 = 無限制）",
+      "planGB": "流量 GB（0 = 無限制）",
+      "price": "價格",
+      "plan": "方案",
+      "custom": "自訂",
+      "renew": "續期",
+      "renewHint": "時間從現在或到期時間中較晚者開始增加。流量會加到剩餘流量上。",
+      "insufficient": "額度不足",
+      "plansOnly": "您的帳戶只能銷售方案。",
+      "unlimitedRefused": "請設定流量上限和到期時間，或選擇方案。",
+      "kinds": {
+        "create": "建立",
+        "renew": "續期",
+        "payment": "付款",
+        "adjustment": "更正"
+      }
     }
   },
   "tgbot": {

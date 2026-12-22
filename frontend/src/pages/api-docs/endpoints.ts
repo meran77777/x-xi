@@ -231,6 +231,17 @@ const ADMIN_BODY_PARAMS: EndpointParam[] = [
   },
 ];
 
+const PLAN_BODY =
+  '{\n  "name": "30 days, 50 GB",\n  "days": 30,\n  "totalGB": 50,\n  "price": 150000,\n  "enabled": true\n}';
+
+const PLAN_BODY_PARAMS: EndpointParam[] = [
+  { name: 'name', in: 'body', type: 'string', desc: 'Name shown to the admins.' },
+  { name: 'days', in: 'body', type: 'integer', desc: 'Duration. 0 = unlimited.' },
+  { name: 'totalGB', in: 'body', type: 'integer', desc: 'Traffic in GB. 0 = unlimited.' },
+  { name: 'price', in: 'body', type: 'integer', desc: 'Price in toman.' },
+  { name: 'enabled', in: 'body', type: 'boolean', desc: 'Whether the plan is on sale.' },
+];
+
 export const sections: readonly Section[] = [
   {
     id: 'authentication',
@@ -1782,6 +1793,13 @@ export const sections: readonly Section[] = [
             type: 'integer[]',
             desc: 'Inbound IDs to attach the client to. At least one required.',
           },
+          {
+            name: 'planId',
+            in: 'body (json)',
+            type: 'integer',
+            desc: 'Billing plan to sell. Its traffic and days replace totalGB and expiryTime; a negative expiryTime makes the days start on first use.',
+            optional: true,
+          },
         ],
         body: '{\n  "client": {\n    "email": "alice@example.com",\n    "totalGB": 53687091200,\n    "expiryTime": 1735689600000,\n    "tgId": 0,\n    "limitIp": 0,\n    "limitHwid": 0,\n    "enable": true\n  },\n  "inboundIds": [3, 5]\n}',
         ...clientNodeApplyResponse,
@@ -2176,6 +2194,27 @@ export const sections: readonly Section[] = [
         body: '{\n  "data": "[{\\"client\\":{\\"email\\":\\"alice@example.com\\",\\"enable\\":true},\\"inboundIds\\":[7]}]"\n}',
         response:
           '{\n  "success": true,\n  "obj": {\n    "created": 2,\n    "skipped": [\n      { "email": "alice@example.com", "reason": "email already in use: alice@example.com" }\n    ]\n  }\n}',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/clients/renew',
+        summary:
+          'Renew clients with a billing plan, or with days and GB. Time is added from now or from the expiry, whichever is later, and traffic on top of what is left. Clients that ran out and were switched off are switched on again. A client without an inbound is skipped, and an unlimited value stays unlimited unless a plan replaces it.',
+        description: bulkClientNodeApplyDescription,
+        params: [
+          { name: 'emails', in: 'body', type: 'string[]', desc: 'Emails of the clients.' },
+          {
+            name: 'planId',
+            in: 'body',
+            type: 'integer',
+            desc: 'Plan to sell. addDays and addGB are ignored with it.',
+            optional: true,
+          },
+          { name: 'addDays', in: 'body', type: 'integer', desc: 'Days to add.', optional: true },
+          { name: 'addGB', in: 'body', type: 'integer', desc: 'Traffic to add.', optional: true },
+        ],
+        body: '{\n  "emails": ["alice@example.com"],\n  "planId": 1\n}',
+        response: '{\n  "success": true,\n  "msg": "",\n  "obj": {\n    "adjusted": 1\n  }\n}',
       },
       {
         method: 'POST',
@@ -3370,6 +3409,133 @@ export const sections: readonly Section[] = [
           },
         ],
         responseSchema: 'AuditLogPage',
+      },
+    ],
+  },
+  {
+    id: 'billing',
+    title: 'Billing',
+    description:
+      'Accounts, prices and plans of the restricted admins, in toman. Every client an admin creates or extends is recorded as a sale in the transaction that writes the client. A charged admin pays the plan price, or the prices per GB and per day, and a sale that would pass the debt limit is refused. Deleting a client or lowering its limits returns nothing.',
+    endpoints: [
+      {
+        method: 'GET',
+        path: '/panel/api/billing/account',
+        summary: 'The account of the signed-in restricted admin. The main admin has none.',
+        responseSchema: 'BillingAccountView',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/billing/plans',
+        summary: 'List the plans. A restricted admin gets only the ones on sale.',
+        responseSchema: 'BillingPlan',
+        responseSchemaArray: true,
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/billing/transactions',
+        summary:
+          'Page through the sales, payments and corrections, newest first. A restricted admin gets only their own.',
+        params: [
+          {
+            name: 'page',
+            in: 'query',
+            type: 'number',
+            desc: 'Page number, from 1.',
+            optional: true,
+          },
+          { name: 'pageSize', in: 'query', type: 'number', desc: 'Rows per page.', optional: true },
+          { name: 'userId', in: 'query', type: 'number', desc: 'Only this admin.', optional: true },
+          {
+            name: 'kind',
+            in: 'query',
+            type: 'string',
+            desc: 'create, renew, payment or adjustment.',
+            optional: true,
+          },
+          {
+            name: 'search',
+            in: 'query',
+            type: 'string',
+            desc: 'Text in the username, client email, plan or note.',
+            optional: true,
+          },
+        ],
+        responseSchema: 'BillingTransactionPage',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/billing/accounts',
+        summary: 'List the accounts of all restricted admins. Main admin only.',
+        responseSchema: 'BillingAccountView',
+        responseSchemaArray: true,
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/billing/accounts/:id',
+        summary: 'Set the prices and the debt limit of an admin. The balance does not change.',
+        params: [
+          { name: 'id', in: 'path', type: 'number', desc: 'Admin ID.' },
+          {
+            name: 'billed',
+            in: 'body',
+            type: 'boolean',
+            desc: 'Charge the admin. When false, sales are recorded at no cost.',
+          },
+          {
+            name: 'customSales',
+            in: 'body',
+            type: 'boolean',
+            desc: 'Allow any traffic and duration at the two prices. When false, only plans can be sold.',
+          },
+          { name: 'pricePerGB', in: 'body', type: 'integer', desc: 'Toman per GB.' },
+          { name: 'pricePerDay', in: 'body', type: 'integer', desc: 'Toman per day.' },
+          {
+            name: 'debtLimit',
+            in: 'body',
+            type: 'integer',
+            desc: 'How far the balance may go below zero. 0 = prepaid only.',
+          },
+        ],
+        body: '{\n  "billed": true,\n  "customSales": true,\n  "pricePerGB": 2000,\n  "pricePerDay": 500,\n  "debtLimit": 100000\n}',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/billing/accounts/:id/entry',
+        summary: 'Record a payment or a correction in the account of an admin.',
+        params: [
+          { name: 'id', in: 'path', type: 'number', desc: 'Admin ID.' },
+          { name: 'kind', in: 'body', type: 'string', desc: 'payment or adjustment.' },
+          {
+            name: 'amount',
+            in: 'body',
+            type: 'integer',
+            desc: 'Toman. Only an adjustment can be negative.',
+          },
+          { name: 'note', in: 'body', type: 'string', desc: 'Free text.', optional: true },
+        ],
+        body: '{\n  "kind": "payment",\n  "amount": 500000,\n  "note": "card to card"\n}',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/billing/plans/add',
+        summary: 'Create a plan.',
+        params: PLAN_BODY_PARAMS,
+        body: PLAN_BODY,
+        response: '{\n  "success": true,\n  "msg": "Saved",\n  "obj": {\n    "id": 1\n  }\n}',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/billing/plans/update/:id',
+        summary: 'Replace a plan. Recorded sales keep the name and price they had.',
+        params: [{ name: 'id', in: 'path', type: 'number', desc: 'Plan ID.' }, ...PLAN_BODY_PARAMS],
+        body: PLAN_BODY,
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/billing/plans/del/:id',
+        summary: 'Delete a plan. Recorded sales stay.',
+        params: [{ name: 'id', in: 'path', type: 'number', desc: 'Plan ID.' }],
       },
     ],
   },

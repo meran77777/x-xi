@@ -538,6 +538,62 @@ export interface AuditLogView {
   via: string;
 }
 
+export interface BillingAccount {
+  balance: number;
+  billed: boolean;
+  customSales: boolean;
+  debtLimit: number;
+  pricePerDay: number;
+  pricePerGB: number;
+  userId: number;
+}
+
+export interface BillingAccountView {
+  balance: number;
+  billed: boolean;
+  customSales: boolean;
+  debtLimit: number;
+  payments: number;
+  pricePerDay: number;
+  pricePerGB: number;
+  sales: number;
+  userId: number;
+  username: string;
+}
+
+export interface BillingPlan {
+  days: number;
+  enabled: boolean;
+  id: number;
+  name: string;
+  price: number;
+  totalGB: number;
+}
+
+export interface BillingTransaction {
+  actor: string;
+  amount: number;
+  at: number;
+  balance: number;
+  bytes: number;
+  clientId: number;
+  duration: number;
+  email: string;
+  id: number;
+  kind: string;
+  note: string;
+  plan: string;
+  userId: number;
+  username: string;
+}
+
+export interface BillingTransactionPage {
+  items: BillingTransaction[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
 export interface Blocker {
   code: BlockerCode;
   detail?: string;

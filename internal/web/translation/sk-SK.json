@@ -134,7 +134,8 @@
     "themeUltraDark": "Ultra tmavá",
     "themeSystem": "Systém",
     "admins": "Správcovia",
-    "audit": "Záznam aktivity"
+    "audit": "Záznam aktivity",
+    "billing": "Financie"
   },
   "pages": {
     "login": {
@@ -2907,6 +2908,55 @@
       "changes": "Zmeny",
       "request": "Požiadavka",
       "failedOnly": "Iba zamietnuté alebo neúspešné"
+    },
+    "billing": {
+      "accounts": "Účty správcov",
+      "plans": "Plány",
+      "transactions": "Transakcie",
+      "balance": "Zostatok",
+      "credit": "Dostupný kredit",
+      "debtLimit": "Limit dlhu",
+      "debtLimitHint": "0 povoľuje iba predplatený predaj.",
+      "billed": "Účtovať tomuto správcovi",
+      "billedHint": "Ak je vypnuté, predaje sa zaznamenajú bez poplatku.",
+      "customSales": "Povoliť ľubovoľný objem dát a trvanie",
+      "customSalesHint": "Ak je vypnuté, správca môže predávať iba plány.",
+      "pricePerGB": "Cena za GB",
+      "pricePerDay": "Cena za deň",
+      "prices": "Nastaviť ceny",
+      "sales": "Predaje",
+      "payments": "Platby",
+      "addEntry": "Zaznamenať platbu",
+      "amount": "Suma",
+      "adjustmentHint": "Záporná suma zníži zostatok.",
+      "note": "Poznámka",
+      "kind": "Typ",
+      "client": "Klient",
+      "sold": "Predané",
+      "days": "{count} dní",
+      "toman": "{amount} tomanov",
+      "currency": "tomany",
+      "currencyNote": "Všetky sumy sú v tomanoch.",
+      "addPlan": "Pridať plán",
+      "editPlan": "Upraviť plán",
+      "deletePlan": "Odstrániť plán {name}?",
+      "planName": "Názov plánu",
+      "planDays": "Dni (0 = neobmedzene)",
+      "planGB": "Dáta v GB (0 = neobmedzene)",
+      "price": "Cena",
+      "plan": "Plán",
+      "custom": "Vlastné",
+      "renew": "Obnoviť",
+      "renewHint": "Čas sa pridá od tejto chvíle alebo od vypršania, podľa toho, čo je neskôr. Dáta sa pridajú k zostatku.",
+      "insufficient": "Nedostatočný kredit",
+      "plansOnly": "Váš účet môže predávať iba plány.",
+      "unlimitedRefused": "Nastavte limit dát a vypršanie, alebo vyberte plán.",
+      "kinds": {
+        "create": "Vytvorenie",
+        "renew": "Obnovenie",
+        "payment": "Platba",
+        "adjustment": "Oprava"
+      }
     }
   },
   "tgbot": {

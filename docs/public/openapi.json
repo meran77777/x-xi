@@ -2293,6 +2293,277 @@
         ],
         "type": "object"
       },
+      "BillingAccount": {
+        "description": "BillingAccount holds the prices and the balance of one restricted admin, in toman.\nAn admin without a row, or with Billed off, sells for free but is still recorded.",
+        "properties": {
+          "balance": {
+            "example": 250000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "billed": {
+            "example": true,
+            "type": "boolean"
+          },
+          "customSales": {
+            "description": "CustomSales allows any quota and duration at the two rates; off means plans only.",
+            "example": true,
+            "type": "boolean"
+          },
+          "debtLimit": {
+            "example": 100000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "pricePerDay": {
+            "example": 500,
+            "format": "int64",
+            "type": "integer"
+          },
+          "pricePerGB": {
+            "example": 2000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "userId": {
+            "example": 2,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "balance",
+          "billed",
+          "customSales",
+          "debtLimit",
+          "pricePerDay",
+          "pricePerGB",
+          "userId"
+        ],
+        "type": "object"
+      },
+      "BillingAccountView": {
+        "description": "BillingAccountView is an account with its owner's name and lifetime totals.",
+        "properties": {
+          "balance": {
+            "example": 250000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "billed": {
+            "example": true,
+            "type": "boolean"
+          },
+          "customSales": {
+            "description": "CustomSales allows any quota and duration at the two rates; off means plans only.",
+            "example": true,
+            "type": "boolean"
+          },
+          "debtLimit": {
+            "example": 100000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "payments": {
+            "example": 1750000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "pricePerDay": {
+            "example": 500,
+            "format": "int64",
+            "type": "integer"
+          },
+          "pricePerGB": {
+            "example": 2000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "sales": {
+            "example": 1500000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "userId": {
+            "example": 2,
+            "type": "integer"
+          },
+          "username": {
+            "example": "reseller1",
+            "type": "string"
+          }
+        },
+        "required": [
+          "balance",
+          "billed",
+          "customSales",
+          "debtLimit",
+          "payments",
+          "pricePerDay",
+          "pricePerGB",
+          "sales",
+          "userId",
+          "username"
+        ],
+        "type": "object"
+      },
+      "BillingPlan": {
+        "description": "BillingPlan is a fixed quota and duration for a fixed price; zero GB or days is unlimited.",
+        "properties": {
+          "days": {
+            "example": 30,
+            "type": "integer"
+          },
+          "enabled": {
+            "example": true,
+            "type": "boolean"
+          },
+          "id": {
+            "example": 1,
+            "type": "integer"
+          },
+          "name": {
+            "example": "30 days, 50 GB",
+            "type": "string"
+          },
+          "price": {
+            "example": 150000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "totalGB": {
+            "example": 50,
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "days",
+          "enabled",
+          "id",
+          "name",
+          "price",
+          "totalGB"
+        ],
+        "type": "object"
+      },
+      "BillingTransaction": {
+        "description": "BillingTransaction is one line of an admin's account. Lines are only ever added: a\nmistake is corrected with an adjustment. The names outlive the admin and the client.",
+        "properties": {
+          "actor": {
+            "example": "reseller1",
+            "type": "string"
+          },
+          "amount": {
+            "description": "negative for a sale",
+            "example": -150000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "at": {
+            "example": 1735689600000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "balance": {
+            "description": "after this line",
+            "example": 100000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "bytes": {
+            "description": "quota sold; -1 is unlimited",
+            "example": 53687091200,
+            "format": "int64",
+            "type": "integer"
+          },
+          "clientId": {
+            "example": 14,
+            "type": "integer"
+          },
+          "duration": {
+            "description": "time sold in ms; -1 is unlimited",
+            "example": 2592000000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "email": {
+            "example": "alice@example.com",
+            "type": "string"
+          },
+          "id": {
+            "example": 42,
+            "format": "int64",
+            "type": "integer"
+          },
+          "kind": {
+            "description": "create | renew | payment | adjustment",
+            "example": "create",
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "plan": {
+            "example": "30 days, 50 GB",
+            "type": "string"
+          },
+          "userId": {
+            "example": 2,
+            "type": "integer"
+          },
+          "username": {
+            "example": "reseller1",
+            "type": "string"
+          }
+        },
+        "required": [
+          "actor",
+          "amount",
+          "at",
+          "balance",
+          "bytes",
+          "clientId",
+          "duration",
+          "email",
+          "id",
+          "kind",
+          "note",
+          "plan",
+          "userId",
+          "username"
+        ],
+        "type": "object"
+      },
+      "BillingTransactionPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BillingTransaction"
+            },
+            "type": "array"
+          },
+          "page": {
+            "example": 1,
+            "type": "integer"
+          },
+          "pageSize": {
+            "example": 25,
+            "type": "integer"
+          },
+          "total": {
+            "example": 1,
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "type": "object"
+      },
       "Blocker": {
         "description": "Blocker is one unmet requirement.",
         "properties": {
@@ -8426,6 +8697,10 @@
       "description": "Restricted admins and the record of what every admin changed. A restricted admin reaches only their own clients, the inbounds assigned to them, their password and their own log entries; every other route answers 403. API tokens act as the main admin."
     },
     {
+      "name": "Billing",
+      "description": "Accounts, prices and plans of the restricted admins, in toman. Every client an admin creates or extends is recorded as a sale in the transaction that writes the client. A charged admin pays the plan price, or the prices per GB and per day, and a sale that would pass the debt limit is refused. Deleting a client or lowering its limits returns nothing."
+    },
+    {
       "name": "API Tokens",
       "description": "Manage scoped Bearer tokens for programmatic auth. admin grants the full panel API; monitor is read-only for status and metrics; node-sync manages node configuration without panel updates; node-admin adds panel self-update and shared routing rules from a master to node-sync. Tokens may expire and are stored as SHA-256 hashes. The plaintext is returned only once at creation."
     },
@@ -13975,6 +14250,10 @@
                       "type": "integer"
                     },
                     "description": "Inbound IDs to attach the client to. At least one required."
+                  },
+                  "planId": {
+                    "type": "integer",
+                    "description": "Billing plan to sell. Its traffic and days replace totalGB and expiryTime; a negative expiryTime makes the days start on first use."
                   }
                 },
                 "required": [
@@ -15662,6 +15941,84 @@
                         "reason": "email already in use: alice@example.com"
                       }
                     ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/clients/renew": {
+      "post": {
+        "tags": [
+          "Clients"
+        ],
+        "summary": "Renew clients with a billing plan, or with days and GB. Time is added from now or from the expiry, whichever is later, and traffic on top of what is left. Clients that ran out and were switched off are switched on again. A client without an inbound is skipped, and an unlimited value stays unlimited unless a plan replaces it.",
+        "operationId": "post_panel_api_clients_renew",
+        "description": "For node-backed changes, the result can include obj.nodeResults and obj.nodePending alongside the bulk counts and per-email results. A direct acknowledgment with downstream work pending still allows the batch to continue.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "emails": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Emails of the clients."
+                  },
+                  "planId": {
+                    "type": "integer",
+                    "description": "Plan to sell. addDays and addGB are ignored with it."
+                  },
+                  "addDays": {
+                    "type": "integer",
+                    "description": "Days to add."
+                  },
+                  "addGB": {
+                    "type": "integer",
+                    "description": "Traffic to add."
+                  }
+                },
+                "required": [
+                  "emails"
+                ]
+              },
+              "example": {
+                "emails": [
+                  "alice@example.com"
+                ],
+                "planId": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "msg": "",
+                  "obj": {
+                    "adjusted": 1
                   }
                 }
               }
@@ -22029,6 +22386,630 @@
                     "page": 1,
                     "pageSize": 25,
                     "total": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/billing/account": {
+      "get": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "The account of the signed-in restricted admin. The main admin has none.",
+        "operationId": "get_panel_api_billing_account",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "$ref": "#/components/schemas/BillingAccountView"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": {
+                    "balance": 250000,
+                    "billed": true,
+                    "customSales": true,
+                    "debtLimit": 100000,
+                    "payments": 1750000,
+                    "pricePerDay": 500,
+                    "pricePerGB": 2000,
+                    "sales": 1500000,
+                    "userId": 2,
+                    "username": "reseller1"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/billing/plans": {
+      "get": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "List the plans. A restricted admin gets only the ones on sale.",
+        "operationId": "get_panel_api_billing_plans",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/BillingPlan"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": [
+                    {
+                      "days": 30,
+                      "enabled": true,
+                      "id": 1,
+                      "name": "30 days, 50 GB",
+                      "price": 150000,
+                      "totalGB": 50
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/billing/transactions": {
+      "get": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "Page through the sales, payments and corrections, newest first. A restricted admin gets only their own.",
+        "operationId": "get_panel_api_billing_transactions",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number, from 1.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "Rows per page.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "required": false,
+            "description": "Only this admin.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "description": "create, renew, payment or adjustment.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Text in the username, client email, plan or note.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "$ref": "#/components/schemas/BillingTransactionPage"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": {
+                    "items": [
+                      {
+                        "actor": "reseller1",
+                        "amount": -150000,
+                        "at": 1735689600000,
+                        "balance": 100000,
+                        "bytes": 53687091200,
+                        "clientId": 14,
+                        "duration": 2592000000,
+                        "email": "alice@example.com",
+                        "id": 42,
+                        "kind": "create",
+                        "note": "",
+                        "plan": "30 days, 50 GB",
+                        "userId": 2,
+                        "username": "reseller1"
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 25,
+                    "total": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/billing/accounts": {
+      "get": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "List the accounts of all restricted admins. Main admin only.",
+        "operationId": "get_panel_api_billing_accounts",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/BillingAccountView"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": [
+                    {
+                      "balance": 250000,
+                      "billed": true,
+                      "customSales": true,
+                      "debtLimit": 100000,
+                      "payments": 1750000,
+                      "pricePerDay": 500,
+                      "pricePerGB": 2000,
+                      "sales": 1500000,
+                      "userId": 2,
+                      "username": "reseller1"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/billing/accounts/{id}": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "Set the prices and the debt limit of an admin. The balance does not change.",
+        "operationId": "post_panel_api_billing_accounts_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Admin ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "billed": {
+                    "type": "boolean",
+                    "description": "Charge the admin. When false, sales are recorded at no cost."
+                  },
+                  "customSales": {
+                    "type": "boolean",
+                    "description": "Allow any traffic and duration at the two prices. When false, only plans can be sold."
+                  },
+                  "pricePerGB": {
+                    "type": "integer",
+                    "description": "Toman per GB."
+                  },
+                  "pricePerDay": {
+                    "type": "integer",
+                    "description": "Toman per day."
+                  },
+                  "debtLimit": {
+                    "type": "integer",
+                    "description": "How far the balance may go below zero. 0 = prepaid only."
+                  }
+                },
+                "required": [
+                  "billed",
+                  "customSales",
+                  "pricePerGB",
+                  "pricePerDay",
+                  "debtLimit"
+                ]
+              },
+              "example": {
+                "billed": true,
+                "customSales": true,
+                "pricePerGB": 2000,
+                "pricePerDay": 500,
+                "debtLimit": 100000
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/billing/accounts/{id}/entry": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "Record a payment or a correction in the account of an admin.",
+        "operationId": "post_panel_api_billing_accounts_id_entry",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Admin ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "description": "payment or adjustment."
+                  },
+                  "amount": {
+                    "type": "integer",
+                    "description": "Toman. Only an adjustment can be negative."
+                  },
+                  "note": {
+                    "type": "string",
+                    "description": "Free text."
+                  }
+                },
+                "required": [
+                  "kind",
+                  "amount"
+                ]
+              },
+              "example": {
+                "kind": "payment",
+                "amount": 500000,
+                "note": "card to card"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/billing/plans/add": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "Create a plan.",
+        "operationId": "post_panel_api_billing_plans_add",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Name shown to the admins."
+                  },
+                  "days": {
+                    "type": "integer",
+                    "description": "Duration. 0 = unlimited."
+                  },
+                  "totalGB": {
+                    "type": "integer",
+                    "description": "Traffic in GB. 0 = unlimited."
+                  },
+                  "price": {
+                    "type": "integer",
+                    "description": "Price in toman."
+                  },
+                  "enabled": {
+                    "type": "boolean",
+                    "description": "Whether the plan is on sale."
+                  }
+                },
+                "required": [
+                  "name",
+                  "days",
+                  "totalGB",
+                  "price",
+                  "enabled"
+                ]
+              },
+              "example": {
+                "name": "30 days, 50 GB",
+                "days": 30,
+                "totalGB": 50,
+                "price": 150000,
+                "enabled": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "msg": "Saved",
+                  "obj": {
+                    "id": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/billing/plans/update/{id}": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "Replace a plan. Recorded sales keep the name and price they had.",
+        "operationId": "post_panel_api_billing_plans_update_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Plan ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Name shown to the admins."
+                  },
+                  "days": {
+                    "type": "integer",
+                    "description": "Duration. 0 = unlimited."
+                  },
+                  "totalGB": {
+                    "type": "integer",
+                    "description": "Traffic in GB. 0 = unlimited."
+                  },
+                  "price": {
+                    "type": "integer",
+                    "description": "Price in toman."
+                  },
+                  "enabled": {
+                    "type": "boolean",
+                    "description": "Whether the plan is on sale."
+                  }
+                },
+                "required": [
+                  "name",
+                  "days",
+                  "totalGB",
+                  "price",
+                  "enabled"
+                ]
+              },
+              "example": {
+                "name": "30 days, 50 GB",
+                "days": 30,
+                "totalGB": 50,
+                "price": 150000,
+                "enabled": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/billing/plans/del/{id}": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "Delete a plan. Recorded sales stay.",
+        "operationId": "post_panel_api_billing_plans_del_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Plan ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
                   }
                 }
               }

@@ -733,6 +733,17 @@ type bulkAdjustEntry struct {
 	newTotal    int64
 }
 
+func (e *bulkAdjustEntry) adjusted() *model.ClientRecord {
+	after := *e.record
+	if e.applyExpiry {
+		after.ExpiryTime = e.newExpiry
+	}
+	if e.applyTotal {
+		after.TotalGB = e.newTotal
+	}
+	return &after
+}
+
 // bulkFlowClear is the directive that strips the XTLS flow from every selected
 // client. The vision values are the only positive flows xray accepts.
 const bulkFlowClear = "none"
@@ -762,25 +773,80 @@ var bulkFlowAllowed = map[string]struct{}{
 // settings JSON is parsed and written exactly once regardless of how
 // many target emails it contains.
 func (s *ClientService) BulkAdjust(inboundSvc *InboundService, emails []string, addDays int, addBytes int64, flow string, limitHwid *int, adTag string) (BulkAdjustResult, bool, error) {
-	return s.bulkAdjust(inboundSvc, emails, nil, addDays, addBytes, flow, limitHwid, adTag)
+	return s.bulkAdjust(inboundSvc, emails, nil, newClientAdjustment(addDays, addBytes, flow, limitHwid, adTag))
 }
 
 func (s *ClientService) BulkAdjustGroup(inboundSvc *InboundService, scope *GroupBulkScope, addDays int, addBytes int64, flow string, limitHwid *int, adTag string) (BulkAdjustResult, bool, error) {
 	operation := *scope
 	operation.committedAdjustments = make(map[string]bool)
-	return s.bulkAdjust(inboundSvc, scope.emails, &operation, addDays, addBytes, flow, limitHwid, adTag)
+	return s.bulkAdjust(inboundSvc, scope.emails, &operation, newClientAdjustment(addDays, addBytes, flow, limitHwid, adTag))
 }
 
-func (s *ClientService) bulkAdjust(inboundSvc *InboundService, emails []string, scope *GroupBulkScope, addDays int, addBytes int64, flow string, limitHwid *int, adTag string) (BulkAdjustResult, bool, error) {
+// clientAdjustment is one bulk change; limits computes a client's new quota and expiry and
+// may name a reason why one of them stays. It is nil when neither is asked for.
+type clientAdjustment struct {
+	limits    func(*model.ClientRecord) (*bulkAdjustEntry, string)
+	flow      string
+	limitHwid *int
+	adTag     string
+}
+
+func newClientAdjustment(addDays int, addBytes int64, flow string, limitHwid *int, adTag string) clientAdjustment {
+	adjustment := clientAdjustment{flow: flow, limitHwid: limitHwid, adTag: adTag}
+	if addDays != 0 || addBytes != 0 {
+		adjustment.limits = func(rec *model.ClientRecord) (*bulkAdjustEntry, string) {
+			return shiftedLimits(rec, int64(addDays)*msPerDay, addBytes)
+		}
+	}
+	return adjustment
+}
+
+func shiftedLimits(rec *model.ClientRecord, addExpiryMs, addBytes int64) (*bulkAdjustEntry, string) {
+	entry := &bulkAdjustEntry{record: rec}
+	reason := ""
+	if addExpiryMs != 0 {
+		switch {
+		case rec.ExpiryTime == 0:
+			reason = "unlimited expiry"
+		case rec.ExpiryTime > 0:
+			if next := rec.ExpiryTime + addExpiryMs; next <= 0 {
+				reason = "reduction exceeds remaining time"
+			} else {
+				entry.applyExpiry, entry.newExpiry = true, next
+			}
+		default:
+			if next := rec.ExpiryTime - addExpiryMs; next >= 0 {
+				reason = "reduction exceeds delay window"
+			} else {
+				entry.applyExpiry, entry.newExpiry = true, next
+			}
+		}
+	}
+	if addBytes != 0 {
+		next := rec.TotalGB + addBytes
+		switch {
+		case rec.TotalGB == 0:
+			reason = cmp.Or(reason, "unlimited traffic")
+		case next <= 0:
+			reason = cmp.Or(reason, "reduction exceeds remaining quota")
+		default:
+			entry.applyTotal, entry.newTotal = true, next
+		}
+	}
+	return entry, reason
+}
+
+func (s *ClientService) bulkAdjust(inboundSvc *InboundService, emails []string, scope *GroupBulkScope, change clientAdjustment) (BulkAdjustResult, bool, error) {
 	result := BulkAdjustResult{}
 	if len(emails) == 0 {
 		return result, false, nil
 	}
-	flow = strings.TrimSpace(flow)
+	limitHwid := change.limitHwid
+	flow := strings.TrimSpace(change.flow)
 	if _, ok := bulkFlowAllowed[flow]; !ok {
 		flow = "" // ignore unknown directives — "" means "leave flow untouched"
 	}
-	adTag = strings.TrimSpace(adTag)
+	adTag := strings.TrimSpace(change.adTag)
 	if adTag != "" && adTag != bulkFlowClear && !model.ValidMtprotoAdTag(adTag) {
 		return result, false, common.NewError("mtproto client ad tag must be 32 hex characters")
 	}
@@ -791,11 +857,9 @@ func (s *ClientService) bulkAdjust(inboundSvc *InboundService, emails []string, 
 	adjustFlow := flow != ""
 	adjustHwid := limitHwid != nil
 	adjustAdTag := adTag != ""
-	if addDays == 0 && addBytes == 0 && !adjustFlow && !adjustHwid && !adjustAdTag {
+	if change.limits == nil && !adjustFlow && !adjustHwid && !adjustAdTag {
 		return result, false, common.NewError("no adjustment specified")
 	}
-
-	addExpiryMs := int64(addDays) * 24 * 60 * 60 * 1000
 
 	cleanEmails := trimmedUniqueEmails(emails)
 	if len(cleanEmails) == 0 {
@@ -820,49 +884,10 @@ func (s *ClientService) bulkAdjust(inboundSvc *InboundService, emails []string, 
 	plan := map[string]*bulkAdjustEntry{}
 	for email, rec := range recordsByEmail {
 		entry := &bulkAdjustEntry{record: rec}
-		if addDays != 0 {
-			switch {
-			case rec.ExpiryTime == 0:
-				if _, exists := skippedReasons[email]; !exists {
-					skippedReasons[email] = "unlimited expiry"
-				}
-			case rec.ExpiryTime > 0:
-				next := rec.ExpiryTime + addExpiryMs
-				if next <= 0 {
-					if _, exists := skippedReasons[email]; !exists {
-						skippedReasons[email] = "reduction exceeds remaining time"
-					}
-				} else {
-					entry.applyExpiry = true
-					entry.newExpiry = next
-				}
-			default:
-				next := rec.ExpiryTime - addExpiryMs
-				if next >= 0 {
-					if _, exists := skippedReasons[email]; !exists {
-						skippedReasons[email] = "reduction exceeds delay window"
-					}
-				} else {
-					entry.applyExpiry = true
-					entry.newExpiry = next
-				}
-			}
-		}
-		if addBytes != 0 {
-			if rec.TotalGB == 0 {
-				if _, exists := skippedReasons[email]; !exists {
-					skippedReasons[email] = "unlimited traffic"
-				}
-			} else {
-				next := rec.TotalGB + addBytes
-				if next <= 0 {
-					if _, exists := skippedReasons[email]; !exists {
-						skippedReasons[email] = "reduction exceeds remaining quota"
-					}
-				} else {
-					entry.applyTotal = true
-					entry.newTotal = next
-				}
+		if change.limits != nil {
+			var reason string
+			if entry, reason = change.limits(rec); reason != "" && skippedReasons[email] == "" {
+				skippedReasons[email] = reason
 			}
 		}
 		if entry.applyExpiry || entry.applyTotal || adjustFlow || adjustHwid || adjustAdTag {
@@ -875,6 +900,14 @@ func (s *ClientService) bulkAdjust(inboundSvc *InboundService, emails []string, 
 			result.Skipped = append(result.Skipped, BulkAdjustReport{Email: email, Reason: reason})
 		}
 		return result, false, nil
+	}
+
+	sold := make([]clientChange, 0, len(plan))
+	for _, entry := range plan {
+		sold = append(sold, clientChange{before: entry.record, after: entry.adjusted()})
+	}
+	if err := s.checkSales(sold); err != nil {
+		return result, false, err
 	}
 
 	plannedIds := make([]int, 0, len(plan))
@@ -1450,6 +1483,13 @@ func (s *ClientService) BulkCreate(inboundSvc *InboundService, payloads []Client
 		if err != nil {
 			return BulkCreateResult{}, false, err
 		}
+	}
+	payloads = slices.Clone(payloads)
+	if err := s.applyPlans(payloads); err != nil {
+		return BulkCreateResult{}, false, err
+	}
+	if err := s.checkNewClients(payloads); err != nil {
+		return BulkCreateResult{}, false, err
 	}
 	result, _, needRestart, err := s.bulkCreate(inboundSvc, payloads)
 	return result, needRestart, err

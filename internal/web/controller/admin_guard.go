@@ -167,6 +167,23 @@ func adminOwnExternalLinks(r *adminRequest) error {
 	return r.externalLinksAllowed(body.ExternalLinks, r.c.Param("email"))
 }
 
+// adminFreeReset refuses a billed admin: a reset would hand the sold quota out again.
+func adminFreeReset(owns func(*adminRequest) error) func(*adminRequest) error {
+	return func(r *adminRequest) error {
+		if err := owns(r); err != nil {
+			return err
+		}
+		account, err := (&service.BillingService{}).Account(r.user.Id)
+		if err != nil {
+			return err
+		}
+		if account.Billed {
+			return service.ErrBilledReset
+		}
+		return nil
+	}
+}
+
 func adminOwnAttachment(r *adminRequest) error {
 	var body attachDetachBody
 	if err := r.bind(&body); err != nil {
@@ -284,6 +301,9 @@ type adminRule struct {
 var restrictedAdminRules = map[string]adminRule{
 	"POST /account/password":        {"", adminAnyone},
 	"GET /audit/list":               {"", adminAnyone},
+	"GET /billing/account":          {"", adminAnyone},
+	"GET /billing/plans":            {"", adminAnyone},
+	"GET /billing/transactions":     {"", adminAnyone},
 	"GET /inbounds/options":         {"", adminAnyone},
 	"GET /hosts/list":               {"", adminAnyone},
 	"POST /setting/defaultSettings": {"", adminAnyone},
@@ -311,6 +331,7 @@ var restrictedAdminRules = map[string]adminRule{
 	"POST /clients/:email/attach":                {model.AdminPermClientEdit, adminOwnAttachment},
 	"POST /clients/:email/detach":                {model.AdminPermClientEdit, adminOwnAttachment},
 	"POST /clients/:email/externalLinks":         {model.AdminPermClientEdit, adminOwnExternalLinks},
+	"POST /clients/renew":                        {model.AdminPermClientEdit, adminOwnBulk},
 	"POST /clients/bulkAdjust":                   {model.AdminPermClientEdit, adminOwnBulk},
 	"POST /clients/bulkEnable":                   {model.AdminPermClientEdit, adminOwnBulk},
 	"POST /clients/bulkDisable":                  {model.AdminPermClientEdit, adminOwnBulk},
@@ -325,8 +346,8 @@ var restrictedAdminRules = map[string]adminRule{
 	"PATCH /clients/wireguardDevices/:deviceId":  {model.AdminPermClientEdit, adminOwnClient},
 	"DELETE /clients/wireguardDevices/:deviceId": {model.AdminPermClientEdit, adminOwnClient},
 
-	"POST /clients/resetTraffic/:email": {model.AdminPermClientReset, adminOwnClient},
-	"POST /clients/bulkResetTraffic":    {model.AdminPermClientReset, adminOwnBulk},
+	"POST /clients/resetTraffic/:email": {model.AdminPermClientReset, adminFreeReset(adminOwnClient)},
+	"POST /clients/bulkResetTraffic":    {model.AdminPermClientReset, adminFreeReset(adminOwnBulk)},
 
 	"POST /clients/del":        {model.AdminPermClientDelete, adminOwnClient},
 	"POST /clients/del/:email": {model.AdminPermClientDelete, adminOwnClient},

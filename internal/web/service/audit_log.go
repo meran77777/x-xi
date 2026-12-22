@@ -122,9 +122,12 @@ type AuditScope struct {
 	InboundID int
 	NodeID    int
 	AdminID   int
-	HostGroup string
-	Settings  bool
-	Xray      bool
+	// BillingUserID is the admin whose account changes.
+	BillingUserID int
+	PlanID        int
+	HostGroup     string
+	Settings      bool
+	Xray          bool
 
 	clientIDs []int
 }
@@ -172,6 +175,17 @@ func (s *AuditLogService) Snapshot(scope *AuditScope) map[string]any {
 		var row model.User
 		if db.Where("id = ?", scope.AdminID).Limit(1).Find(&row).RowsAffected == 1 {
 			put("admin", row)
+		}
+	}
+	if scope.BillingUserID > 0 {
+		if account, err := billingAccount(db, scope.BillingUserID); err == nil {
+			put("account", account)
+		}
+	}
+	if scope.PlanID > 0 {
+		var row model.BillingPlan
+		if db.Where("id = ?", scope.PlanID).Limit(1).Find(&row).RowsAffected == 1 {
+			put("plan", row)
 		}
 	}
 	if scope.HostGroup != "" {

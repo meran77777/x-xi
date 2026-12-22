@@ -575,6 +575,67 @@ export const AuditLogViewSchema = z.object({
 });
 export type AuditLogView = z.infer<typeof AuditLogViewSchema>;
 
+export const BillingAccountSchema = z.object({
+  balance: z.number().int(),
+  billed: z.boolean(),
+  customSales: z.boolean(),
+  debtLimit: z.number().int(),
+  pricePerDay: z.number().int(),
+  pricePerGB: z.number().int(),
+  userId: z.number().int(),
+});
+export type BillingAccount = z.infer<typeof BillingAccountSchema>;
+
+export const BillingAccountViewSchema = z.object({
+  balance: z.number().int(),
+  billed: z.boolean(),
+  customSales: z.boolean(),
+  debtLimit: z.number().int(),
+  payments: z.number().int(),
+  pricePerDay: z.number().int(),
+  pricePerGB: z.number().int(),
+  sales: z.number().int(),
+  userId: z.number().int(),
+  username: z.string(),
+});
+export type BillingAccountView = z.infer<typeof BillingAccountViewSchema>;
+
+export const BillingPlanSchema = z.object({
+  days: z.number().int(),
+  enabled: z.boolean(),
+  id: z.number().int(),
+  name: z.string(),
+  price: z.number().int(),
+  totalGB: z.number().int(),
+});
+export type BillingPlan = z.infer<typeof BillingPlanSchema>;
+
+export const BillingTransactionSchema = z.object({
+  actor: z.string(),
+  amount: z.number().int(),
+  at: z.number().int(),
+  balance: z.number().int(),
+  bytes: z.number().int(),
+  clientId: z.number().int(),
+  duration: z.number().int(),
+  email: z.string(),
+  id: z.number().int(),
+  kind: z.string(),
+  note: z.string(),
+  plan: z.string(),
+  userId: z.number().int(),
+  username: z.string(),
+});
+export type BillingTransaction = z.infer<typeof BillingTransactionSchema>;
+
+export const BillingTransactionPageSchema = z.object({
+  items: z.array(z.lazy(() => BillingTransactionSchema)),
+  page: z.number().int(),
+  pageSize: z.number().int(),
+  total: z.number().int(),
+});
+export type BillingTransactionPage = z.infer<typeof BillingTransactionPageSchema>;
+
 export const BlockerSchema = z.object({
   code: z.lazy(() => BlockerCodeSchema),
   detail: z.string().optional(),

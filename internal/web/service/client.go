@@ -52,6 +52,8 @@ type ClientService struct {
 	WriteOrigin ClientWriteOrigin
 	// OwnerUserID limits writes to this restricted admin's clients and claims new ones; 0 is unrestricted.
 	OwnerUserID int
+	// planByEmail holds the plans this request sells, set before the write fans out.
+	planByEmail map[string]*model.BillingPlan
 }
 
 // ErrClientNotInInbound is returned (wrapped) when a client cannot be located
@@ -66,6 +68,8 @@ type ClientCreatePayload struct {
 	LimitHwid   int                    `json:"-"`
 	Traffic     *ClientPortableTraffic `json:"traffic,omitempty"`
 	SubIDPrefix string                 `json:"subIdPrefix,omitempty"`
+	// PlanId sells a billing plan: its traffic and days replace the client's own.
+	PlanId int `json:"planId,omitempty"`
 }
 
 const sqlInChunk = 400
@@ -81,6 +85,7 @@ func (p *ClientCreatePayload) UnmarshalJSON(data []byte) error {
 		InboundIds  []int                  `json:"inboundIds"`
 		Traffic     *ClientPortableTraffic `json:"traffic"`
 		SubIDPrefix string                 `json:"subIdPrefix"`
+		PlanId      int                    `json:"planId"`
 	}
 	if err := json.Unmarshal(data, &raw); err != nil {
 		return err
@@ -96,6 +101,7 @@ func (p *ClientCreatePayload) UnmarshalJSON(data []byte) error {
 	p.LimitHwid = withHwid.LimitHwid
 	p.Traffic = raw.Traffic
 	p.SubIDPrefix = raw.SubIDPrefix
+	p.PlanId = raw.PlanId
 	// Omit enable → true (legacy API); explicit false is preserved (#6478).
 	var keys map[string]json.RawMessage
 	if len(raw.Client) > 0 && json.Unmarshal(raw.Client, &keys) == nil {

@@ -222,10 +222,17 @@ func (s *ClientService) CreateWithContext(ctx context.Context, inboundSvc *Inbou
 	}
 	// A repeated id adds nothing but another copy of the client held through the fan-out.
 	payload.InboundIds = uniqueInts(payload.InboundIds)
-	client := payload.Client
-	if strings.TrimSpace(client.Email) == "" {
+	if strings.TrimSpace(payload.Client.Email) == "" {
 		return false, common.NewError("client email is required")
 	}
+	sold := []ClientCreatePayload{*payload}
+	if err := s.applyPlans(sold); err != nil {
+		return false, err
+	}
+	if err := s.checkNewClients(sold); err != nil {
+		return false, err
+	}
+	client := sold[0].Client
 	if !s.FromNodeSync {
 		if err := validateClientsNames([]model.Client{client}); err != nil {
 			return false, err
@@ -1608,9 +1615,12 @@ func (s *ClientService) update(inboundSvc *InboundService, id int, updated model
 			updateFields["replica_owner_guid"] = provenanceNext.ReplicaOwnerGuid
 			updateFields["replica_provenance"] = provenanceNext.ReplicaProvenance
 		}
-		if err := database.GetDB().Model(&model.ClientRecord{}).
-			Where("id = ?", id).
-			Updates(updateFields).Error; err != nil {
+		if err := runSerializedTx(func(tx *gorm.DB) error {
+			if err := tx.Model(&model.ClientRecord{}).Where("id = ?", id).Updates(updateFields).Error; err != nil {
+				return err
+			}
+			return s.recordSales(tx, []clientChange{{before: existing, after: &merged}})
+		}); err != nil {
 			return needRestart, err
 		}
 		if oldSub := strings.TrimSpace(existing.SubID); oldSub != "" && oldSub != strings.TrimSpace(merged.SubID) {

@@ -5,6 +5,7 @@ import {
   CopyOutlined,
   DeleteOutlined,
   EditOutlined,
+  FieldTimeOutlined,
   InfoCircleOutlined,
   QrcodeOutlined,
   RetweetOutlined,
@@ -21,6 +22,7 @@ interface ClientRowActionsProps {
   onShowQr: (email: string) => void;
   onShowInfo: (email: string) => void;
   onResetTraffic: (email: string) => void;
+  onRenew: (email: string) => void;
   onEdit: (email: string) => void;
   onClone: (email: string) => void;
   onDelete: (email: string) => void;
@@ -33,6 +35,7 @@ export const ClientRowActions = memo(function ClientRowActions({
   onShowQr,
   onShowInfo,
   onResetTraffic,
+  onRenew,
   onEdit,
   onClone,
   onDelete,
@@ -69,6 +72,18 @@ export const ClientRowActions = memo(function ClientRowActions({
             icon={<RetweetOutlined aria-hidden />}
             aria-label={t('pages.inbounds.resetTraffic')}
             onClick={() => onResetTraffic(email)}
+          />
+        </Tooltip>
+      )}
+      {can('client.edit') && (
+        <Tooltip title={t('pages.billing.renew')}>
+          <Button
+            size="small"
+            type="text"
+            style={ICON_BUTTON_STYLE}
+            icon={<FieldTimeOutlined aria-hidden />}
+            aria-label={t('pages.billing.renew')}
+            onClick={() => onRenew(email)}
           />
         </Tooltip>
       )}

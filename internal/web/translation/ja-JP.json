@@ -134,7 +134,8 @@
     "themeUltraDark": "ウルトラダーク",
     "themeSystem": "システム",
     "admins": "管理者",
-    "audit": "操作ログ"
+    "audit": "操作ログ",
+    "billing": "会計"
   },
   "pages": {
     "login": {
@@ -2907,6 +2908,55 @@
       "changes": "変更内容",
       "request": "リクエスト",
       "failedOnly": "拒否または失敗のみ"
+    },
+    "billing": {
+      "accounts": "管理者アカウント",
+      "plans": "プラン",
+      "transactions": "取引",
+      "balance": "残高",
+      "credit": "利用可能な与信",
+      "debtLimit": "負債の上限",
+      "debtLimitHint": "0 は前払い販売のみを許可します。",
+      "billed": "この管理者に課金する",
+      "billedHint": "オフの場合、販売は無料として記録されます。",
+      "customSales": "任意の通信量と期間を許可",
+      "customSalesHint": "オフの場合、管理者はプランのみ販売できます。",
+      "pricePerGB": "1 GB あたりの価格",
+      "pricePerDay": "1 日あたりの価格",
+      "prices": "価格を設定",
+      "sales": "売上",
+      "payments": "入金",
+      "addEntry": "入金を記録",
+      "amount": "金額",
+      "adjustmentHint": "負の金額は残高から差し引かれます。",
+      "note": "メモ",
+      "kind": "種類",
+      "client": "クライアント",
+      "sold": "販売内容",
+      "days": "{count} 日",
+      "toman": "{amount} トマン",
+      "currency": "トマン",
+      "currencyNote": "金額はすべてトマンです。",
+      "addPlan": "プランを追加",
+      "editPlan": "プランを編集",
+      "deletePlan": "プラン {name} を削除しますか？",
+      "planName": "プラン名",
+      "planDays": "日数 (0 = 無制限)",
+      "planGB": "通信量 GB (0 = 無制限)",
+      "price": "価格",
+      "plan": "プラン",
+      "custom": "カスタム",
+      "renew": "更新",
+      "renewHint": "期間は現在または有効期限の遅い方から加算されます。通信量は残量に加算されます。",
+      "insufficient": "与信が不足しています",
+      "plansOnly": "このアカウントはプランのみ販売できます。",
+      "unlimitedRefused": "通信量の上限と有効期限を設定するか、プランを選択してください。",
+      "kinds": {
+        "create": "作成",
+        "renew": "更新",
+        "payment": "入金",
+        "adjustment": "訂正"
+      }
     }
   },
   "tgbot": {

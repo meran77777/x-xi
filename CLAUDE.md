@@ -134,6 +134,8 @@ file locations when it can answer in one hop.
   `restrictedAdminRules` (`internal/web/controller/admin_guard.go`). Opening a route to them
   also means editing `adminRoutes` in `internal/web/admin_access_test.go`. A POST route that
   changes nothing goes in `auditReadOnlyRoutes` (`audit.go`), or it lands in the activity log.
+- A new path that creates a client or raises its traffic or expiry must charge the admin: call
+  `recordSales` (`service/client_sale.go`) in the transaction that writes the client.
 - Conventional commits: `type(area): short imperative summary`, then a body
   explaining the why. Types in use: `fix`, `feat`, `chore`, `refactor`, `perf`,
   `docs`, `style`.
