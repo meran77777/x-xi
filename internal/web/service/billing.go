@@ -240,6 +240,9 @@ func (s *BillingService) Plans(onSale bool) ([]model.BillingPlan, error) {
 	return plans, tx.Find(&plans).Error
 }
 
+// PlanOnSale returns the plan unless it was deleted or taken off sale.
+func (s *BillingService) PlanOnSale(id int) (*model.BillingPlan, error) { return activePlan(id) }
+
 func activePlan(id int) (*model.BillingPlan, error) {
 	plan := &model.BillingPlan{}
 	err := database.GetDB().Where("id = ? AND enabled = ?", id, true).Take(plan).Error
@@ -276,6 +279,25 @@ func (s *BillingService) SavePlan(plan model.BillingPlan) (int, error) {
 
 func (s *BillingService) DeletePlan(id int) error {
 	return database.GetDB().Delete(&model.BillingPlan{}, id).Error
+}
+
+// CheckSellable reports why userID's account could not sell these limits, before a shop
+// offers them. Credit is not checked: it changes until the sale.
+func (s *BillingService) CheckSellable(userID int, quota, period int64, planID int) error {
+	if userID == 0 {
+		return nil
+	}
+	account, err := billingAccount(database.GetDB(), userID)
+	if err != nil {
+		return err
+	}
+	var plan *model.BillingPlan
+	if planID != 0 {
+		if plan, err = activePlan(planID); err != nil {
+			return err
+		}
+	}
+	return newClientSale(nil, &model.ClientRecord{TotalGB: quota, ExpiryTime: -period}, 0).setPrice(account, plan)
 }
 
 func attachedClientIDs(emails []string) (map[int]bool, error) {

@@ -1,0 +1,88 @@
+---
+title: Shop Bots
+description: Sell clients in Telegram with one or more shop bots, each with its own customers, plans, wallets and books.
+icon: Store
+---
+
+A shop bot sells clients to your customers in Telegram. One panel can run several bots. Each bot
+has its own customers, plans, discount codes, wallets and report. All prices are in toman.
+
+A shop bot is not the [Telegram bot](/docs/operations/telegram-bot) that manages the panel. Give
+each one its own token.
+
+## Who can run a bot
+
+The main admin sees every bot. An added admin needs the **Run shop bots** permission and sees only
+their own bots. A bot belongs to the admin who created it:
+
+- It can sell only on inbounds that this admin may use.
+- Its clients belong to this admin.
+- If the admin is charged, each sale is charged to their account on the **Finance** page, like a
+  client created by hand. A sale past the debt limit fails, and the customer's money goes back to
+  the wallet in the bot.
+
+If you disable the admin or remove the permission, the bot stops selling. If you delete the admin,
+their bots are switched off and move to the main admin.
+
+## Create a bot
+
+<Steps>
+
+<Step>
+### Get a token
+
+Message [@BotFather](https://t.me/BotFather), send `/newbot`, and copy the token.
+</Step>
+
+<Step>
+### Add it to the panel
+
+Open **Shop bots → Add bot**. Enter the token, the inbounds to sell, and the numeric Telegram ID of
+at least one operator. Each operator must open the bot and press **Start** once, because a bot
+cannot write to a person first.
+</Step>
+
+<Step>
+### Add plans
+
+Open the **Plans** tab. Zero days or zero GB is unlimited. If your account can sell only the main
+admin's plans, choose one of them under **Plan of the main admin** and set your own price.
+</Step>
+
+</Steps>
+
+## Payments
+
+Every payment first goes to the customer's wallet, and the order is paid from the wallet. If the
+delivery fails, the money returns to the wallet and the operators get the reason.
+
+| Method | What you need | How it is confirmed |
+| --- | --- | --- |
+| Card transfer | Card number and holder | The customer sends a photo of the receipt. An operator approves it in Telegram or on the **Payments** tab. The bot warns about a photo that was sent before. |
+| Zarinpal | Merchant ID and a return address on the domain you registered there | The panel asks Zarinpal for the result. |
+| Crypto | NOWPayments API key, a currency such as `usdttrc20`, and the dollar rate | The panel asks NOWPayments for the result. A partial payment is not credited; check it in NOWPayments and change the wallet by hand. |
+| Wallet | Nothing | At once, when the balance is enough. |
+
+The panel asks the gateways itself, so it needs no public address for them. The server must be able
+to reach `payment.zarinpal.com` or `api.nowpayments.io`.
+
+An order that nobody pays for closes after 24 hours. A payment that arrives later stays in the
+customer's wallet.
+
+## More options
+
+- **Test account**: set the traffic and the hours. Each customer gets one.
+- **Invite reward**: a percentage of every purchase goes to the wallet of the customer who invited
+  the buyer.
+- **Discount codes**: a customer can use a code once. You can limit the uses and set an expiry.
+- **Mandatory channel**: customers must join it before they buy. Make the bot an admin of the
+  channel, or Telegram does not tell it who the members are.
+- **Broadcast**: sends a text to every customer who is not blocked.
+
+## Unclear orders
+
+If the panel stops in the middle of a renewal, it cannot know whether the client was extended. The
+order becomes **Unclear**. Check the client, then choose **Delivered** or **Refund** on the
+**Orders** tab. Interrupted purchases are settled without your help.
+
+Deleting a bot deletes its customers, wallets and orders. The clients it sold keep working.

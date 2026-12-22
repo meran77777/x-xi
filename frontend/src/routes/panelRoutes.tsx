@@ -12,12 +12,13 @@ import {
   SwapOutlined,
   TagsOutlined,
   TeamOutlined,
+  ShopOutlined,
   ToolOutlined,
   UserSwitchOutlined,
   WalletOutlined,
 } from '@ant-design/icons';
 
-import { isRestrictedAdmin } from '@/lib/admin/access';
+import { can, isRestrictedAdmin, type AdminPermission } from '@/lib/admin/access';
 
 const IndexPage = lazy(() => import('@/pages/index/IndexPage'));
 const InboundsPage = lazy(() => import('@/pages/inbounds/InboundsPage'));
@@ -29,6 +30,7 @@ const SettingsPage = lazy(() => import('@/pages/settings/SettingsPage'));
 const XrayPage = lazy(() => import('@/pages/xray/XrayPage'));
 const AdminsPage = lazy(() => import('@/pages/admins/AdminsPage'));
 const BillingPage = lazy(() => import('@/pages/billing/BillingPage'));
+const ShopPage = lazy(() => import('@/pages/shop/ShopPage'));
 const AuditPage = lazy(() => import('@/pages/audit/AuditPage'));
 const ApiDocsPage = lazy(() => import('@/pages/api-docs/ApiDocsPage'));
 
@@ -39,6 +41,7 @@ export interface PanelRoute {
   component: ComponentType;
   // Restricted admins reach only the pages that set this.
   forAllAdmins?: boolean;
+  permission?: AdminPermission;
 }
 
 // The router, the sidebar, the page titles and the command palette all read this list, so a
@@ -119,6 +122,14 @@ export const PANEL_ROUTES: PanelRoute[] = [
     forAllAdmins: true,
   },
   {
+    path: '/shop',
+    titleKey: 'menu.shop',
+    icon: ShopOutlined,
+    component: ShopPage,
+    forAllAdmins: true,
+    permission: 'shop.bots',
+  },
+  {
     path: '/audit',
     titleKey: 'menu.audit',
     icon: AuditOutlined,
@@ -136,7 +147,8 @@ export const PANEL_ROUTES: PanelRoute[] = [
 export const RESTRICTED_HOME = '/clients';
 
 export function visiblePanelRoutes(): PanelRoute[] {
-  return isRestrictedAdmin() ? PANEL_ROUTES.filter((route) => route.forAllAdmins) : PANEL_ROUTES;
+  if (!isRestrictedAdmin()) return PANEL_ROUTES;
+  return PANEL_ROUTES.filter((r) => r.forAllAdmins && (!r.permission || can(r.permission)));
 }
 
 export const PANEL_ROUTE_PATHS = PANEL_ROUTES.map((route) => route.path);

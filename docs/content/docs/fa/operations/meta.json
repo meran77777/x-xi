@@ -8,6 +8,7 @@
     "outbounds-routing",
     "backup-restore",
     "telegram-bot",
+    "shop-bots",
     "discord-bot",
     "security"
   ]

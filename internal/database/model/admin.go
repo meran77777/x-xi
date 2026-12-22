@@ -11,10 +11,12 @@ const (
 	AdminPermClientEdit   = "client.edit"
 	AdminPermClientReset  = "client.reset"
 	AdminPermClientDelete = "client.delete"
+	// AdminPermShopBots lets an admin run its own shop bots, which sell on its account.
+	AdminPermShopBots = "shop.bots"
 )
 
 func AdminPermissions() []string {
-	return []string{AdminPermClientCreate, AdminPermClientEdit, AdminPermClientReset, AdminPermClientDelete}
+	return []string{AdminPermClientCreate, AdminPermClientEdit, AdminPermClientReset, AdminPermClientDelete, AdminPermShopBots}
 }
 
 func (u *User) IsOwner() bool { return u != nil && u.Role == UserRoleOwner }
@@ -38,8 +40,8 @@ type AuditLog struct {
 	At       int64  `json:"at" gorm:"index"`
 	UserId   int    `json:"userId" gorm:"index"`
 	Username string `json:"username"`
-	Via      string `json:"via" gorm:"size:16"` // panel | token
-	Token    string `json:"token"`              // API token name when via is "token"
+	Via      string `json:"via" gorm:"size:16"` // panel | token | bot
+	Token    string `json:"token"`              // API token name when via is "token", or the shop bot's name
 	Ip       string `json:"ip"`
 	Action   string `json:"action" gorm:"index"`
 	Target   string `json:"target" gorm:"type:text"`

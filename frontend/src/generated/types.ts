@@ -599,6 +599,49 @@ export interface Blocker {
   detail?: string;
 }
 
+export interface BotStatus {
+  broadcast?: BroadcastStatus | null;
+  problem: string;
+  running: boolean;
+  username: string;
+}
+
+export interface BotView {
+  cardHolder: string;
+  cardNumber: string;
+  channel: string;
+  clientPrefix: string;
+  createdAt: number;
+  cryptoCurrency: string;
+  enabled: boolean;
+  help: string;
+  id: number;
+  inboundIds: number[];
+  language: string;
+  limitIp: number;
+  name: string;
+  nowpaymentsKey: string;
+  operatorChats: string;
+  ownerId: number;
+  ownerName: string;
+  referralPercent: number;
+  status: BotStatus;
+  support: string;
+  testHours: number;
+  testMB: number;
+  token: string;
+  usdRate: number;
+  welcome: string;
+  zarinpalCallback: string;
+  zarinpalKey: string;
+}
+
+export interface BroadcastStatus {
+  failed: number;
+  sent: number;
+  total: number;
+}
+
 export interface BulkAdjustReport {
   email: string;
   reason: string;
@@ -913,6 +956,11 @@ export interface ClientsSummary {
   expiringCount: number;
   online: string[];
   onlineCount: number;
+  total: number;
+}
+
+export interface CustomerPage {
+  items: ShopCustomer[];
   total: number;
 }
 
@@ -1627,6 +1675,33 @@ export interface OpenVPNPreflightReport {
   validated: boolean;
 }
 
+export interface OrderPage {
+  items: OrderView[];
+  total: number;
+}
+
+export interface OrderView {
+  billingPlanId: number;
+  botId: number;
+  bytes: number;
+  clientId: number;
+  createdAt: number;
+  customer: string;
+  customerId: number;
+  discountCode: string;
+  discountId: number;
+  doneAt: number;
+  duration: number;
+  email: string;
+  id: number;
+  kind: string;
+  listPrice: number;
+  message: string;
+  plan: string;
+  price: number;
+  status: string;
+}
+
 export interface OutboundTraffics {
   down: number;
   id: number;
@@ -1647,6 +1722,28 @@ export interface PanelUpdateStatus {
   finishedAt: number;
   runId: string;
   state: string;
+}
+
+export interface PaymentPage {
+  items: PaymentView[];
+  total: number;
+}
+
+export interface PaymentView {
+  actor: string;
+  amount: number;
+  botId: number;
+  createdAt: number;
+  customer: string;
+  customerId: number;
+  details: string;
+  hasReceipt: boolean;
+  id: number;
+  method: string;
+  orderId: number;
+  paidAt: number;
+  reference: string;
+  status: string;
 }
 
 export interface PeerActivity {
@@ -1741,6 +1838,19 @@ export interface RemoteInboundOption {
   tag: string;
 }
 
+export interface ReportView {
+  customers: number;
+  orders: number;
+  pendingReviews: number;
+  received: Record<string, number>;
+  referrals: number;
+  sales: number;
+  salesMonth: number;
+  salesToday: number;
+  services: number;
+  walletTotal: number;
+}
+
 export interface ServerSettings {
   clientAllowedIPs?: string;
   contentPaddingAddition?: string;
@@ -1793,6 +1903,120 @@ export interface SharedRouting {
   hash: string;
   nodeIds: number[];
   rules: unknown;
+}
+
+export interface ShopBot {
+  cardHolder: string;
+  cardNumber: string;
+  channel: string;
+  clientPrefix: string;
+  createdAt: number;
+  cryptoCurrency: string;
+  enabled: boolean;
+  help: string;
+  id: number;
+  inboundIds: number[];
+  language: string;
+  limitIp: number;
+  name: string;
+  nowpaymentsKey: string;
+  operatorChats: string;
+  ownerId: number;
+  referralPercent: number;
+  support: string;
+  testHours: number;
+  testMB: number;
+  token: string;
+  usdRate: number;
+  welcome: string;
+  zarinpalCallback: string;
+  zarinpalKey: string;
+}
+
+export interface ShopCustomer {
+  balance: number;
+  blocked: boolean;
+  botId: number;
+  chatId: number;
+  createdAt: number;
+  id: number;
+  name: string;
+  referrerId: number;
+  testAt: number;
+  username: string;
+}
+
+export interface ShopDiscount {
+  botId: number;
+  code: string;
+  enabled: boolean;
+  expiresAt: number;
+  id: number;
+  maxUses: number;
+  percent: number;
+  used: number;
+}
+
+export interface ShopOrder {
+  billingPlanId: number;
+  botId: number;
+  bytes: number;
+  clientId: number;
+  createdAt: number;
+  customerId: number;
+  discountCode: string;
+  discountId: number;
+  doneAt: number;
+  duration: number;
+  email: string;
+  id: number;
+  kind: string;
+  listPrice: number;
+  message: string;
+  plan: string;
+  price: number;
+  status: string;
+}
+
+export interface ShopPayment {
+  actor: string;
+  amount: number;
+  botId: number;
+  createdAt: number;
+  customerId: number;
+  details: string;
+  id: number;
+  method: string;
+  orderId: number;
+  paidAt: number;
+  reference: string;
+  status: string;
+}
+
+export interface ShopPlan {
+  billingPlanId: number;
+  botId: number;
+  days: number;
+  enabled: boolean;
+  id: number;
+  name: string;
+  price: number;
+  sort: number;
+  totalGB: number;
+}
+
+export interface ShopWalletEntry {
+  actor: string;
+  amount: number;
+  at: number;
+  balance: number;
+  botId: number;
+  customerId: number;
+  id: number;
+  kind: string;
+  note: string;
+  orderId: number;
+  paymentId: number;
 }
 
 export interface Status {
@@ -1897,6 +2121,11 @@ export interface User {
   permissions: string[];
   role: string;
   username: string;
+}
+
+export interface WalletPage {
+  items: ShopWalletEntry[];
+  total: number;
 }
 
 export interface WireguardDevice {

@@ -310,6 +310,10 @@ func (s *ClientService) Renew(inboundSvc *InboundService, req ClientRenewRequest
 	} else if req.AddDays < 0 || req.AddGB < 0 || req.AddDays > maxPlanDays || req.AddGB > maxPlanGB || req.AddDays+int(req.AddGB) == 0 {
 		return BulkAdjustResult{}, false, errors.New("give a plan, or days and GB to add")
 	}
+	return s.renewAll(inboundSvc, emails, req.AddGB*bytesPerGB, int64(req.AddDays)*msPerDay, plan != nil)
+}
+
+func (s *ClientService) renewAll(inboundSvc *InboundService, emails []string, quota, period int64, isPlan bool) (BulkAdjustResult, bool, error) {
 	used, err := clientUsage(emails)
 	if err != nil {
 		return BulkAdjustResult{}, false, err
@@ -323,13 +327,33 @@ func (s *ClientService) Renew(inboundSvc *InboundService, req ClientRenewRequest
 		if !attached[rec.Id] {
 			return &bulkAdjustEntry{record: rec}, "the client is attached to no inbound"
 		}
-		return renewedLimits(rec, req, plan != nil, used[rec.Email], now)
+		return renewedLimits(rec, period, quota, isPlan, used[rec.Email], now)
 	}})
 }
 
-func renewedLimits(rec *model.ClientRecord, req ClientRenewRequest, isPlan bool, used, now int64) (*bulkAdjustEntry, string) {
+// RenewLimits sells quota and time to one client the way a plan does: zero makes it
+// unlimited. planID charges the account that plan's price instead of its rates.
+func (s *ClientService) RenewLimits(inboundSvc *InboundService, email string, quota, period int64, planID int) (bool, error) {
+	if planID != 0 {
+		plan, err := activePlan(planID)
+		if err != nil {
+			return false, err
+		}
+		quota, period = plan.TotalGB*bytesPerGB, int64(plan.Days)*msPerDay
+		s.sellPlan(email, plan)
+	}
+	result, needRestart, err := s.renewAll(inboundSvc, []string{email}, quota, period, true)
+	if err == nil && result.Adjusted == 0 {
+		err = errors.New("the client was not renewed")
+		if len(result.Skipped) > 0 {
+			err = errors.New(result.Skipped[0].Reason)
+		}
+	}
+	return needRestart, err
+}
+
+func renewedLimits(rec *model.ClientRecord, period, quota int64, isPlan bool, used, now int64) (*bulkAdjustEntry, string) {
 	entry := &bulkAdjustEntry{record: rec}
-	period, quota := int64(req.AddDays)*msPerDay, req.AddGB*bytesPerGB
 	switch {
 	case isPlan && period == 0:
 		entry.applyExpiry, entry.newExpiry = rec.ExpiryTime != 0, 0

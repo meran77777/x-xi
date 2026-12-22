@@ -642,6 +642,52 @@ export const BlockerSchema = z.object({
 });
 export type Blocker = z.infer<typeof BlockerSchema>;
 
+export const BotStatusSchema = z.object({
+  broadcast: z.lazy(() => BroadcastStatusSchema).nullable().optional(),
+  problem: z.string(),
+  running: z.boolean(),
+  username: z.string(),
+});
+export type BotStatus = z.infer<typeof BotStatusSchema>;
+
+export const BotViewSchema = z.object({
+  cardHolder: z.string(),
+  cardNumber: z.string(),
+  channel: z.string(),
+  clientPrefix: z.string(),
+  createdAt: z.number().int(),
+  cryptoCurrency: z.string(),
+  enabled: z.boolean(),
+  help: z.string(),
+  id: z.number().int(),
+  inboundIds: z.array(z.number().int()),
+  language: z.string(),
+  limitIp: z.number().int(),
+  name: z.string(),
+  nowpaymentsKey: z.string(),
+  operatorChats: z.string(),
+  ownerId: z.number().int(),
+  ownerName: z.string(),
+  referralPercent: z.number().int(),
+  status: z.lazy(() => BotStatusSchema),
+  support: z.string(),
+  testHours: z.number().int(),
+  testMB: z.number().int(),
+  token: z.string(),
+  usdRate: z.number().int(),
+  welcome: z.string(),
+  zarinpalCallback: z.string(),
+  zarinpalKey: z.string(),
+});
+export type BotView = z.infer<typeof BotViewSchema>;
+
+export const BroadcastStatusSchema = z.object({
+  failed: z.number().int(),
+  sent: z.number().int(),
+  total: z.number().int(),
+});
+export type BroadcastStatus = z.infer<typeof BroadcastStatusSchema>;
+
 export const BulkAdjustReportSchema = z.object({
   email: z.string(),
   reason: z.string(),
@@ -987,6 +1033,12 @@ export const ClientsSummarySchema = z.object({
   total: z.number().int(),
 });
 export type ClientsSummary = z.infer<typeof ClientsSummarySchema>;
+
+export const CustomerPageSchema = z.object({
+  items: z.array(z.lazy(() => ShopCustomerSchema)),
+  total: z.number().int(),
+});
+export type CustomerPage = z.infer<typeof CustomerPageSchema>;
 
 export const DetachCandidateSchema = z.object({
   comment: z.string(),
@@ -1764,6 +1816,35 @@ export const OpenVPNPreflightReportSchema = z.object({
 });
 export type OpenVPNPreflightReport = z.infer<typeof OpenVPNPreflightReportSchema>;
 
+export const OrderPageSchema = z.object({
+  items: z.array(z.lazy(() => OrderViewSchema)),
+  total: z.number().int(),
+});
+export type OrderPage = z.infer<typeof OrderPageSchema>;
+
+export const OrderViewSchema = z.object({
+  billingPlanId: z.number().int(),
+  botId: z.number().int(),
+  bytes: z.number().int(),
+  clientId: z.number().int(),
+  createdAt: z.number().int(),
+  customer: z.string(),
+  customerId: z.number().int(),
+  discountCode: z.string(),
+  discountId: z.number().int(),
+  doneAt: z.number().int(),
+  duration: z.number().int(),
+  email: z.string(),
+  id: z.number().int(),
+  kind: z.string(),
+  listPrice: z.number().int(),
+  message: z.string(),
+  plan: z.string(),
+  price: z.number().int(),
+  status: z.string(),
+});
+export type OrderView = z.infer<typeof OrderViewSchema>;
+
 export const OutboundTrafficsSchema = z.object({
   down: z.number().int(),
   id: z.number().int(),
@@ -1788,6 +1869,30 @@ export const PanelUpdateStatusSchema = z.object({
   state: z.string(),
 });
 export type PanelUpdateStatus = z.infer<typeof PanelUpdateStatusSchema>;
+
+export const PaymentPageSchema = z.object({
+  items: z.array(z.lazy(() => PaymentViewSchema)),
+  total: z.number().int(),
+});
+export type PaymentPage = z.infer<typeof PaymentPageSchema>;
+
+export const PaymentViewSchema = z.object({
+  actor: z.string(),
+  amount: z.number().int(),
+  botId: z.number().int(),
+  createdAt: z.number().int(),
+  customer: z.string(),
+  customerId: z.number().int(),
+  details: z.string(),
+  hasReceipt: z.boolean(),
+  id: z.number().int(),
+  method: z.string(),
+  orderId: z.number().int(),
+  paidAt: z.number().int(),
+  reference: z.string(),
+  status: z.string(),
+});
+export type PaymentView = z.infer<typeof PaymentViewSchema>;
 
 export const PeerActivitySchema = z.object({
   allowedIPs: z.string(),
@@ -1889,6 +1994,20 @@ export const RemoteInboundOptionSchema = z.object({
 });
 export type RemoteInboundOption = z.infer<typeof RemoteInboundOptionSchema>;
 
+export const ReportViewSchema = z.object({
+  customers: z.number().int(),
+  orders: z.number().int(),
+  pendingReviews: z.number().int(),
+  received: z.record(z.string(), z.number().int()),
+  referrals: z.number().int(),
+  sales: z.number().int(),
+  salesMonth: z.number().int(),
+  salesToday: z.number().int(),
+  services: z.number().int(),
+  walletTotal: z.number().int(),
+});
+export type ReportView = z.infer<typeof ReportViewSchema>;
+
 export const ServerSettingsSchema = z.object({
   clientAllowedIPs: z.string().optional(),
   contentPaddingAddition: z.string().optional(),
@@ -1945,6 +2064,127 @@ export const SharedRoutingSchema = z.object({
   rules: z.unknown(),
 });
 export type SharedRouting = z.infer<typeof SharedRoutingSchema>;
+
+export const ShopBotSchema = z.object({
+  cardHolder: z.string(),
+  cardNumber: z.string(),
+  channel: z.string(),
+  clientPrefix: z.string(),
+  createdAt: z.number().int(),
+  cryptoCurrency: z.string(),
+  enabled: z.boolean(),
+  help: z.string(),
+  id: z.number().int(),
+  inboundIds: z.array(z.number().int()),
+  language: z.string(),
+  limitIp: z.number().int(),
+  name: z.string(),
+  nowpaymentsKey: z.string(),
+  operatorChats: z.string(),
+  ownerId: z.number().int(),
+  referralPercent: z.number().int(),
+  support: z.string(),
+  testHours: z.number().int(),
+  testMB: z.number().int(),
+  token: z.string(),
+  usdRate: z.number().int(),
+  welcome: z.string(),
+  zarinpalCallback: z.string(),
+  zarinpalKey: z.string(),
+});
+export type ShopBot = z.infer<typeof ShopBotSchema>;
+
+export const ShopCustomerSchema = z.object({
+  balance: z.number().int(),
+  blocked: z.boolean(),
+  botId: z.number().int(),
+  chatId: z.number().int(),
+  createdAt: z.number().int(),
+  id: z.number().int(),
+  name: z.string(),
+  referrerId: z.number().int(),
+  testAt: z.number().int(),
+  username: z.string(),
+});
+export type ShopCustomer = z.infer<typeof ShopCustomerSchema>;
+
+export const ShopDiscountSchema = z.object({
+  botId: z.number().int(),
+  code: z.string(),
+  enabled: z.boolean(),
+  expiresAt: z.number().int(),
+  id: z.number().int(),
+  maxUses: z.number().int(),
+  percent: z.number().int(),
+  used: z.number().int(),
+});
+export type ShopDiscount = z.infer<typeof ShopDiscountSchema>;
+
+export const ShopOrderSchema = z.object({
+  billingPlanId: z.number().int(),
+  botId: z.number().int(),
+  bytes: z.number().int(),
+  clientId: z.number().int(),
+  createdAt: z.number().int(),
+  customerId: z.number().int(),
+  discountCode: z.string(),
+  discountId: z.number().int(),
+  doneAt: z.number().int(),
+  duration: z.number().int(),
+  email: z.string(),
+  id: z.number().int(),
+  kind: z.string(),
+  listPrice: z.number().int(),
+  message: z.string(),
+  plan: z.string(),
+  price: z.number().int(),
+  status: z.string(),
+});
+export type ShopOrder = z.infer<typeof ShopOrderSchema>;
+
+export const ShopPaymentSchema = z.object({
+  actor: z.string(),
+  amount: z.number().int(),
+  botId: z.number().int(),
+  createdAt: z.number().int(),
+  customerId: z.number().int(),
+  details: z.string(),
+  id: z.number().int(),
+  method: z.string(),
+  orderId: z.number().int(),
+  paidAt: z.number().int(),
+  reference: z.string(),
+  status: z.string(),
+});
+export type ShopPayment = z.infer<typeof ShopPaymentSchema>;
+
+export const ShopPlanSchema = z.object({
+  billingPlanId: z.number().int(),
+  botId: z.number().int(),
+  days: z.number().int(),
+  enabled: z.boolean(),
+  id: z.number().int(),
+  name: z.string(),
+  price: z.number().int(),
+  sort: z.number().int(),
+  totalGB: z.number().int(),
+});
+export type ShopPlan = z.infer<typeof ShopPlanSchema>;
+
+export const ShopWalletEntrySchema = z.object({
+  actor: z.string(),
+  amount: z.number().int(),
+  at: z.number().int(),
+  balance: z.number().int(),
+  botId: z.number().int(),
+  customerId: z.number().int(),
+  id: z.number().int(),
+  kind: z.string(),
+  note: z.string(),
+  orderId: z.number().int(),
+  paymentId: z.number().int(),
+});
+export type ShopWalletEntry = z.infer<typeof ShopWalletEntrySchema>;
 
 export const StatusSchema = z.object({
   amneziawg: z.unknown(),
@@ -2058,6 +2298,12 @@ export const UserSchema = z.object({
   username: z.string(),
 });
 export type User = z.infer<typeof UserSchema>;
+
+export const WalletPageSchema = z.object({
+  items: z.array(z.lazy(() => ShopWalletEntrySchema)),
+  total: z.number().int(),
+});
+export type WalletPage = z.infer<typeof WalletPageSchema>;
 
 export const WireguardDeviceSchema = z.object({
   allowedIPs: z.array(z.string()),

@@ -119,6 +119,7 @@ export default function AuditPage() {
       render: (username: string, row) => (
         <>
           {username} {row.via === 'token' && <Tag color="blue">API: {row.token}</Tag>}
+          {row.via === 'bot' && <Tag color="cyan">Telegram: {row.token}</Tag>}
         </>
       ),
     },

@@ -14,6 +14,8 @@ describe('restricted admin', () => {
   it('gets only the client list, the finance page and the activity log, and is sent there from any other page', () => {
     window.X_UI_RESTRICTED_ADMIN = { username: 'alice', permissions: ['client.edit'] };
     expect(visiblePanelRoutes().map((r) => r.path)).toEqual(['/clients', '/billing', '/audit']);
+    window.X_UI_RESTRICTED_ADMIN = { username: 'alice', permissions: ['client.edit', 'shop.bots'] };
+    expect(visiblePanelRoutes().map((r) => r.path)).toContain('/shop');
     for (const path of ['/', '/settings']) {
       const element = matchRoutes(buildRoutes(), path)?.at(-1)?.route.element;
       expect((element as ReactElement<{ to?: string }>).props.to).toBe('/clients');

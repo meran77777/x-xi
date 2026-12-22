@@ -15,6 +15,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/wirecodec"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
+	"github.com/mhsanaei/3x-ui/v3/internal/web/service/shop"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/session"
 )
 
@@ -291,6 +292,39 @@ func adminUpdateClient(r *adminRequest) error {
 	})
 }
 
+func adminOwnInbounds(r *adminRequest) error {
+	var body struct {
+		InboundIds []int `json:"inboundIds"`
+	}
+	if err := r.bind(&body); err != nil {
+		return err
+	}
+	return r.hasInbounds(body.InboundIds)
+}
+
+// adminOwnBot covers everything under a bot: each of its handlers looks up by the bot id too.
+func adminOwnBot(r *adminRequest) error {
+	id, err := strconv.Atoi(r.c.Param("id"))
+	if err != nil {
+		return errAdminForbidden
+	}
+	ok, err := (&shop.Service{}).OwnsBot(r.user.Id, id)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return shop.ErrBotNotFound
+	}
+	return nil
+}
+
+func adminUpdateBot(r *adminRequest) error {
+	if err := adminOwnBot(r); err != nil {
+		return err
+	}
+	return adminOwnInbounds(r)
+}
+
 type adminRule struct {
 	permission string
 	check      func(*adminRequest) error
@@ -352,6 +386,31 @@ var restrictedAdminRules = map[string]adminRule{
 	"POST /clients/del":        {model.AdminPermClientDelete, adminOwnClient},
 	"POST /clients/del/:email": {model.AdminPermClientDelete, adminOwnClient},
 	"POST /clients/bulkDel":    {model.AdminPermClientDelete, adminOwnBulk},
+
+	"GET /shop/bots":                             {model.AdminPermShopBots, adminAnyone},
+	"POST /shop/bots/add":                        {model.AdminPermShopBots, adminOwnInbounds},
+	"POST /shop/bots/update/:id":                 {model.AdminPermShopBots, adminUpdateBot},
+	"POST /shop/bots/del/:id":                    {model.AdminPermShopBots, adminOwnBot},
+	"GET /shop/bots/:id/plans":                   {model.AdminPermShopBots, adminOwnBot},
+	"POST /shop/bots/:id/plans/add":              {model.AdminPermShopBots, adminOwnBot},
+	"POST /shop/bots/:id/plans/update/:item":     {model.AdminPermShopBots, adminOwnBot},
+	"POST /shop/bots/:id/plans/del/:item":        {model.AdminPermShopBots, adminOwnBot},
+	"GET /shop/bots/:id/discounts":               {model.AdminPermShopBots, adminOwnBot},
+	"POST /shop/bots/:id/discounts/add":          {model.AdminPermShopBots, adminOwnBot},
+	"POST /shop/bots/:id/discounts/update/:item": {model.AdminPermShopBots, adminOwnBot},
+	"POST /shop/bots/:id/discounts/del/:item":    {model.AdminPermShopBots, adminOwnBot},
+	"GET /shop/bots/:id/orders":                  {model.AdminPermShopBots, adminOwnBot},
+	"POST /shop/bots/:id/orders/resolve/:item":   {model.AdminPermShopBots, adminOwnBot},
+	"GET /shop/bots/:id/payments":                {model.AdminPermShopBots, adminOwnBot},
+	"GET /shop/bots/:id/payments/receipt/:item":  {model.AdminPermShopBots, adminOwnBot},
+	"POST /shop/bots/:id/payments/approve/:item": {model.AdminPermShopBots, adminOwnBot},
+	"POST /shop/bots/:id/payments/reject/:item":  {model.AdminPermShopBots, adminOwnBot},
+	"GET /shop/bots/:id/customers":               {model.AdminPermShopBots, adminOwnBot},
+	"POST /shop/bots/:id/customers/wallet/:item": {model.AdminPermShopBots, adminOwnBot},
+	"POST /shop/bots/:id/customers/block/:item":  {model.AdminPermShopBots, adminOwnBot},
+	"GET /shop/bots/:id/wallet":                  {model.AdminPermShopBots, adminOwnBot},
+	"GET /shop/bots/:id/report":                  {model.AdminPermShopBots, adminOwnBot},
+	"POST /shop/bots/:id/broadcast":              {model.AdminPermShopBots, adminOwnBot},
 }
 
 func denyAdminRequest(c *gin.Context, status int, err error) {

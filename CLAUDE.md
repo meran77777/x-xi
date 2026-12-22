@@ -61,6 +61,9 @@ file locations when it can answer in one hop.
   - `controller/` — panel + REST API handlers; OpenAPI at /panel/api/openapi.json.
   - `service/` — business logic (InboundService, SettingService, XrayService,
     node sync); subpackages tgbot/, discord/, email/, outbound/, panel/, integration/.
+  - `service/shop/` — Telegram shop bots, several per panel: one runner per bot, customers with
+    wallets, orders, card/Zarinpal/NOWPayments payments. Sales go through `ClientService` as the
+    bot's owner, so billing applies. Bot texts live in `texts.go` (fa + en), not in the locales.
   - `job/` — 20 cron jobs (traffic, fail2ban IP-limit, node heartbeat/sync, LDAP,
     CPU/memory watchdogs, client traffic alert, …); full table in `docs/architecture.md` §5.4.
   - `middleware/`, `entity/`, `global/`, `session/` (CSRF), `network/`,

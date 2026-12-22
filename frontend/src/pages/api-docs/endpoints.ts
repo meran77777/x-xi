@@ -234,6 +234,51 @@ const ADMIN_BODY_PARAMS: EndpointParam[] = [
 const PLAN_BODY =
   '{\n  "name": "30 days, 50 GB",\n  "days": 30,\n  "totalGB": 50,\n  "price": 150000,\n  "enabled": true\n}';
 
+const SHOP_BOT_ID = { name: 'id', in: 'path', type: 'number', desc: 'Bot ID.' } as const;
+
+const SHOP_BOT_BODY = JSON.stringify(
+  {
+    name: 'My shop',
+    token: '123456789:AAExampleExampleExampleExampleExamp',
+    enabled: true,
+    language: 'fa',
+    operatorChats: '123456789',
+    inboundIds: [1, 3],
+    clientPrefix: 'shop',
+    limitIp: 2,
+    welcome: 'Welcome!',
+    help: '',
+    support: '@my_support',
+    channel: '',
+    cardNumber: '6037000000000000',
+    cardHolder: 'A. Example',
+    zarinpalKey: '',
+    zarinpalCallback: '',
+    nowpaymentsKey: '',
+    cryptoCurrency: 'usdttrc20',
+    usdRate: 0,
+    testMB: 200,
+    testHours: 24,
+    referralPercent: 10,
+  },
+  null,
+  2,
+);
+
+const SHOP_PLAN_BODY =
+  '{\n  "name": "30 days, 50 GB",\n  "days": 30,\n  "totalGB": 50,\n  "price": 190000,\n  "enabled": true,\n  "sort": 0,\n  "billingPlanId": 0\n}';
+
+const SHOP_DISCOUNT_BODY =
+  '{\n  "code": "NOWRUZ",\n  "percent": 20,\n  "maxUses": 100,\n  "expiresAt": 0,\n  "enabled": true\n}';
+
+const SHOP_CREATED = '{\n  "success": true,\n  "msg": "Saved",\n  "obj": {\n    "id": 1\n  }\n}';
+
+const SHOP_PAGE_PARAMS = [
+  { name: 'page', in: 'query', type: 'number', desc: 'Page number, from 1.', optional: true },
+  { name: 'pageSize', in: 'query', type: 'number', desc: 'Rows per page.', optional: true },
+  { name: 'search', in: 'query', type: 'string', desc: 'Text to look for.', optional: true },
+] as const;
+
 const PLAN_BODY_PARAMS: EndpointParam[] = [
   { name: 'name', in: 'body', type: 'string', desc: 'Name shown to the admins.' },
   { name: 'days', in: 'body', type: 'integer', desc: 'Duration. 0 = unlimited.' },
@@ -3536,6 +3581,263 @@ export const sections: readonly Section[] = [
         path: '/panel/api/billing/plans/del/:id',
         summary: 'Delete a plan. Recorded sales stay.',
         params: [{ name: 'id', in: 'path', type: 'number', desc: 'Plan ID.' }],
+      },
+    ],
+  },
+  {
+    id: 'shop',
+    title: 'Shop bots',
+    description:
+      'Telegram bots that sell clients. Each bot has its own customers, plans, wallets and books. A bot belongs to the admin who created it, and its sales are charged to the billing account of that admin. Every route under a bot refuses other restricted admins.',
+    endpoints: [
+      {
+        method: 'GET',
+        path: '/panel/api/shop/bots',
+        summary:
+          'List the shop bots with their live state. Secrets are masked. A restricted admin gets only their own.',
+        responseSchema: 'BotView',
+        responseSchemaArray: true,
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/shop/bots/add',
+        summary: 'Create a shop bot. It belongs to the admin who creates it.',
+        body: SHOP_BOT_BODY,
+        response: SHOP_CREATED,
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/shop/bots/update/:id',
+        summary:
+          'Replace the settings of a bot. A masked token or key keeps the stored one; an empty key turns that payment method off.',
+        params: [SHOP_BOT_ID],
+        body: SHOP_BOT_BODY,
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/shop/bots/del/:id',
+        summary:
+          'Delete a bot with its customers, orders and wallets. The clients it sold keep working.',
+        params: [SHOP_BOT_ID],
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/shop/bots/:id/plans',
+        summary: 'List the plans a bot sells.',
+        params: [SHOP_BOT_ID],
+        responseSchema: 'ShopPlan',
+        responseSchemaArray: true,
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/shop/bots/:id/plans/add',
+        summary:
+          'Add a plan. Zero days or GB is unlimited. With billingPlanId, both come from that billing plan.',
+        params: [SHOP_BOT_ID],
+        body: SHOP_PLAN_BODY,
+        response: SHOP_CREATED,
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/shop/bots/:id/plans/update/:item',
+        summary: 'Replace a plan. Placed orders keep their price and limits.',
+        params: [SHOP_BOT_ID, { name: 'item', in: 'path', type: 'number', desc: 'Plan ID.' }],
+        body: SHOP_PLAN_BODY,
+        response: SHOP_CREATED,
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/shop/bots/:id/plans/del/:item',
+        summary: 'Delete a plan.',
+        params: [SHOP_BOT_ID, { name: 'item', in: 'path', type: 'number', desc: 'Plan ID.' }],
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/shop/bots/:id/discounts',
+        summary: 'List the discount codes of a bot.',
+        params: [SHOP_BOT_ID],
+        responseSchema: 'ShopDiscount',
+        responseSchemaArray: true,
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/shop/bots/:id/discounts/add',
+        summary: 'Add a discount code. A customer can use a code once.',
+        params: [SHOP_BOT_ID],
+        body: SHOP_DISCOUNT_BODY,
+        response: SHOP_CREATED,
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/shop/bots/:id/discounts/update/:item',
+        summary: 'Replace a discount code. The number of uses is kept.',
+        params: [SHOP_BOT_ID, { name: 'item', in: 'path', type: 'number', desc: 'Discount ID.' }],
+        body: SHOP_DISCOUNT_BODY,
+        response: SHOP_CREATED,
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/shop/bots/:id/discounts/del/:item',
+        summary: 'Delete a discount code.',
+        params: [SHOP_BOT_ID, { name: 'item', in: 'path', type: 'number', desc: 'Discount ID.' }],
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/shop/bots/:id/orders',
+        summary: 'Page through the orders, newest first.',
+        params: [
+          SHOP_BOT_ID,
+          {
+            name: 'status',
+            in: 'query',
+            type: 'string',
+            desc: 'open, delivering, done, failed, canceled or unclear.',
+            optional: true,
+          },
+          {
+            name: 'customerId',
+            in: 'query',
+            type: 'number',
+            desc: 'Only this customer.',
+            optional: true,
+          },
+          ...SHOP_PAGE_PARAMS,
+        ],
+        responseSchema: 'OrderPage',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/shop/bots/:id/orders/resolve/:item',
+        summary:
+          'Settle an unclear order: a renewal that was cut off when the panel stopped. delivered = false returns the money to the wallet.',
+        params: [
+          SHOP_BOT_ID,
+          { name: 'item', in: 'path', type: 'number', desc: 'Order ID.' },
+          {
+            name: 'delivered',
+            in: 'body',
+            type: 'boolean',
+            desc: 'Whether the client was renewed.',
+          },
+        ],
+        body: '{\n  "delivered": true\n}',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/shop/bots/:id/payments',
+        summary: 'Page through the payments, newest first.',
+        params: [
+          SHOP_BOT_ID,
+          {
+            name: 'status',
+            in: 'query',
+            type: 'string',
+            desc: 'pending, review, paid, rejected or expired.',
+            optional: true,
+          },
+          {
+            name: 'customerId',
+            in: 'query',
+            type: 'number',
+            desc: 'Only this customer.',
+            optional: true,
+          },
+          ...SHOP_PAGE_PARAMS,
+        ],
+        responseSchema: 'PaymentPage',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/shop/bots/:id/payments/receipt/:item',
+        summary: 'The receipt picture of a card payment, as an image.',
+        params: [SHOP_BOT_ID, { name: 'item', in: 'path', type: 'number', desc: 'Payment ID.' }],
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/shop/bots/:id/payments/approve/:item',
+        summary: 'Accept a receipt: the wallet is credited and the order is delivered.',
+        params: [SHOP_BOT_ID, { name: 'item', in: 'path', type: 'number', desc: 'Payment ID.' }],
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/shop/bots/:id/payments/reject/:item',
+        summary: 'Refuse a receipt. The customer is told.',
+        params: [SHOP_BOT_ID, { name: 'item', in: 'path', type: 'number', desc: 'Payment ID.' }],
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/shop/bots/:id/customers',
+        summary: 'Page through the customers, newest first.',
+        params: [SHOP_BOT_ID, ...SHOP_PAGE_PARAMS],
+        responseSchema: 'CustomerPage',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/shop/bots/:id/customers/wallet/:item',
+        summary: 'Change the wallet of a customer by hand. The balance cannot go below zero.',
+        params: [
+          SHOP_BOT_ID,
+          { name: 'item', in: 'path', type: 'number', desc: 'Customer ID.' },
+          {
+            name: 'amount',
+            in: 'body',
+            type: 'integer',
+            desc: 'Toman; negative takes money away.',
+          },
+          { name: 'note', in: 'body', type: 'string', desc: 'Free text.', optional: true },
+        ],
+        body: '{\n  "amount": 50000,\n  "note": "card payment without a receipt"\n}',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/shop/bots/:id/customers/block/:item',
+        summary: 'Block or unblock a customer. The bot does not answer a blocked one.',
+        params: [
+          SHOP_BOT_ID,
+          { name: 'item', in: 'path', type: 'number', desc: 'Customer ID.' },
+          { name: 'blocked', in: 'body', type: 'boolean', desc: 'Block when true.' },
+        ],
+        body: '{\n  "blocked": true\n}',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/shop/bots/:id/wallet',
+        summary: 'Page through the wallet entries, newest first.',
+        params: [
+          SHOP_BOT_ID,
+          {
+            name: 'customerId',
+            in: 'query',
+            type: 'number',
+            desc: 'Only this customer.',
+            optional: true,
+          },
+          ...SHOP_PAGE_PARAMS,
+        ],
+        responseSchema: 'WalletPage',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/shop/bots/:id/report',
+        summary: 'The books of one bot: sales, money received by method, customers and wallets.',
+        params: [SHOP_BOT_ID],
+        responseSchema: 'ReportView',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/shop/bots/:id/broadcast',
+        summary:
+          'Send a text to every customer who is not blocked. The progress is in the status of the bot.',
+        params: [
+          SHOP_BOT_ID,
+          {
+            name: 'text',
+            in: 'body',
+            type: 'string',
+            desc: 'Plain text, at most 4000 characters.',
+          },
+        ],
+        body: '{\n  "text": "New plans are available."\n}',
       },
     ],
   },

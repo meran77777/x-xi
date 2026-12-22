@@ -181,6 +181,10 @@ func (s *AdminService) Delete(id int) error {
 		if err := tx.Where("user_id = ?", id).Delete(&model.BillingAccount{}).Error; err != nil {
 			return err
 		}
+		// Its clients move to the main admin, so its shops do too, closed until reviewed.
+		if err := tx.Model(&model.ShopBot{}).Where("owner_id = ?", id).Updates(map[string]any{"owner_id": 0, "enabled": false}).Error; err != nil {
+			return err
+		}
 		return tx.Delete(user).Error
 	})
 }

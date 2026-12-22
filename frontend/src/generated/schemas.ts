@@ -2555,6 +2555,217 @@ export const SCHEMAS: Record<string, unknown> = {
     ],
     "type": "object"
   },
+  "BotStatus": {
+    "description": "BotStatus is the live state of one bot.",
+    "properties": {
+      "broadcast": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/BroadcastStatus"
+          },
+          {
+            "enum": [
+              null
+            ],
+            "nullable": true,
+            "type": "object"
+          }
+        ]
+      },
+      "problem": {
+        "type": "string"
+      },
+      "running": {
+        "example": true,
+        "type": "boolean"
+      },
+      "username": {
+        "example": "my_shop_bot",
+        "type": "string"
+      }
+    },
+    "required": [
+      "problem",
+      "running",
+      "username"
+    ],
+    "type": "object"
+  },
+  "BotView": {
+    "description": "BotView is a bot with its secrets masked and its live state.",
+    "properties": {
+      "cardHolder": {
+        "example": "A. Example",
+        "type": "string"
+      },
+      "cardNumber": {
+        "example": "6037000000000000",
+        "type": "string"
+      },
+      "channel": {
+        "description": "buyers must be members; empty is off",
+        "example": "@my_channel",
+        "type": "string"
+      },
+      "clientPrefix": {
+        "example": "shop",
+        "type": "string"
+      },
+      "createdAt": {
+        "example": 1735689600000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "cryptoCurrency": {
+        "example": "usdttrc20",
+        "type": "string"
+      },
+      "enabled": {
+        "example": true,
+        "type": "boolean"
+      },
+      "help": {
+        "example": "Install the app and import the link.",
+        "type": "string"
+      },
+      "id": {
+        "example": 1,
+        "type": "integer"
+      },
+      "inboundIds": {
+        "example": [
+          1,
+          3
+        ],
+        "items": {
+          "type": "integer"
+        },
+        "type": "array"
+      },
+      "language": {
+        "description": "fa | en",
+        "example": "fa",
+        "type": "string"
+      },
+      "limitIp": {
+        "example": 2,
+        "type": "integer"
+      },
+      "name": {
+        "example": "My shop",
+        "type": "string"
+      },
+      "nowpaymentsKey": {
+        "type": "string"
+      },
+      "operatorChats": {
+        "description": "comma-separated Telegram ids",
+        "example": "123456789",
+        "type": "string"
+      },
+      "ownerId": {
+        "example": 2,
+        "type": "integer"
+      },
+      "ownerName": {
+        "example": "reseller1",
+        "type": "string"
+      },
+      "referralPercent": {
+        "example": 10,
+        "type": "integer"
+      },
+      "status": {
+        "$ref": "#/components/schemas/BotStatus"
+      },
+      "support": {
+        "example": "@my_support",
+        "type": "string"
+      },
+      "testHours": {
+        "example": 24,
+        "type": "integer"
+      },
+      "testMB": {
+        "example": 200,
+        "format": "int64",
+        "type": "integer"
+      },
+      "token": {
+        "example": "•••wXyZ",
+        "type": "string"
+      },
+      "usdRate": {
+        "description": "toman per dollar",
+        "example": 100000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "welcome": {
+        "example": "Welcome!",
+        "type": "string"
+      },
+      "zarinpalCallback": {
+        "example": "https://shop.example.com/thanks",
+        "type": "string"
+      },
+      "zarinpalKey": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "cardHolder",
+      "cardNumber",
+      "channel",
+      "clientPrefix",
+      "createdAt",
+      "cryptoCurrency",
+      "enabled",
+      "help",
+      "id",
+      "inboundIds",
+      "language",
+      "limitIp",
+      "name",
+      "nowpaymentsKey",
+      "operatorChats",
+      "ownerId",
+      "ownerName",
+      "referralPercent",
+      "status",
+      "support",
+      "testHours",
+      "testMB",
+      "token",
+      "usdRate",
+      "welcome",
+      "zarinpalCallback",
+      "zarinpalKey"
+    ],
+    "type": "object"
+  },
+  "BroadcastStatus": {
+    "properties": {
+      "failed": {
+        "example": 2,
+        "type": "integer"
+      },
+      "sent": {
+        "example": 80,
+        "type": "integer"
+      },
+      "total": {
+        "example": 120,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "failed",
+      "sent",
+      "total"
+    ],
+    "type": "object"
+  },
   "BulkAdjustReport": {
     "properties": {
       "email": {
@@ -3983,6 +4194,26 @@ export const SCHEMAS: Record<string, unknown> = {
       "expiringCount",
       "online",
       "onlineCount",
+      "total"
+    ],
+    "type": "object"
+  },
+  "CustomerPage": {
+    "properties": {
+      "items": {
+        "items": {
+          "$ref": "#/components/schemas/ShopCustomer"
+        },
+        "type": "array"
+      },
+      "total": {
+        "example": 1,
+        "format": "int64",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "items",
       "total"
     ],
     "type": "object"
@@ -7164,6 +7395,139 @@ export const SCHEMAS: Record<string, unknown> = {
     ],
     "type": "object"
   },
+  "OrderPage": {
+    "properties": {
+      "items": {
+        "items": {
+          "$ref": "#/components/schemas/OrderView"
+        },
+        "type": "array"
+      },
+      "total": {
+        "example": 1,
+        "format": "int64",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "items",
+      "total"
+    ],
+    "type": "object"
+  },
+  "OrderView": {
+    "description": "OrderView and PaymentView add who the customer is.",
+    "properties": {
+      "billingPlanId": {
+        "example": 0,
+        "type": "integer"
+      },
+      "botId": {
+        "example": 1,
+        "type": "integer"
+      },
+      "bytes": {
+        "description": "0 is unlimited",
+        "example": 53687091200,
+        "format": "int64",
+        "type": "integer"
+      },
+      "clientId": {
+        "example": 14,
+        "type": "integer"
+      },
+      "createdAt": {
+        "example": 1735689600000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "customer": {
+        "example": "Alice @alice",
+        "type": "string"
+      },
+      "customerId": {
+        "example": 7,
+        "type": "integer"
+      },
+      "discountCode": {
+        "example": "NOWRUZ",
+        "type": "string"
+      },
+      "discountId": {
+        "example": 0,
+        "type": "integer"
+      },
+      "doneAt": {
+        "example": 1735689700000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "duration": {
+        "description": "ms; 0 is unlimited",
+        "example": 2592000000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "email": {
+        "example": "shop-120-x7k2",
+        "type": "string"
+      },
+      "id": {
+        "example": 120,
+        "format": "int64",
+        "type": "integer"
+      },
+      "kind": {
+        "description": "buy | renew | test",
+        "example": "buy",
+        "type": "string"
+      },
+      "listPrice": {
+        "example": 190000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "message": {
+        "type": "string"
+      },
+      "plan": {
+        "example": "30 days, 50 GB",
+        "type": "string"
+      },
+      "price": {
+        "example": 152000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "status": {
+        "description": "open | delivering | done | failed | canceled | unclear",
+        "example": "done",
+        "type": "string"
+      }
+    },
+    "required": [
+      "billingPlanId",
+      "botId",
+      "bytes",
+      "clientId",
+      "createdAt",
+      "customer",
+      "customerId",
+      "discountCode",
+      "discountId",
+      "doneAt",
+      "duration",
+      "email",
+      "id",
+      "kind",
+      "listPrice",
+      "message",
+      "plan",
+      "price",
+      "status"
+    ],
+    "type": "object"
+  },
   "OutboundTraffics": {
     "description": "OutboundTraffics tracks traffic statistics for Xray outbound connections.",
     "properties": {
@@ -7249,6 +7613,110 @@ export const SCHEMAS: Record<string, unknown> = {
       "finishedAt",
       "runId",
       "state"
+    ],
+    "type": "object"
+  },
+  "PaymentPage": {
+    "properties": {
+      "items": {
+        "items": {
+          "$ref": "#/components/schemas/PaymentView"
+        },
+        "type": "array"
+      },
+      "total": {
+        "example": 1,
+        "format": "int64",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "items",
+      "total"
+    ],
+    "type": "object"
+  },
+  "PaymentView": {
+    "properties": {
+      "actor": {
+        "example": "reseller1",
+        "type": "string"
+      },
+      "amount": {
+        "example": 152000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "botId": {
+        "example": 1,
+        "type": "integer"
+      },
+      "createdAt": {
+        "example": 1735689600000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "customer": {
+        "example": "Alice @alice",
+        "type": "string"
+      },
+      "customerId": {
+        "example": 7,
+        "type": "integer"
+      },
+      "details": {
+        "type": "string"
+      },
+      "hasReceipt": {
+        "example": true,
+        "type": "boolean"
+      },
+      "id": {
+        "example": 55,
+        "format": "int64",
+        "type": "integer"
+      },
+      "method": {
+        "description": "card | zarinpal | crypto",
+        "example": "card",
+        "type": "string"
+      },
+      "orderId": {
+        "description": "0 is a wallet top-up",
+        "example": 120,
+        "format": "int64",
+        "type": "integer"
+      },
+      "paidAt": {
+        "example": 1735689700000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "reference": {
+        "description": "the gateway's own id",
+        "type": "string"
+      },
+      "status": {
+        "description": "pending | review | paid | rejected | expired",
+        "example": "review",
+        "type": "string"
+      }
+    },
+    "required": [
+      "actor",
+      "amount",
+      "botId",
+      "createdAt",
+      "customer",
+      "customerId",
+      "details",
+      "hasReceipt",
+      "id",
+      "method",
+      "orderId",
+      "paidAt",
+      "reference",
+      "status"
     ],
     "type": "object"
   },
@@ -7686,6 +8154,76 @@ export const SCHEMAS: Record<string, unknown> = {
     ],
     "type": "object"
   },
+  "ReportView": {
+    "description": "ReportView is a bot's books. Sales count delivered orders; received counts money that came in.",
+    "properties": {
+      "customers": {
+        "example": 120,
+        "format": "int64",
+        "type": "integer"
+      },
+      "orders": {
+        "example": 140,
+        "format": "int64",
+        "type": "integer"
+      },
+      "pendingReviews": {
+        "example": 2,
+        "format": "int64",
+        "type": "integer"
+      },
+      "received": {
+        "additionalProperties": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "type": "object"
+      },
+      "referrals": {
+        "example": 120000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "sales": {
+        "example": 42000000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "salesMonth": {
+        "example": 9500000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "salesToday": {
+        "example": 450000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "services": {
+        "example": 95,
+        "format": "int64",
+        "type": "integer"
+      },
+      "walletTotal": {
+        "example": 350000,
+        "format": "int64",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "customers",
+      "orders",
+      "pendingReviews",
+      "received",
+      "referrals",
+      "sales",
+      "salesMonth",
+      "salesToday",
+      "services",
+      "walletTotal"
+    ],
+    "type": "object"
+  },
   "ServerSettings": {
     "description": "ServerSettings is the \"server\" block of an AmneziaWG inbound's Settings\nJSON: the interface-level configuration shared by every client/peer. The\nlisten port is deliberately not duplicated here — it lives on the inbound\nrow itself (Inbound.Port), like every other protocol.",
     "properties": {
@@ -7892,6 +8430,568 @@ export const SCHEMAS: Record<string, unknown> = {
       "hash",
       "nodeIds",
       "rules"
+    ],
+    "type": "object"
+  },
+  "ShopBot": {
+    "description": "ShopBot is one Telegram shop with its own customers, plans and money. Its clients\nbelong to OwnerId, a restricted admin, or to the main admin when that is 0.",
+    "properties": {
+      "cardHolder": {
+        "example": "A. Example",
+        "type": "string"
+      },
+      "cardNumber": {
+        "example": "6037000000000000",
+        "type": "string"
+      },
+      "channel": {
+        "description": "buyers must be members; empty is off",
+        "example": "@my_channel",
+        "type": "string"
+      },
+      "clientPrefix": {
+        "example": "shop",
+        "type": "string"
+      },
+      "createdAt": {
+        "example": 1735689600000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "cryptoCurrency": {
+        "example": "usdttrc20",
+        "type": "string"
+      },
+      "enabled": {
+        "example": true,
+        "type": "boolean"
+      },
+      "help": {
+        "example": "Install the app and import the link.",
+        "type": "string"
+      },
+      "id": {
+        "example": 1,
+        "type": "integer"
+      },
+      "inboundIds": {
+        "example": [
+          1,
+          3
+        ],
+        "items": {
+          "type": "integer"
+        },
+        "type": "array"
+      },
+      "language": {
+        "description": "fa | en",
+        "example": "fa",
+        "type": "string"
+      },
+      "limitIp": {
+        "example": 2,
+        "type": "integer"
+      },
+      "name": {
+        "example": "My shop",
+        "type": "string"
+      },
+      "nowpaymentsKey": {
+        "type": "string"
+      },
+      "operatorChats": {
+        "description": "comma-separated Telegram ids",
+        "example": "123456789",
+        "type": "string"
+      },
+      "ownerId": {
+        "example": 2,
+        "type": "integer"
+      },
+      "referralPercent": {
+        "example": 10,
+        "type": "integer"
+      },
+      "support": {
+        "example": "@my_support",
+        "type": "string"
+      },
+      "testHours": {
+        "example": 24,
+        "type": "integer"
+      },
+      "testMB": {
+        "example": 200,
+        "format": "int64",
+        "type": "integer"
+      },
+      "token": {
+        "example": "•••wXyZ",
+        "type": "string"
+      },
+      "usdRate": {
+        "description": "toman per dollar",
+        "example": 100000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "welcome": {
+        "example": "Welcome!",
+        "type": "string"
+      },
+      "zarinpalCallback": {
+        "example": "https://shop.example.com/thanks",
+        "type": "string"
+      },
+      "zarinpalKey": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "cardHolder",
+      "cardNumber",
+      "channel",
+      "clientPrefix",
+      "createdAt",
+      "cryptoCurrency",
+      "enabled",
+      "help",
+      "id",
+      "inboundIds",
+      "language",
+      "limitIp",
+      "name",
+      "nowpaymentsKey",
+      "operatorChats",
+      "ownerId",
+      "referralPercent",
+      "support",
+      "testHours",
+      "testMB",
+      "token",
+      "usdRate",
+      "welcome",
+      "zarinpalCallback",
+      "zarinpalKey"
+    ],
+    "type": "object"
+  },
+  "ShopCustomer": {
+    "properties": {
+      "balance": {
+        "example": 50000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "blocked": {
+        "example": false,
+        "type": "boolean"
+      },
+      "botId": {
+        "example": 1,
+        "type": "integer"
+      },
+      "chatId": {
+        "example": 123456789,
+        "format": "int64",
+        "type": "integer"
+      },
+      "createdAt": {
+        "example": 1735689600000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "id": {
+        "example": 7,
+        "type": "integer"
+      },
+      "name": {
+        "example": "Alice",
+        "type": "string"
+      },
+      "referrerId": {
+        "example": 0,
+        "type": "integer"
+      },
+      "testAt": {
+        "description": "0 is still available",
+        "example": 0,
+        "format": "int64",
+        "type": "integer"
+      },
+      "username": {
+        "example": "alice",
+        "type": "string"
+      }
+    },
+    "required": [
+      "balance",
+      "blocked",
+      "botId",
+      "chatId",
+      "createdAt",
+      "id",
+      "name",
+      "referrerId",
+      "testAt",
+      "username"
+    ],
+    "type": "object"
+  },
+  "ShopDiscount": {
+    "properties": {
+      "botId": {
+        "example": 1,
+        "type": "integer"
+      },
+      "code": {
+        "example": "NOWRUZ",
+        "type": "string"
+      },
+      "enabled": {
+        "example": true,
+        "type": "boolean"
+      },
+      "expiresAt": {
+        "description": "0 is never",
+        "example": 0,
+        "format": "int64",
+        "type": "integer"
+      },
+      "id": {
+        "example": 1,
+        "type": "integer"
+      },
+      "maxUses": {
+        "description": "0 is no limit",
+        "example": 100,
+        "type": "integer"
+      },
+      "percent": {
+        "example": 20,
+        "type": "integer"
+      },
+      "used": {
+        "example": 12,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "botId",
+      "code",
+      "enabled",
+      "expiresAt",
+      "id",
+      "maxUses",
+      "percent",
+      "used"
+    ],
+    "type": "object"
+  },
+  "ShopOrder": {
+    "description": "ShopOrder keeps the price and limits it was placed with, whatever happens to the plan.",
+    "properties": {
+      "billingPlanId": {
+        "example": 0,
+        "type": "integer"
+      },
+      "botId": {
+        "example": 1,
+        "type": "integer"
+      },
+      "bytes": {
+        "description": "0 is unlimited",
+        "example": 53687091200,
+        "format": "int64",
+        "type": "integer"
+      },
+      "clientId": {
+        "example": 14,
+        "type": "integer"
+      },
+      "createdAt": {
+        "example": 1735689600000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "customerId": {
+        "example": 7,
+        "type": "integer"
+      },
+      "discountCode": {
+        "example": "NOWRUZ",
+        "type": "string"
+      },
+      "discountId": {
+        "example": 0,
+        "type": "integer"
+      },
+      "doneAt": {
+        "example": 1735689700000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "duration": {
+        "description": "ms; 0 is unlimited",
+        "example": 2592000000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "email": {
+        "example": "shop-120-x7k2",
+        "type": "string"
+      },
+      "id": {
+        "example": 120,
+        "format": "int64",
+        "type": "integer"
+      },
+      "kind": {
+        "description": "buy | renew | test",
+        "example": "buy",
+        "type": "string"
+      },
+      "listPrice": {
+        "example": 190000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "message": {
+        "type": "string"
+      },
+      "plan": {
+        "example": "30 days, 50 GB",
+        "type": "string"
+      },
+      "price": {
+        "example": 152000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "status": {
+        "description": "open | delivering | done | failed | canceled | unclear",
+        "example": "done",
+        "type": "string"
+      }
+    },
+    "required": [
+      "billingPlanId",
+      "botId",
+      "bytes",
+      "clientId",
+      "createdAt",
+      "customerId",
+      "discountCode",
+      "discountId",
+      "doneAt",
+      "duration",
+      "email",
+      "id",
+      "kind",
+      "listPrice",
+      "message",
+      "plan",
+      "price",
+      "status"
+    ],
+    "type": "object"
+  },
+  "ShopPayment": {
+    "description": "ShopPayment brings money into a customer's wallet; one with an OrderId then pays that order.",
+    "properties": {
+      "actor": {
+        "example": "reseller1",
+        "type": "string"
+      },
+      "amount": {
+        "example": 152000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "botId": {
+        "example": 1,
+        "type": "integer"
+      },
+      "createdAt": {
+        "example": 1735689600000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "customerId": {
+        "example": 7,
+        "type": "integer"
+      },
+      "details": {
+        "type": "string"
+      },
+      "id": {
+        "example": 55,
+        "format": "int64",
+        "type": "integer"
+      },
+      "method": {
+        "description": "card | zarinpal | crypto",
+        "example": "card",
+        "type": "string"
+      },
+      "orderId": {
+        "description": "0 is a wallet top-up",
+        "example": 120,
+        "format": "int64",
+        "type": "integer"
+      },
+      "paidAt": {
+        "example": 1735689700000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "reference": {
+        "description": "the gateway's own id",
+        "type": "string"
+      },
+      "status": {
+        "description": "pending | review | paid | rejected | expired",
+        "example": "review",
+        "type": "string"
+      }
+    },
+    "required": [
+      "actor",
+      "amount",
+      "botId",
+      "createdAt",
+      "customerId",
+      "details",
+      "id",
+      "method",
+      "orderId",
+      "paidAt",
+      "reference",
+      "status"
+    ],
+    "type": "object"
+  },
+  "ShopPlan": {
+    "description": "ShopPlan is what a bot sells; zero GB or days is unlimited. BillingPlanId resells a plan\nof the main admin, whose limits then replace these.",
+    "properties": {
+      "billingPlanId": {
+        "example": 0,
+        "type": "integer"
+      },
+      "botId": {
+        "example": 1,
+        "type": "integer"
+      },
+      "days": {
+        "example": 30,
+        "type": "integer"
+      },
+      "enabled": {
+        "example": true,
+        "type": "boolean"
+      },
+      "id": {
+        "example": 1,
+        "type": "integer"
+      },
+      "name": {
+        "example": "30 days, 50 GB",
+        "type": "string"
+      },
+      "price": {
+        "example": 190000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "sort": {
+        "example": 0,
+        "type": "integer"
+      },
+      "totalGB": {
+        "example": 50,
+        "format": "int64",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "billingPlanId",
+      "botId",
+      "days",
+      "enabled",
+      "id",
+      "name",
+      "price",
+      "sort",
+      "totalGB"
+    ],
+    "type": "object"
+  },
+  "ShopWalletEntry": {
+    "description": "ShopWalletEntry is one line of a customer's wallet. Lines are only ever added.",
+    "properties": {
+      "actor": {
+        "type": "string"
+      },
+      "amount": {
+        "example": -152000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "at": {
+        "example": 1735689600000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "balance": {
+        "example": 48000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "botId": {
+        "example": 1,
+        "type": "integer"
+      },
+      "customerId": {
+        "example": 7,
+        "type": "integer"
+      },
+      "id": {
+        "example": 300,
+        "format": "int64",
+        "type": "integer"
+      },
+      "kind": {
+        "description": "topup | purchase | refund | referral | adjustment",
+        "example": "purchase",
+        "type": "string"
+      },
+      "note": {
+        "type": "string"
+      },
+      "orderId": {
+        "example": 120,
+        "format": "int64",
+        "type": "integer"
+      },
+      "paymentId": {
+        "example": 0,
+        "format": "int64",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "actor",
+      "amount",
+      "at",
+      "balance",
+      "botId",
+      "customerId",
+      "id",
+      "kind",
+      "note",
+      "orderId",
+      "paymentId"
     ],
     "type": "object"
   },
@@ -8354,6 +9454,26 @@ export const SCHEMAS: Record<string, unknown> = {
       "permissions",
       "role",
       "username"
+    ],
+    "type": "object"
+  },
+  "WalletPage": {
+    "properties": {
+      "items": {
+        "items": {
+          "$ref": "#/components/schemas/ShopWalletEntry"
+        },
+        "type": "array"
+      },
+      "total": {
+        "example": 1,
+        "format": "int64",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "items",
+      "total"
     ],
     "type": "object"
   },

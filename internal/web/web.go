@@ -39,6 +39,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service/discord"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service/email"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service/panel"
+	"github.com/mhsanaei/3x-ui/v3/internal/web/service/shop"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service/tgbot"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service/wechat"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/websocket"
@@ -823,6 +824,7 @@ func (s *Server) start(restartXray bool, startTgBot bool) (err error) {
 	s.startTask(restartXray, loc)
 
 	if startTgBot {
+		shop.Start()
 		isTgbotenabled, err := s.settingService.GetTgbotEnabled()
 		if (err == nil) && isTgbotenabled {
 			tgBot := s.tgbotService.NewTgbot()
@@ -905,6 +907,12 @@ func (s *Server) stop(ctx context.Context, stopXray bool, stopTgBot bool) error 
 		if err := s.xrayService.StopXrayFrom(service.XrayOriginPanelShutdown); err != nil && !errors.Is(err, service.ErrXrayNotRunning) {
 			err2 = common.Combine(err2, err)
 		}
+	}
+	if stopTgBot {
+		_ = runPanelStopPhase("shop bots", func() error {
+			shop.Stop()
+			return nil
+		})
 	}
 	// Before the bus: its Telegram notifier may sit in a send only StopBot ends.
 	if stopTgBot && s.tgbotService.IsRunning() {

@@ -544,6 +544,9 @@ for AutoMigrate in `internal/database/db.go`.
 | `BillingAccount`                | Balance and prices of a restricted admin  | toman; no row = not charged |
 | `BillingPlan`                   | Fixed days + traffic + price              | `0` days or GB = unlimited |
 | `BillingTransaction`            | Sales, payments, corrections              | append-only; `Bytes`/`Duration` `-1` = unlimited |
+| `ShopBot`, `ShopPlan`, `ShopDiscount` | Telegram shops and what they sell  | `OwnerId` `0` = the main admin; the token is unique |
+| `ShopCustomer`, `ShopService`, `ShopOrder`, `ShopPayment` | A bot's own customers and sales | everything is keyed by `BotId`; status moves are conditional updates |
+| `ShopWalletEntry`               | Lines of a customer's wallet              | append-only, written only by `moveWallet` |
 | `AuditLog`                      | Activity log                              | who, IP, route, target, masked request and field changes; kept 365 days |
 | `Inbound`                       | An Xray inbound                           | `Tag` (unique), `Port`, `Protocol`, `Settings`/`StreamSettings`/`Sniffing` (JSON), `Enable`, `TrafficReset`, `NodeID`, **`OriginNodeGuid`**, `ClientStats` (assoc) |
 | `Client`                        | In-memory client view                     | UUID/email/flow/limits (parsed from inbound JSON; not persisted)                                                                                                   |
@@ -591,6 +594,7 @@ for AutoMigrate in `internal/database/db.go`.
 | **Login / 2FA / sessions / CSRF**                                                 | `controller/index.go`, `service/panel/user.go`, `middleware/`                | `session/`                                                                                          |
 | **Admins, permissions, activity log** | `controller/admin_guard.go`, `controller/audit.go`, `service/client_owner.go` | `service/panel/admin.go`, `service/audit_log.go`, `frontend/src/lib/admin/access.ts` |
 | **Billing of admins** | `service/client_sale.go`, `service/billing.go`, `controller/billing.go` | `frontend/src/lib/billing/sale.ts`, `frontend/src/pages/billing/` |
+| **Shop bots** (customers, orders, payments, gateways) | `service/shop/ledger.go` (money), `runner.go` + `chat.go` (Telegram), `gateway.go`, `controller/shop.go` | `frontend/src/pages/shop/` |
 | **API tokens**                                                                    | `service/panel/api_token.go`, `controller/setting.go`                        | model `ApiToken`                                                                                    |
 | **Port conflict** on inbound add                                                  | `service/port_conflict.go`                                                   | `controller/inbound.go`                                                                             |
 | **Fallbacks** (shared 443, SNI routing)                                           | `service/fallback.go`, `controller/inbound.go`                               | model `InboundFallback`                                                                             |
@@ -642,7 +646,10 @@ for AutoMigrate in `internal/database/db.go`.
    (`service/client_sale.go`) charges it in the transaction that writes the client; a new write
    path must call it there, and `checkSales` before its first write. `frontend/src/lib/billing/sale.ts`
    mirrors the price only for the preview.
-11. **Cross-cutting notifications go through `internal/eventbus/`** — publish an event instead
+11. **A shop bot's money moves only through `moveWallet`** (`service/shop/ledger.go`): payments
+   credit the wallet, orders debit it, and a failed delivery refunds it. Every lookup names the bot
+   and the customer, and `sellableInbounds` rechecks the owner's rights on each sale.
+12. **Cross-cutting notifications go through `internal/eventbus/`** — publish an event instead
    of importing the Telegram/Discord/email services into producers.
 
 ### Inbound move reservations (#7237)
