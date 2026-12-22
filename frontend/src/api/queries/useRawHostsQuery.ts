@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { HttpUtil } from '@/utils';
 import { parseMsg } from '@/utils/zodValidate';
+import { isRestrictedAdmin } from '@/lib/admin/access';
 import { keys } from '@/api/queryKeys';
 
 // One row of the raw hosts table (GET /panel/api/hosts/raw), carrying the
@@ -27,7 +28,9 @@ const RawHostListSchema = z
   .transform((v) => v ?? []);
 
 async function fetchRawHosts(): Promise<RawHost[]> {
-  const msg = await HttpUtil.get('/panel/api/hosts/raw', undefined, { silent: true });
+  const msg = await HttpUtil.get('/panel/api/hosts/raw', undefined, {
+    silent: true,
+  });
   if (!msg?.success) throw new Error(msg?.msg || 'Failed to fetch hosts');
   const validated = parseMsg(msg, RawHostListSchema, 'hosts/raw');
   return Array.isArray(validated.obj) ? validated.obj : [];
@@ -37,6 +40,7 @@ export function useRawHostsQuery() {
   const query = useQuery({
     queryKey: keys.hosts.raw(),
     queryFn: fetchRawHosts,
+    enabled: !isRestrictedAdmin(),
   });
 
   const hosts = useMemo(() => query.data ?? [], [query.data]);

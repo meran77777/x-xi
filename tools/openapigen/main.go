@@ -130,6 +130,9 @@ func run(root, outDir string) error {
 			Path: resolveRel(root, "internal/web/service"),
 			StructAllow: setOf(
 				"InboundOption",
+				"AuditChange",
+				"AuditLogView",
+				"AuditLogPage",
 				"InboundTagChangeCheck",
 				"InboundMovePreview",
 				"InboundMoveStatus",
@@ -206,7 +209,7 @@ func run(root, outDir string) error {
 		},
 		{
 			Path:        resolveRel(root, "internal/web/service/panel"),
-			StructAllow: setOf("ApiTokenView", "PanelUpdateStatus"),
+			StructAllow: setOf("AdminView", "ApiTokenView", "PanelUpdateStatus"),
 		},
 		{
 			Path:        resolveRel(root, "internal/web/controller"),

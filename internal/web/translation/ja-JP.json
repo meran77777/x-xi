@@ -132,7 +132,9 @@
     "themeLight": "ライト",
     "themeDark": "ダーク",
     "themeUltraDark": "ウルトラダーク",
-    "themeSystem": "システム"
+    "themeSystem": "システム",
+    "admins": "管理者",
+    "audit": "操作ログ"
   },
   "pages": {
     "login": {
@@ -2874,6 +2876,37 @@
       "dragToReorder": "ドラッグして {name} を並べ替え",
       "dialerProxyPlaceholder": "クライアント側のアウトバウンドタグを入力",
       "dialerProxyHint": "クライアントの最終設定にあるアウトバウンドタグを正確に入力してください。パネルはそのアウトバウンドの作成や検証を行いません。設定を解除するには空欄にしてください。非対応の購読形式やプロトコルでは、このオプションが含まれない場合があります。"
+    },
+    "admins": {
+      "saved": "保存しました",
+      "add": "管理者を追加",
+      "edit": "管理者を編集",
+      "intro": "各管理者には、自分のクライアントと選択したインバウンドだけが表示されます。ノード、ホスト、Xray、パネル設定はメイン管理者だけが扱えます。",
+      "passwordKeep": "空欄にすると現在のパスワードを維持します。",
+      "passwordRule": "8文字以上。",
+      "permissions": "権限",
+      "permCreate": "クライアントの作成",
+      "permEdit": "クライアントの編集と更新",
+      "permReset": "トラフィックのリセット",
+      "permDelete": "クライアントの削除",
+      "inbounds": "許可するインバウンド",
+      "deleteConfirm": "管理者 {name} を削除しますか？",
+      "deleteHint": "クライアントは引き続き動作し、メイン管理者に移ります。",
+      "assign": "管理者に割り当て",
+      "mainAdmin": "メイン管理者",
+      "changePassword": "パスワードを変更",
+      "oldPassword": "現在のパスワード",
+      "newPassword": "新しいパスワード",
+      "twoFactorHint": "このコードはメイン管理者だけに必要です。"
+    },
+    "audit": {
+      "time": "日時",
+      "admin": "管理者",
+      "action": "操作",
+      "target": "対象",
+      "changes": "変更内容",
+      "request": "リクエスト",
+      "failedOnly": "拒否または失敗のみ"
     }
   },
   "tgbot": {

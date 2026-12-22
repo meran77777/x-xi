@@ -134,6 +134,10 @@ func serveDistPage(c *gin.Context, status int, name string) {
 	if name != "login.html" {
 		script += `;window.X_UI_CUR_VER=` + marshalJSString(config.GetPanelVersion())
 		script += `;window.X_UI_DB_TYPE=` + marshalJSString(config.GetDBKind())
+		if user := restrictedUser(c); user != nil {
+			account, _ := json.Marshal(gin.H{"username": user.Username, "permissions": append([]string{}, user.Permissions...)})
+			script += `;window.X_UI_RESTRICTED_ADMIN=` + string(account)
+		}
 	}
 	script += `;</script>`
 	inject := []byte(script)

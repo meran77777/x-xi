@@ -208,6 +208,29 @@ const hwidStatusErrorResponses = {
   '500': { description: 'Database lookup failed. Empty body.' },
 };
 
+const ADMIN_BODY =
+  '{\n  "username": "reseller1",\n  "password": "a-long-password",\n  "disabled": false,\n  "permissions": ["client.create", "client.edit"],\n  "inboundIds": [3, 5]\n}';
+
+const ADMIN_BODY_PARAMS: EndpointParam[] = [
+  { name: 'username', in: 'body', type: 'string', desc: 'Unique sign-in name.' },
+  { name: 'password', in: 'body', type: 'string', desc: 'At least 8 characters.' },
+  { name: 'disabled', in: 'body', type: 'boolean', desc: 'Refuse sign-in.', optional: true },
+  {
+    name: 'permissions',
+    in: 'body',
+    type: 'string[]',
+    desc: 'Granted permissions.',
+    optional: true,
+  },
+  {
+    name: 'inboundIds',
+    in: 'body',
+    type: 'integer[]',
+    desc: 'Inbounds the admin can attach clients to.',
+    optional: true,
+  },
+];
+
 export const sections: readonly Section[] = [
   {
     id: 'authentication',
@@ -3254,6 +3277,102 @@ export const sections: readonly Section[] = [
     ],
   },
 
+  {
+    id: 'admins',
+    title: 'Admins and activity log',
+    description:
+      'Restricted admins and the record of what every admin changed. A restricted admin reaches only their own clients, the inbounds assigned to them, their password and their own log entries; every other route answers 403. API tokens act as the main admin.',
+    endpoints: [
+      {
+        method: 'GET',
+        path: '/panel/api/admins/list',
+        summary: 'List the restricted admins with their permissions, inbounds and client count.',
+        responseSchema: 'AdminView',
+        responseSchemaArray: true,
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/admins/add',
+        summary:
+          'Create a restricted admin. Permissions: client.create, client.edit, client.reset, client.delete. Viewing their own clients is always allowed.',
+        params: ADMIN_BODY_PARAMS,
+        body: ADMIN_BODY,
+        response: '{\n  "success": true,\n  "msg": "Saved",\n  "obj": {\n    "id": 2\n  }\n}',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/admins/update/:id',
+        summary:
+          'Replace a restricted admin and end their sessions. An empty password keeps the current one.',
+        params: [
+          { name: 'id', in: 'path', type: 'number', desc: 'Admin ID.' },
+          ...ADMIN_BODY_PARAMS,
+        ],
+        body: ADMIN_BODY,
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/admins/del/:id',
+        summary:
+          'Delete a restricted admin. Their clients keep working and move to the main admin; their log entries stay.',
+        params: [{ name: 'id', in: 'path', type: 'number', desc: 'Admin ID.' }],
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/admins/assignClients/:id',
+        summary: 'Move clients to an admin. ID 0 returns them to the main admin.',
+        params: [
+          { name: 'id', in: 'path', type: 'number', desc: 'Admin ID, or 0 for the main admin.' },
+          { name: 'emails', in: 'body', type: 'string[]', desc: 'Emails of the clients to move.' },
+        ],
+        body: '{\n  "emails": ["alice@example.com"]\n}',
+        response: '{\n  "success": true,\n  "msg": "Saved",\n  "obj": {\n    "missing": []\n  }\n}',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/account/password',
+        summary:
+          'Change the password of the signed-in restricted admin and end their other sessions. The main admin uses /panel/api/setting/updateUser.',
+        params: [
+          { name: 'oldPassword', in: 'body', type: 'string', desc: 'Current password.' },
+          { name: 'newPassword', in: 'body', type: 'string', desc: 'At least 8 characters.' },
+        ],
+        body: '{\n  "oldPassword": "old-password",\n  "newPassword": "new-password"\n}',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/audit/list',
+        summary:
+          'Page through the activity log, newest first. It holds every change made through the panel or the API and every refused attempt, for 365 days, with secrets masked. A restricted admin gets only their own entries.',
+        params: [
+          {
+            name: 'page',
+            in: 'query',
+            type: 'number',
+            desc: 'Page number, from 1.',
+            optional: true,
+          },
+          { name: 'pageSize', in: 'query', type: 'number', desc: 'Rows per page.', optional: true },
+          { name: 'userId', in: 'query', type: 'number', desc: 'Only this admin.', optional: true },
+          {
+            name: 'search',
+            in: 'query',
+            type: 'string',
+            desc: 'Text in the username, token name, IP, action or target.',
+            optional: true,
+          },
+          {
+            name: 'failed',
+            in: 'query',
+            type: 'boolean',
+            desc: 'Only refused or failed requests.',
+            optional: true,
+          },
+        ],
+        responseSchema: 'AuditLogPage',
+      },
+    ],
+  },
   {
     id: 'api-tokens',
     title: 'API Tokens',

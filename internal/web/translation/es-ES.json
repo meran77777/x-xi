@@ -132,7 +132,9 @@
     "themeLight": "Claro",
     "themeDark": "Oscuro",
     "themeUltraDark": "Ultra oscuro",
-    "themeSystem": "Sistema"
+    "themeSystem": "Sistema",
+    "admins": "Administradores",
+    "audit": "Registro de actividad"
   },
   "pages": {
     "login": {
@@ -2874,6 +2876,37 @@
       "dragToReorder": "Arrastra para reordenar {name}",
       "dialerProxyPlaceholder": "Introduce la etiqueta del outbound del cliente",
       "dialerProxyHint": "Introduce la etiqueta exacta del outbound en la configuración final del cliente. El panel no crea ni valida ese outbound. Deja el campo vacío para quitar el valor. Algunos formatos de suscripción o protocolos pueden omitir esta opción."
+    },
+    "admins": {
+      "saved": "Guardado",
+      "add": "Añadir administrador",
+      "edit": "Editar administrador",
+      "intro": "Cada administrador ve solo sus propios clientes y las entradas que selecciones. Los nodos, los hosts, Xray y los ajustes del panel quedan en manos del administrador principal.",
+      "passwordKeep": "Déjalo vacío para conservar la contraseña actual.",
+      "passwordRule": "Al menos 8 caracteres.",
+      "permissions": "Permisos",
+      "permCreate": "Crear clientes",
+      "permEdit": "Editar y renovar clientes",
+      "permReset": "Restablecer tráfico",
+      "permDelete": "Eliminar clientes",
+      "inbounds": "Entradas permitidas",
+      "deleteConfirm": "¿Eliminar al administrador {name}?",
+      "deleteHint": "Sus clientes siguen funcionando y pasan al administrador principal.",
+      "assign": "Asignar a un administrador",
+      "mainAdmin": "Administrador principal",
+      "changePassword": "Cambiar contraseña",
+      "oldPassword": "Contraseña actual",
+      "newPassword": "Nueva contraseña",
+      "twoFactorHint": "Solo el administrador principal necesita este código."
+    },
+    "audit": {
+      "time": "Hora",
+      "admin": "Administrador",
+      "action": "Acción",
+      "target": "Objetivo",
+      "changes": "Cambios",
+      "request": "Solicitud",
+      "failedOnly": "Solo rechazadas o fallidas"
     }
   },
   "tgbot": {

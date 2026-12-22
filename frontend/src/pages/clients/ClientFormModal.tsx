@@ -32,6 +32,7 @@ import { ExternalLinksFormSchema, type ExternalLinkRow } from '@/schemas/externa
 import ClientExternalLinksFields from './ClientExternalLinksFields';
 import { useDatepicker } from '@/hooks/useDatepicker';
 import { useClientHwids } from '@/hooks/useClientHwids';
+import { isRestrictedAdmin } from '@/lib/admin/access';
 import { useRawHostsQuery } from '@/api/queries/useRawHostsQuery';
 import { parseOutboundLink } from '@/api/outboundLink';
 import { DateTimePicker, SelectAllClearButtons, selectTagRender } from '@/components/form';
@@ -897,6 +898,12 @@ export default function ClientFormModal({
         clientPayload.forwardedPorts = values.awgForwardedPorts.trim();
       }
     }
+    // An omitted key keeps the stored value; the server refuses a change of these.
+    if (isRestrictedAdmin()) {
+      for (const key of ['group', 'clientHostRuleIds', 'reverse', 'forwardedPorts']) {
+        delete clientPayload[key];
+      }
+    }
 
     if (showMtproto) {
       const adTag = values.adTag.trim();
@@ -1237,56 +1244,60 @@ export default function ClientFormModal({
                             <Input />
                           </FormField>
                         </Col>
-                        <Col xs={24} md={12}>
-                          <FormField
-                            name="group"
-                            label={t('pages.clients.group')}
-                            tooltip={t('pages.clients.groupDesc')}
-                            transform={{ output: (v) => v ?? '' }}
-                          >
-                            <AutoComplete
-                              placeholder={t('pages.clients.groupPlaceholder')}
-                              options={groups.map((g) => ({ value: g }))}
-                              allowClear
-                            />
-                          </FormField>
-                        </Col>
-                      </Row>
-
-                      <Row gutter={16}>
-                        <Col xs={24} md={12}>
-                          <Form.Item
-                            label={t('pages.clients.hostRuleOverride')}
-                            htmlFor={`${uid}-host-rule-override`}
-                          >
-                            <Select
-                              id={`${uid}-host-rule-override`}
-                              mode="multiple"
-                              tagRender={selectTagRender}
-                              value={clientHostRuleIds || []}
-                              onChange={(v) => methods.setValue('clientHostRuleIds', v)}
-                              options={hostRuleOptions}
-                              placeholder={t('pages.clients.hostRuleOverridePlaceholder')}
-                              placement="topLeft"
-                              listHeight={220}
-                              allowClear
-                              showSearch={{
-                                filterOption: (input, option) =>
-                                  ((option?.label as string) || '')
-                                    .toLowerCase()
-                                    .includes(input.toLowerCase()),
-                              }}
-                            />
-                          </Form.Item>
-                        </Col>
-                        {showReverseTag && (
+                        {!isRestrictedAdmin() && (
                           <Col xs={24} md={12}>
-                            <FormField name="reverseTag" label={t('pages.clients.reverseTag')}>
-                              <Input placeholder={t('pages.clients.reverseTagPlaceholder')} />
+                            <FormField
+                              name="group"
+                              label={t('pages.clients.group')}
+                              tooltip={t('pages.clients.groupDesc')}
+                              transform={{ output: (v) => v ?? '' }}
+                            >
+                              <AutoComplete
+                                placeholder={t('pages.clients.groupPlaceholder')}
+                                options={groups.map((g) => ({ value: g }))}
+                                allowClear
+                              />
                             </FormField>
                           </Col>
                         )}
                       </Row>
+
+                      {!isRestrictedAdmin() && (
+                        <Row gutter={16}>
+                          <Col xs={24} md={12}>
+                            <Form.Item
+                              label={t('pages.clients.hostRuleOverride')}
+                              htmlFor={`${uid}-host-rule-override`}
+                            >
+                              <Select
+                                id={`${uid}-host-rule-override`}
+                                mode="multiple"
+                                tagRender={selectTagRender}
+                                value={clientHostRuleIds || []}
+                                onChange={(v) => methods.setValue('clientHostRuleIds', v)}
+                                options={hostRuleOptions}
+                                placeholder={t('pages.clients.hostRuleOverridePlaceholder')}
+                                placement="topLeft"
+                                listHeight={220}
+                                allowClear
+                                showSearch={{
+                                  filterOption: (input, option) =>
+                                    ((option?.label as string) || '')
+                                      .toLowerCase()
+                                      .includes(input.toLowerCase()),
+                                }}
+                              />
+                            </Form.Item>
+                          </Col>
+                          {showReverseTag && (
+                            <Col xs={24} md={12}>
+                              <FormField name="reverseTag" label={t('pages.clients.reverseTag')}>
+                                <Input placeholder={t('pages.clients.reverseTagPlaceholder')} />
+                              </FormField>
+                            </Col>
+                          )}
+                        </Row>
+                      )}
 
                       {tgBotEnable && (
                         <Row gutter={16}>
@@ -1584,7 +1595,7 @@ export default function ClientFormModal({
                               <InputNumber min={0} max={65535} style={{ width: '100%' }} />
                             )}
                           </FormField>
-                          {showAmneziawg && (
+                          {showAmneziawg && !isRestrictedAdmin() && (
                             <FormField
                               name="awgForwardedPorts"
                               label={t('pages.clients.amneziaWgForwardedPorts')}

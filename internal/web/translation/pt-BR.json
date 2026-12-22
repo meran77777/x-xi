@@ -132,7 +132,9 @@
     "themeLight": "Claro",
     "themeDark": "Escuro",
     "themeUltraDark": "Ultra escuro",
-    "themeSystem": "Sistema"
+    "themeSystem": "Sistema",
+    "admins": "Administradores",
+    "audit": "Registro de atividades"
   },
   "pages": {
     "login": {
@@ -2874,6 +2876,37 @@
       "dragToReorder": "Arraste para reordenar {name}",
       "dialerProxyPlaceholder": "Insira a tag do outbound no cliente",
       "dialerProxyHint": "Insira a tag exata do outbound na configuração final do cliente. O painel não cria nem valida esse outbound. Deixe em branco para remover o valor. Formatos de assinatura ou protocolos incompatíveis podem omitir essa opção."
+    },
+    "admins": {
+      "saved": "Salvo",
+      "add": "Adicionar administrador",
+      "edit": "Editar administrador",
+      "intro": "Cada administrador vê apenas os próprios clientes e as entradas que você selecionar. Nós, hosts, Xray e configurações do painel ficam com o administrador principal.",
+      "passwordKeep": "Deixe vazio para manter a senha atual.",
+      "passwordRule": "Pelo menos 8 caracteres.",
+      "permissions": "Permissões",
+      "permCreate": "Criar clientes",
+      "permEdit": "Editar e renovar clientes",
+      "permReset": "Redefinir tráfego",
+      "permDelete": "Excluir clientes",
+      "inbounds": "Entradas permitidas",
+      "deleteConfirm": "Excluir o administrador {name}?",
+      "deleteHint": "Os clientes continuam funcionando e passam para o administrador principal.",
+      "assign": "Atribuir a um administrador",
+      "mainAdmin": "Administrador principal",
+      "changePassword": "Alterar senha",
+      "oldPassword": "Senha atual",
+      "newPassword": "Nova senha",
+      "twoFactorHint": "Somente o administrador principal precisa deste código."
+    },
+    "audit": {
+      "time": "Hora",
+      "admin": "Administrador",
+      "action": "Ação",
+      "target": "Alvo",
+      "changes": "Alterações",
+      "request": "Solicitação",
+      "failedOnly": "Somente recusadas ou com falha"
     }
   },
   "tgbot": {

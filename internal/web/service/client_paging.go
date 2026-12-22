@@ -63,6 +63,9 @@ type ClientPageParams struct {
 	HasTgID    string `form:"hasTgId"`
 	HasComment string `form:"hasComment"`
 	Group      string `form:"group"`
+
+	// OwnerUserID comes from the session, never from the request; 0 lists every client.
+	OwnerUserID int `form:"-"`
 }
 
 // ClientPageResponse is the shape returned by ListPaged. `Total` is the
@@ -174,6 +177,7 @@ type clientQuery struct {
 	nowMs            int64
 	expireDiffMs     int64
 	trafficDiffBytes int64
+	ownerUserID      int
 }
 
 type clientQueryJoin struct {
@@ -211,7 +215,7 @@ func (q clientQuery) from() *gorm.DB {
 	for _, j := range q.joins {
 		tx = tx.Joins(j.sql, j.args...)
 	}
-	return tx
+	return ownedClients(tx, "c.id", q.ownerUserID)
 }
 
 func (q clientQuery) depletedExpr() string {
@@ -398,9 +402,10 @@ func (s *ClientService) ListPaged(inboundSvc *InboundService, settingSvc *Settin
 
 	onlines := inboundSvc.GetOnlineClients()
 	q := newClientQuery(db, time.Now().UnixMilli(), expireDiffMs, trafficDiffBytes)
+	q.ownerUserID = params.OwnerUserID
 
 	var total int64
-	if err := db.Model(&model.ClientRecord{}).Count(&total).Error; err != nil {
+	if err := ownedClients(db.Model(&model.ClientRecord{}), "clients.id", params.OwnerUserID).Count(&total).Error; err != nil {
 		return nil, err
 	}
 
@@ -425,9 +430,11 @@ func (s *ClientService) ListPaged(inboundSvc *InboundService, settingSvc *Settin
 		}
 	}
 
-	groups, err := s.listGroupNames()
-	if err != nil {
-		return nil, err
+	groups := []string{}
+	if params.OwnerUserID == 0 {
+		if groups, err = s.listGroupNames(); err != nil {
+			return nil, err
+		}
 	}
 
 	return &ClientPageResponse{
@@ -579,7 +586,7 @@ func (q clientQuery) onlineEmails(onlines []string) ([]string, int, error) {
 	count := 0
 	for _, batch := range chunkStrings(onlines, sqlInChunk) {
 		var page []string
-		if err := q.db.Model(&model.ClientRecord{}).
+		if err := ownedClients(q.db.Model(&model.ClientRecord{}), "clients.id", q.ownerUserID).
 			Where("COALESCE(enable, FALSE) = TRUE AND email IN ?", batch).
 			Order("id ASC").
 			Pluck("email", &page).Error; err != nil {

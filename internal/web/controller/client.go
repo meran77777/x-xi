@@ -120,6 +120,14 @@ func (a *ClientController) initRouter(g *gin.RouterGroup) {
 	g.POST("/lastOnline", a.lastOnline)
 }
 
+// clientWrites returns a service bound to the caller, so every write it makes stays
+// inside a restricted admin's own clients.
+func (a *ClientController) clientWrites(c *gin.Context) service.ClientService {
+	clientSvc := a.clientService.TrackNodeApplies()
+	clientSvc.OwnerUserID = restrictedUserID(c)
+	return clientSvc
+}
+
 func (a *ClientController) list(c *gin.Context) {
 	rows, err := a.clientService.List()
 	if err != nil {
@@ -145,6 +153,7 @@ func (a *ClientController) listPaged(c *gin.Context) {
 		jsonMsg(c, I18nWeb(c, "pages.inbounds.toasts.obtain"), err)
 		return
 	}
+	params.OwnerUserID = restrictedUserID(c)
 	resp, err := a.clientService.ListPaged(&a.inboundService, &a.settingService, params)
 	if err != nil {
 		jsonMsg(c, I18nWeb(c, "pages.inbounds.toasts.obtain"), err)
@@ -307,7 +316,7 @@ func (a *ClientController) create(c *gin.Context) {
 		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), err)
 		return
 	}
-	clientSvc := a.clientService.TrackNodeApplies()
+	clientSvc := a.clientWrites(c)
 	clientSvc.FromNodeSync = isMasterPush(c)
 	clientSvc.MasterGuid = masterPushGuid(c)
 	if !clientSvc.FromNodeSync {
@@ -342,7 +351,7 @@ func (a *ClientController) update(c *gin.Context) {
 		return
 	}
 	inboundFilter := parseInboundIdsQuery(c.Query("inboundIds"))
-	clientSvc := a.clientService.TrackNodeApplies()
+	clientSvc := a.clientWrites(c)
 	clientSvc.FromNodeSync = isMasterPush(c)
 	clientSvc.MasterGuid = masterPushGuid(c)
 	if !clientSvc.FromNodeSync {
@@ -396,7 +405,7 @@ func (a *ClientController) delete(c *gin.Context) {
 		return
 	}
 	keepTraffic := c.Query("keepTraffic") == "1"
-	clientSvc := a.clientService.TrackNodeApplies()
+	clientSvc := a.clientWrites(c)
 	masterPush := c.GetHeader(wirecodec.MasterPushHeader) == "1"
 	bound := c.Request.Method == http.MethodDelete
 	if !bound && masterPush && c.Query("legacyOnly") == "1" {
@@ -600,7 +609,7 @@ func (a *ClientController) attach(c *gin.Context) {
 		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), err)
 		return
 	}
-	clientSvc := a.clientService.TrackNodeApplies()
+	clientSvc := a.clientWrites(c)
 	clientSvc.FromNodeSync = isMasterPush(c)
 	clientSvc.MasterGuid = masterPushGuid(c)
 	if !clientSvc.FromNodeSync {
@@ -668,7 +677,7 @@ func (a *ClientController) bulkAdjust(c *gin.Context) {
 		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), err)
 		return
 	}
-	clientSvc := a.clientService.TrackNodeApplies()
+	clientSvc := a.clientWrites(c)
 	scope, err := resolveGroupBulkScope(c, req.Emails, req.Group, req.ScopeToken)
 	if err != nil {
 		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), err)
@@ -746,7 +755,7 @@ func (a *ClientController) bulkAttach(c *gin.Context) {
 		a.beginBulkAttach(c, req.InboundIds, *req.Selection)
 		return
 	}
-	clientSvc := a.clientService.TrackNodeApplies()
+	clientSvc := a.clientWrites(c)
 	if !isMasterPush(c) {
 		clientSvc.WriteOrigin = service.ClientWriteOriginLocalOperator
 	}
@@ -782,7 +791,7 @@ func (a *ClientController) bulkDetach(c *gin.Context) {
 		a.beginBulkDetach(c, req)
 		return
 	}
-	clientSvc := a.clientService.TrackNodeApplies()
+	clientSvc := a.clientWrites(c)
 	result, needRestart, err := clientSvc.BulkDetach(&a.inboundService, req.Emails, req.InboundIds)
 	if err != nil {
 		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), err)
@@ -804,7 +813,7 @@ func (a *ClientController) bulkDelete(c *gin.Context) {
 		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), err)
 		return
 	}
-	clientSvc := a.clientService.TrackNodeApplies()
+	clientSvc := a.clientWrites(c)
 	scope, err := resolveGroupBulkScope(c, req.Emails, req.Group, req.ScopeToken)
 	if err != nil {
 		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), err)
@@ -855,7 +864,7 @@ func (a *ClientController) bulkSetEnable(c *gin.Context, enable bool) {
 		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), err)
 		return
 	}
-	clientSvc := a.clientService.TrackNodeApplies()
+	clientSvc := a.clientWrites(c)
 	if !isMasterPush(c) {
 		clientSvc.WriteOrigin = service.ClientWriteOriginLocalOperator
 	}
@@ -880,7 +889,7 @@ func (a *ClientController) bulkCreate(c *gin.Context) {
 		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), err)
 		return
 	}
-	clientSvc := a.clientService.TrackNodeApplies()
+	clientSvc := a.clientWrites(c)
 	if !isMasterPush(c) {
 		clientSvc.WriteOrigin = service.ClientWriteOriginLocalOperator
 	}
@@ -1093,6 +1102,11 @@ func (a *ClientController) setHwidBlocked(c *gin.Context) {
 
 func (a *ClientController) onlines(c *gin.Context) {
 	data := a.inboundService.GetOnlineClients()
+	if userID := restrictedUserID(c); userID != 0 {
+		owned, err := a.clientService.OwnedEmails(userID, data)
+		jsonObj(c, owned, err)
+		return
+	}
 	writeNodeObj(c, data, nil, func() *nodepb.Envelope {
 		return &nodepb.Envelope{
 			Obj: &nodepb.Envelope_StringList{
@@ -1209,7 +1223,7 @@ func (a *ClientController) detach(c *gin.Context) {
 		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), err)
 		return
 	}
-	clientSvc := a.clientService.TrackNodeApplies()
+	clientSvc := a.clientWrites(c)
 	needRestart, err := clientSvc.DetachByEmailMany(&a.inboundService, email, body.InboundIds)
 	// Flagged before the error check: a partly-applied detach already removed
 	// the client from the inbounds that succeeded, and those need the restart.

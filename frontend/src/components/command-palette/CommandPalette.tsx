@@ -38,7 +38,8 @@ import { activateOnKey } from '@/utils/a11y';
 import { useInboundOptions } from '@/api/queries/useInboundOptions';
 import { useAllSettings } from '@/api/queries/useAllSettings';
 import { themeModeKey, useTheme } from '@/hooks/useTheme';
-import { PANEL_ROUTES } from '@/routes/panelRoutes';
+import { can, isRestrictedAdmin } from '@/lib/admin/access';
+import { visiblePanelRoutes } from '@/routes/panelRoutes';
 import type { ClientRecord, InboundOption } from '@/schemas/client';
 import { commandPaletteStore, useCommandPalette } from './useCommandPalette';
 import './CommandPalette.css';
@@ -83,6 +84,8 @@ export const PALETTE_KEYWORDS: Record<string, string[]> = {
   '/routing': ['routing', 'rules', 'geoip', 'geosite', 'direct', 'block'],
   '/settings': ['settings', 'config', 'port', 'password', 'ssl', 'telegram'],
   '/xray': ['xray', 'templates', 'balancer', 'dns'],
+  '/admins': ['admins', 'permissions', 'reseller', 'roles'],
+  '/audit': ['audit', 'activity', 'log', 'history', 'changes'],
   '/api-docs': ['api', 'api docs', 'swagger', 'rest api', 'endpoints'],
 };
 
@@ -97,7 +100,10 @@ export default function CommandPalette() {
 
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
-  const [clientSearch, setClientSearch] = useState<{ query: string; items: ClientRecord[] }>({
+  const [clientSearch, setClientSearch] = useState<{
+    query: string;
+    items: ClientRecord[];
+  }>({
     query: '',
     items: [],
   });
@@ -125,7 +131,9 @@ export default function CommandPalette() {
 
     window.addEventListener('keydown', handleGlobalKeyDown, { capture: true });
     return () => {
-      window.removeEventListener('keydown', handleGlobalKeyDown, { capture: true });
+      window.removeEventListener('keydown', handleGlobalKeyDown, {
+        capture: true,
+      });
     };
   }, [isOpen, close]);
 
@@ -302,7 +310,7 @@ export default function CommandPalette() {
     }
 
     const matchedInbounds = inbounds.filter((ib: InboundOption) => {
-      if (!q) return false;
+      if (!q || isRestrictedAdmin()) return false;
       return (
         (ib.tag && ib.tag.toLowerCase().includes(q)) ||
         (ib.remark && ib.remark.toLowerCase().includes(q)) ||
@@ -359,7 +367,7 @@ export default function CommandPalette() {
       });
     });
 
-    const pages = PANEL_ROUTES.map((route) => ({
+    const pages = visiblePanelRoutes().map((route) => ({
       path: route.path,
       title: t(route.titleKey),
       keywords: PALETTE_KEYWORDS[route.path] ?? [],
@@ -513,7 +521,7 @@ export default function CommandPalette() {
     ];
 
     settingsSubSections
-      .filter((s) => matches(s.title, s.subtitle, s.keywords))
+      .filter((s) => !isRestrictedAdmin() && matches(s.title, s.subtitle, s.keywords))
       .forEach((s) => {
         list.push({
           id: `setting-${s.path}-${s.title}`,
@@ -581,7 +589,13 @@ export default function CommandPalette() {
       },
     ];
 
-    actions.filter((a) => matches(a.title, a.subtitle, a.keywords)).forEach((a) => list.push(a));
+    const allowed = (id: string) =>
+      id === 'act-add-client'
+        ? can('client.create')
+        : id === 'act-cycle-theme' || !isRestrictedAdmin();
+    actions
+      .filter((a) => allowed(a.id) && matches(a.title, a.subtitle, a.keywords))
+      .forEach((a) => list.push(a));
 
     return list;
   }, [

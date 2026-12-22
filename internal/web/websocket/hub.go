@@ -66,12 +66,19 @@ type Client struct {
 	ID        string
 	Send      chan []byte
 	closeOnce sync.Once
+	// SignalsOnly must be set before Register; the client then gets invalidate messages only.
+	SignalsOnly bool
+}
+
+type hubMessage struct {
+	data   []byte
+	signal bool
 }
 
 // Hub fan-outs messages to all connected clients.
 type Hub struct {
 	clients   map[*Client]struct{}
-	broadcast chan []byte
+	broadcast chan hubMessage
 	ops       chan clientOp
 	mu        sync.RWMutex
 	ctx       context.Context
@@ -86,7 +93,7 @@ func NewHub() *Hub {
 	ctx, cancel := context.WithCancel(context.Background())
 	return &Hub{
 		clients:       make(map[*Client]struct{}),
-		broadcast:     make(chan []byte, hubBroadcastQueue),
+		broadcast:     make(chan hubMessage, hubBroadcastQueue),
 		ops:           make(chan clientOp, hubOpsQueue),
 		ctx:           ctx,
 		cancel:        cancel,
@@ -206,8 +213,8 @@ func (h *Hub) removeClient(c *Client) {
 // route slow-client unregistrations through the unregister channel: under
 // burst load (panel restart, network blip) that channel can fill up while the
 // hub itself is the consumer, causing a self-deadlock.
-func (h *Hub) fanout(msg []byte) {
-	if msg == nil {
+func (h *Hub) fanout(msg hubMessage) {
+	if msg.data == nil {
 		return
 	}
 	h.mu.RLock()
@@ -217,13 +224,15 @@ func (h *Hub) fanout(msg []byte) {
 	}
 	targets := make([]*Client, 0, len(h.clients))
 	for c := range h.clients {
-		targets = append(targets, c)
+		if msg.signal || !c.SignalsOnly {
+			targets = append(targets, c)
+		}
 	}
 	h.mu.RUnlock()
 
 	var dead []*Client
 	for _, c := range targets {
-		if !trySend(c, msg) {
+		if !trySend(c, msg.data) {
 			dead = append(dead, c)
 		}
 	}
@@ -287,7 +296,7 @@ func (h *Hub) Broadcast(messageType MessageType, payload any) {
 		h.broadcastInvalidate(messageType)
 		return
 	}
-	h.enqueue(data)
+	h.enqueue(hubMessage{data: data})
 }
 
 // broadcastInvalidate queues a lightweight signal telling clients to re-fetch
@@ -302,14 +311,14 @@ func (h *Hub) broadcastInvalidate(originalType MessageType) {
 		logger.Error("WebSocket invalidate marshal failed:", err)
 		return
 	}
-	h.enqueue(data)
+	h.enqueue(hubMessage{data: data, signal: true})
 }
 
 // enqueue submits raw bytes to the broadcast channel. Dropped on backpressure
 // (channel full for >100ms) or shutdown.
-func (h *Hub) enqueue(data []byte) {
+func (h *Hub) enqueue(msg hubMessage) {
 	select {
-	case h.broadcast <- data:
+	case h.broadcast <- msg:
 	case <-time.After(enqueueTimeout):
 		logger.Warning("WebSocket broadcast channel full, dropping message")
 	case <-h.ctx.Done():

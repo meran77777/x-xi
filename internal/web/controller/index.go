@@ -132,6 +132,7 @@ func (a *IndexController) login(c *gin.Context) {
 		logger.Warning("Unable to save session:", err)
 		return
 	}
+	auditSignIn(c, user)
 
 	jsonMsg(c, I18nWeb(c, "pages.login.toasts.successLogin"), nil)
 }

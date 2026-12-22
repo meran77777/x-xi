@@ -132,7 +132,9 @@
     "themeLight": "Açık",
     "themeDark": "Koyu",
     "themeUltraDark": "Ultra koyu",
-    "themeSystem": "Sistem"
+    "themeSystem": "Sistem",
+    "admins": "Yöneticiler",
+    "audit": "Etkinlik günlüğü"
   },
   "pages": {
     "login": {
@@ -2874,6 +2876,37 @@
       "dragToReorder": "{name} öğesini yeniden sıralamak için sürükleyin",
       "dialerProxyPlaceholder": "İstemci tarafındaki outbound etiketini girin",
       "dialerProxyHint": "İstemcinin son yapılandırmasındaki outbound etiketini aynen girin. Panel bu outbound'u oluşturmaz veya doğrulamaz. Değeri kaldırmak için boş bırakın. Desteklenmeyen abonelik biçimleri veya protokoller bu seçeneği içermeyebilir."
+    },
+    "admins": {
+      "saved": "Kaydedildi",
+      "add": "Yönetici ekle",
+      "edit": "Yöneticiyi düzenle",
+      "intro": "Her yönetici yalnızca kendi kullanıcılarını ve seçtiğiniz gelen bağlantıları görür. Düğümler, ana makineler, Xray ve panel ayarları ana yöneticide kalır.",
+      "passwordKeep": "Mevcut parolayı korumak için boş bırakın.",
+      "passwordRule": "En az 8 karakter.",
+      "permissions": "İzinler",
+      "permCreate": "Kullanıcı oluşturma",
+      "permEdit": "Kullanıcı düzenleme ve yenileme",
+      "permReset": "Trafiği sıfırlama",
+      "permDelete": "Kullanıcı silme",
+      "inbounds": "İzin verilen gelen bağlantılar",
+      "deleteConfirm": "{name} adlı yönetici silinsin mi?",
+      "deleteHint": "Kullanıcıları çalışmaya devam eder ve ana yöneticiye geçer.",
+      "assign": "Yöneticiye ata",
+      "mainAdmin": "Ana yönetici",
+      "changePassword": "Parolayı değiştir",
+      "oldPassword": "Mevcut parola",
+      "newPassword": "Yeni parola",
+      "twoFactorHint": "Bu koda yalnızca ana yöneticinin ihtiyacı var."
+    },
+    "audit": {
+      "time": "Zaman",
+      "admin": "Yönetici",
+      "action": "İşlem",
+      "target": "Hedef",
+      "changes": "Değişiklikler",
+      "request": "İstek",
+      "failedOnly": "Yalnızca reddedilen veya başarısız olanlar"
     }
   },
   "tgbot": {

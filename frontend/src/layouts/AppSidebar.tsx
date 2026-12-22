@@ -37,7 +37,7 @@ import { pauseAnimationsUntilLeave, themeModeKey, useTheme } from '@/hooks/useTh
 import type { ThemeMode } from '@/hooks/useTheme';
 import { useAllSettings } from '@/api/queries/useAllSettings';
 import { useCommandPalette } from '@/components/command-palette/useCommandPalette';
-import { PANEL_ROUTES } from '@/routes/panelRoutes';
+import { visiblePanelRoutes } from '@/routes/panelRoutes';
 import './AppSidebar.css';
 
 // The palette listens for Ctrl as well as Cmd, so the chip must not show a
@@ -179,7 +179,10 @@ export default function AppSidebar({ confirmLeave }: AppSidebarProps = {}) {
 
   const railCollapsed = !hovered && !pinned;
   const railStyle = useMemo(
-    () => ({ '--sider-rail': `${pinned ? SIDER_WIDTH : RAIL_WIDTH}px` }) as CSSProperties,
+    () =>
+      ({
+        '--sider-rail': `${pinned ? SIDER_WIDTH : RAIL_WIDTH}px`,
+      }) as CSSProperties,
     [pinned],
   );
   const rootRef = useRef<HTMLDivElement>(null);
@@ -208,7 +211,7 @@ export default function AppSidebar({ confirmLeave }: AppSidebarProps = {}) {
 
   const tabs = useMemo<{ key: string; icon: ComponentType; title: string }[]>(
     () => [
-      ...PANEL_ROUTES.map((route) => ({
+      ...visiblePanelRoutes().map((route) => ({
         key: route.path,
         icon: route.icon,
         title: t(route.titleKey),
@@ -288,7 +291,11 @@ export default function AppSidebar({ confirmLeave }: AppSidebarProps = {}) {
         icon: <ClusterOutlined aria-hidden />,
         label: t('pages.xray.Balancers'),
       },
-      { key: '/xray#dns', icon: <DatabaseOutlined aria-hidden />, label: 'DNS' },
+      {
+        key: '/xray#dns',
+        icon: <DatabaseOutlined aria-hidden />,
+        label: 'DNS',
+      },
       {
         key: '/xray#advanced',
         icon: <CodeOutlined aria-hidden />,
@@ -338,7 +345,12 @@ export default function AppSidebar({ confirmLeave }: AppSidebarProps = {}) {
             children: xrayChildren,
           };
         }
-        return { key: tab.key, icon: <Icon aria-hidden />, label: tab.title, title: '' };
+        return {
+          key: tab.key,
+          icon: <Icon aria-hidden />,
+          label: tab.title,
+          title: '',
+        };
       }),
     [settingsChildren, xrayChildren],
   );
@@ -482,7 +494,12 @@ export default function AppSidebar({ confirmLeave }: AppSidebarProps = {}) {
         size="min(82vw, 320px)"
         styles={{
           wrapper: { padding: 0 },
-          body: { padding: 0, display: 'flex', flexDirection: 'column', height: '100%' },
+          body: {
+            padding: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            height: '100%',
+          },
           header: { display: 'none' },
         }}
         onClose={dismissDrawer}

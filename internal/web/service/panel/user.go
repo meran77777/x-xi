@@ -29,7 +29,8 @@ func (s *UserService) GetFirstUser() (*model.User, error) {
 
 	user := &model.User{}
 	err := db.Model(model.User{}).
-		First(user).
+		Order("CASE WHEN role = 'owner' THEN 0 ELSE 1 END, id").
+		Take(user).
 		Error
 	if err != nil {
 		return nil, err
@@ -66,6 +67,9 @@ func (s *UserService) CheckUser(username string, password string, twoFactorCode 
 		return nil, err
 	}
 
+	if user.Disabled {
+		return nil, errors.New("invalid credentials")
+	}
 	if !crypto.CheckPasswordHash(user.Password, password) {
 		ldapEnabled, _ := s.settingService.GetLdapEnable()
 		if !ldapEnabled {
@@ -105,7 +109,8 @@ func (s *UserService) CheckUser(username string, password string, twoFactorCode 
 		return nil, err
 	}
 
-	if twoFactorEnable {
+	// The panel holds one 2FA secret and it is the main admin's.
+	if twoFactorEnable && user.IsOwner() {
 		twoFactorToken, err := s.settingService.GetTwoFactorToken()
 		if err != nil {
 			logger.Warning("check two factor token err:", err)
@@ -147,6 +152,9 @@ func (s *UserService) UpdateUserWithEpoch(id int, expectedEpoch int64, username,
 
 	nextEpoch := expectedEpoch + 1
 	err = db.Transaction(func(tx *gorm.DB) error {
+		if err := requireFreeUsername(tx, username, id); err != nil {
+			return err
+		}
 		result := tx.Model(model.User{}).
 			Where("id = ? AND login_epoch = ?", id, expectedEpoch).
 			Updates(map[string]any{
@@ -185,13 +193,16 @@ func (s *UserService) UpdateFirstUser(username string, password string) error {
 	}
 
 	db := database.GetDB()
-	user := &model.User{}
-	err := db.Model(model.User{}).First(user).Error
+	user, err := s.GetFirstUser()
 	if database.IsNotFound(err) {
+		user = &model.User{Role: model.UserRoleOwner}
 		user.Username = username
 		user.Password = hashedPassword
 		return db.Model(model.User{}).Create(user).Error
 	} else if err != nil {
+		return err
+	}
+	if err := requireFreeUsername(db, username, user.Id); err != nil {
 		return err
 	}
 	user.Username = username

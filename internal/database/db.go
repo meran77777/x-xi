@@ -109,6 +109,8 @@ func allModels() []any {
 		&model.InboundMoveParticipantAction{},
 		&model.InboundMovePeer{},
 		&model.MasterRouting{},
+		&model.ClientOwner{},
+		&model.AuditLog{},
 	}
 }
 
@@ -219,6 +221,9 @@ func initModels() error {
 			log.Printf("Error auto migrating model: %v", err)
 			return err
 		}
+	}
+	if err := ensureOwnerRole(db); err != nil {
+		return err
 	}
 	if err := dropLegacyInboundPortUnique(); err != nil {
 		return err
@@ -1644,6 +1649,16 @@ func isIgnorableDuplicateColumnErr(gdb *gorm.DB, err error, mdl any) bool {
 	return false
 }
 
+// ensureOwnerRole gives the oldest user the owner role when nobody holds it: panels
+// from before restricted admins had one user with full access.
+func ensureOwnerRole(tx *gorm.DB) error {
+	var owners int64
+	if err := tx.Model(&model.User{}).Where("role = ?", model.UserRoleOwner).Count(&owners).Error; err != nil || owners > 0 {
+		return err
+	}
+	return tx.Exec("UPDATE users SET role = ? WHERE id = (SELECT MIN(id) FROM users)", model.UserRoleOwner).Error
+}
+
 // EnsureFirstUser creates the panel's first user with random credentials and returns
 // them, or returns "" when one exists; only the starting server calls it, so it can print them.
 func EnsureFirstUser() (username, password string, err error) {
@@ -1656,7 +1671,7 @@ func EnsureFirstUser() (username, password string, err error) {
 	if err != nil {
 		return "", "", err
 	}
-	if err := db.Create(&model.User{Username: username, Password: hashedPassword}).Error; err != nil {
+	if err := db.Create(&model.User{Username: username, Password: hashedPassword, Role: model.UserRoleOwner}).Error; err != nil {
 		return "", "", err
 	}
 	return username, password, nil

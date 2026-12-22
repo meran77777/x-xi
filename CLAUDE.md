@@ -130,6 +130,10 @@ file locations when it can answer in one hop.
   (`internal/web/runtime/`) — never straight to `internal/xray/api.go`, never from
   a controller or cron job. A direct call passes every local test and silently
   breaks every multi-node deployment. Other layering rules: `docs/architecture.md` §8.
+- Restricted admins (`User.Role` other than `owner`) reach only the routes in
+  `restrictedAdminRules` (`internal/web/controller/admin_guard.go`). Opening a route to them
+  also means editing `adminRoutes` in `internal/web/admin_access_test.go`. A POST route that
+  changes nothing goes in `auditReadOnlyRoutes` (`audit.go`), or it lands in the activity log.
 - Conventional commits: `type(area): short imperative summary`, then a body
   explaining the why. Types in use: `fix`, `feat`, `chore`, `refactor`, `perf`,
   `docs`, `style`.

@@ -30,6 +30,7 @@ type APIController struct {
 	userService           panel.UserService
 	settingService        service.SettingService
 	apiTokenService       panel.ApiTokenService
+	auditService          service.AuditLogService
 	Tgbot                 tgbot.Tgbot
 }
 
@@ -67,6 +68,7 @@ func (a *APIController) checkAPIAuth(c *gin.Context) {
 	if after, ok := strings.CutPrefix(c.GetHeader("Authorization"), "Bearer "); ok {
 		if row, matched := a.apiTokenService.MatchToken(after); matched {
 			matchedScope = row.Scope
+			c.Set("api_token_name", row.Name)
 			if isMovePeerScope(row.Scope) && strings.Contains(c.FullPath(), runtime.InboundMovePeerPath+"/") {
 				c.Set(inboundMoveCredentialKey, moveBearerFingerprint(after))
 			}
@@ -245,6 +247,9 @@ func (a *APIController) initRouter(g *gin.RouterGroup, router http.Handler) {
 	// advertise support, before CSRF/handlers read the body.
 	api.Use(middleware.ConfigEnvelopeMiddleware())
 	api.Use(middleware.CSRFMiddleware(getRemoteIp))
+	// The log comes first, so it also holds what the access check refuses.
+	api.Use(a.auditMutations)
+	api.Use(a.enforceAdminAccess)
 
 	api.GET("/openapi.json", ServeOpenAPISpec)
 
@@ -280,6 +285,9 @@ func (a *APIController) initRouter(g *gin.RouterGroup, router http.Handler) {
 
 	// REALITY watch — spare targets and automatic replacement per REALITY inbound
 	NewRealityWatchController(api.Group("/realityWatch"))
+
+	NewAdminController(api)
+	NewAuditController(api.Group("/audit"))
 
 	// Extra routes
 	api.POST("/backuptotgbot", a.BackuptoTgbot)
