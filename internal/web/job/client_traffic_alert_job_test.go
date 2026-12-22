@@ -25,7 +25,7 @@ type trafficAlertHarness struct {
 
 func newTrafficAlertHarness(t *testing.T) *trafficAlertHarness {
 	t.Helper()
-	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-ui.db"))
+	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-xi.db"))
 	bus := eventbus.New(0)
 	previous := EventBus
 	EventBus = bus

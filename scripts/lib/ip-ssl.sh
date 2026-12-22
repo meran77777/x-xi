@@ -459,7 +459,7 @@ ip_ssl_schedule() (
     # Different destinations share the user's crontab, but can order and stage in parallel.
     exec 8>>"$home/.xui-ip-crontab.lock" && flock -x 8 || return 1
     command=$(ip_ssl_shell_quote "$state/renew-v1")
-    line="19 * * * * $command # x-ui managed IP certificate"
+    line="19 * * * * $command # x-xi managed IP certificate"
     if ! existing=$(LC_ALL=C crontab -l 2>&1); then
         case "$existing" in
             *"no crontab for "*|*"No such file or directory"*) existing='' ;;
@@ -467,6 +467,8 @@ ip_ssl_schedule() (
         esac
     fi
     if grep -Fxq -- "$line" <<< "$existing"; then return 0; fi
+    # A panel installed before the rename has the same job under the old marker.
+    existing=$(grep -Fxv -- "19 * * * * $command # x-ui managed IP certificate" <<< "$existing") || existing=''
     { printf '%s\n' "$existing"; printf '%s\n' "$line"; } | crontab -
 )
 
@@ -611,7 +613,7 @@ ip_ssl_write_runner() {
     local state="$1" temp
     temp=$(mktemp "$state/.runner.XXXXXX") || return 1
     if {
-        printf '#!/bin/bash\n# x-ui managed IP certificate deployment v1\n'
+        printf '#!/bin/bash\n# x-xi managed IP certificate deployment v1\n'
         # The OpenRC service commands live in /sbin on Alpine.
         # shellcheck disable=SC2016
         printf 'export PATH="${PATH:+$PATH:}/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"\n'

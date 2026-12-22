@@ -55,7 +55,6 @@
    "database_maintenance.go",
    "node_replica_retire.go",
    "outbound/outbound.go",
-   "panel/sponsor.go",
    "sub_data_invalidation.go",
    "tgbot/screen_client_qr.go",
    "tgbot/tgbot_level.go",

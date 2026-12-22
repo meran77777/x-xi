@@ -27,7 +27,7 @@ var directOutbound = json_util.RawMessage(`[{"protocol":"freedom","tag":"direct"
 // on PostgreSQL every test of a package shares one schema, so nothing starts empty there.
 func initRoutingDB(t *testing.T) {
 	t.Helper()
-	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-ui.db"))
+	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-xi.db"))
 	db := database.GetDB()
 	for _, rows := range []any{&model.MasterRouting{}, &model.Node{}} {
 		if err := db.Where("1 = 1").Delete(rows).Error; err != nil {

@@ -22,7 +22,7 @@ import (
 )
 
 // migrationModels is the FK-aware order in which tables are created and copied
-// during `x-ui migrate-db --dsn` (SQLite → PostgreSQL data migration) and in
+// during `x-xi migrate-db --dsn` (SQLite → PostgreSQL data migration) and in
 // related tests.
 //
 // Important: When adding a new top-level model (like OutboundSubscription),
@@ -210,7 +210,7 @@ func copyMigrationData(src, dst *gorm.DB) error {
 	}
 
 	log.Printf("Migration complete: %d rows across %d tables.", totalRows, len(migrationModels()))
-	log.Println("Set XUI_DB_TYPE=postgres and XUI_DB_DSN=... in /etc/default/x-ui, then restart x-ui.")
+	log.Println("Set XUI_DB_TYPE=postgres and XUI_DB_DSN=... in /etc/default/x-xi, then restart x-xi.")
 	return nil
 }
 
@@ -469,7 +469,7 @@ func PrepareSQLiteForMigration(dbPath string) error {
 			return fmt.Errorf("check required table %q: %w", table, err)
 		}
 		if !exists {
-			return fmt.Errorf("not a 3x-ui panel database: required table %q is missing", table)
+			return fmt.Errorf("not a x-xi panel database: required table %q is missing", table)
 		}
 	}
 	for _, m := range migrationModels() {

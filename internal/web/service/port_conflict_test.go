@@ -32,7 +32,7 @@ func setupConflictDB(t *testing.T) {
 	t.Setenv("XUI_DB_FOLDER", dbDir)
 	restoreSessionDrop := snapshotSessionDropState(t)
 	t.Cleanup(restoreSessionDrop)
-	dbtest.InitDB(t, filepath.Join(dbDir, "x-ui.db"))
+	dbtest.InitDB(t, filepath.Join(dbDir, "x-xi.db"))
 }
 
 // snapshotSessionDropState keeps a test's cutoff requests inside that test.

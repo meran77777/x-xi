@@ -30,7 +30,7 @@ import (
 )
 
 func TestManagedOpenVPNConfigurationRoundTripAndInvalidUpdate(t *testing.T) {
-	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-ui.db"))
+	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-xi.db"))
 	t.Setenv("XUI_EXPERIMENTAL_OPENVPN", "0")
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {
@@ -255,7 +255,7 @@ func saveTemplateWithOpenVPN(t *testing.T, settings openvpn.Settings, extraInbou
 }
 
 func TestManagedOpenVPNCandidateReleaseWithoutCore(t *testing.T) {
-	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-ui.db"))
+	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-xi.db"))
 	t.Setenv("XUI_EXPERIMENTAL_OPENVPN", "")
 	if err := os.Unsetenv("XUI_EXPERIMENTAL_OPENVPN"); err != nil {
 		t.Fatal(err)
@@ -443,7 +443,7 @@ func TestManagedOpenVPNCandidateOwnershipAndPanelLifecycle(t *testing.T) {
 }
 
 func TestManagedOpenVPNDowngradeProcedureCompatibility(t *testing.T) {
-	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-ui.db"))
+	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-xi.db"))
 	t.Setenv("XUI_EXPERIMENTAL_OPENVPN", "0")
 
 	// Persist a template with enabled and disabled OpenVPN outbounds referenced by routing and a balancer.

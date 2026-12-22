@@ -32,7 +32,7 @@ func TestWarpIntervalReportsClockPersistenceFailure(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	dbDir := t.TempDir()
 	t.Setenv("XUI_DB_FOLDER", dbDir)
-	dbtest.InitDB(t, filepath.Join(dbDir, "x-ui.db"))
+	dbtest.InitDB(t, filepath.Join(dbDir, "x-xi.db"))
 	db := database.GetDB()
 	for _, setting := range []*model.Setting{
 		{Key: "warpUpdateInterval", Value: "0"},
@@ -82,7 +82,7 @@ func TestWarpIntervalReportsClockPersistenceFailure(t *testing.T) {
 // must schedule a reload like the sibling handlers do.
 func TestUpdateOutboundSubSchedulesXrayReload(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-ui.db"))
+	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-xi.db"))
 	sub := &model.OutboundSubscription{Url: "https://provider.example/sub", TagPrefix: "p-", Enabled: true}
 	if err := database.GetDB().Create(sub).Error; err != nil {
 		t.Fatalf("seed subscription: %v", err)
@@ -121,7 +121,7 @@ func TestUpdateXraySettingReportsAGeofileStillDownloadingAsSaved(t *testing.T) {
 	t.Setenv("XUI_BIN_FOLDER", tmp)
 	t.Setenv("XRAY_LOCATION_ASSET", tmp)
 	t.Setenv("xray.location.asset", tmp)
-	dbtest.InitDB(t, filepath.Join(tmp, "x-ui.db"))
+	dbtest.InitDB(t, filepath.Join(tmp, "x-xi.db"))
 
 	engine := gin.New()
 	engine.Use(func(c *gin.Context) {
@@ -183,7 +183,7 @@ func TestUpdateXraySettingLiftsActiveBuildCooldownImmediately(t *testing.T) {
 	// Isolate asset env vars so ensureXrayAssetLocation cannot leak tmp into geodata tests.
 	t.Setenv("XRAY_LOCATION_ASSET", tmp)
 	t.Setenv("xray.location.asset", tmp)
-	dbtest.InitDB(t, filepath.Join(tmp, "x-ui.db"))
+	dbtest.InitDB(t, filepath.Join(tmp, "x-xi.db"))
 
 	const updatedTemplate = `{"log":{"loglevel":"debug"},"api":{"tag":"api","services":["HandlerService","LoggerService","StatsService"]},"inbounds":[{"tag":"api","listen":"127.0.0.1","protocol":"dokodemo-door","settings":{"address":"127.0.0.1"}}],"outbounds":[{"tag":"direct","protocol":"freedom","settings":{}}],"routing":{"rules":[{"type":"field","inboundTag":["api"],"outboundTag":"api"}]},"stats":{},"policy":{"levels":{"0":{"statsUserDownlink":true,"statsUserUplink":true}},"system":{"statsInboundDownlink":true,"statsInboundUplink":true}}}`
 

@@ -6,8 +6,8 @@ It never requests a certificate from a CA or executes the complete installer.
 
 ```bash
 bash -n install.sh
-bash -n x-ui.sh
-bash scripts/sync-ip-ssl-helpers.sh --check
+bash -n x-xi.sh
+bash scripts/sync-shell-helpers.sh --check
 bash scripts/test/ip-ssl-test.sh
 bash scripts/test/ip-ssl-entrypoint-test.sh
 IP_SSL_LINUX_TEST=1 bash scripts/test/ip-ssl-listener-test.sh
@@ -45,7 +45,7 @@ Test both `net.ipv6.bindv6only=0` and `1` container configurations where availab
 
 The lifecycle test exercises stock `--installcert` and the retry path of stock
 `--renew`. It reproduces the live-file overwrite on a failed upstream reload,
-then checks the x-ui runner against the same behavior using isolated ACME state,
+then checks the x-xi runner against the same behavior using isolated ACME state,
 fixture certificates, and no CA requests. CI fetches the two upstream versions
 by commit and runs this test alongside the lifecycle and concurrency regressions.
 
@@ -54,5 +54,5 @@ external port 80 forwarding, provider firewalls, and scheduled cron execution on
 a deployed server require separate deployment testing.
 
 After editing `scripts/lib/ip-ssl.sh`, run
-`bash scripts/sync-ip-ssl-helpers.sh` to refresh both standalone scripts. CI checks
+`bash scripts/sync-shell-helpers.sh` to refresh both standalone scripts. CI checks
 that the embedded helpers match the canonical source.

@@ -50,7 +50,7 @@ setup_ip_certificate() { return 1; }
 systemctl() { :; }
 rc-service() {
     case "$*" in
-        'x-ui stop') : ;;
+        'x-xi stop') : ;;
         'crond status') [[ "${CROND_RUNNING:-0}" == 1 ]] ;;
         'dcron start') printf 'rc-service %s\n' "$*" >> "$TEMP/cron" ;;
         *) return 1 ;;

@@ -1003,7 +1003,7 @@ func TestTrafficWriterAccountingFairAdmissionUnderAdminBurst(t *testing.T) {
 func TestBumpClientsLastOnlineUsesBackgroundLaneInTransaction(t *testing.T) {
 	dbDir := t.TempDir()
 	t.Setenv("XUI_DB_FOLDER", dbDir)
-	dbtest.InitDB(t, filepath.Join(dbDir, "x-ui.db"))
+	dbtest.InitDB(t, filepath.Join(dbDir, "x-xi.db"))
 	db := database.GetDB()
 	for _, email := range []string{"a@bump", "b@bump"} {
 		if err := db.Create(&xray.ClientTraffic{InboundId: 1, Email: email, Enable: true}).Error; err != nil {

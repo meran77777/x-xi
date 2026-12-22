@@ -41,7 +41,7 @@ func setupPiaControllerFixture(t *testing.T, encrypt bool) (*gin.Engine, *integr
 	gin.SetMode(gin.TestMode)
 	dbDir := t.TempDir()
 	t.Setenv("XUI_DB_FOLDER", dbDir)
-	dbtest.InitDB(t, filepath.Join(dbDir, "x-ui.db"))
+	dbtest.InitDB(t, filepath.Join(dbDir, "x-xi.db"))
 	if encrypt {
 		var key [32]byte
 		for i := range key {

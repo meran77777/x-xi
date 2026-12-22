@@ -191,7 +191,7 @@ func TestRemoteDepletionRetainsUnacknowledgedCutoff(t *testing.T) {
 				if err := database.CloseDB(); err != nil {
 					t.Fatal(err)
 				}
-				if err := database.InitDB(filepath.Join(os.Getenv("XUI_DB_FOLDER"), "x-ui.db")); err != nil {
+				if err := database.InitDB(filepath.Join(os.Getenv("XUI_DB_FOLDER"), "x-xi.db")); err != nil {
 					t.Fatal(err)
 				}
 				t.Cleanup(func() { _ = database.CloseDB() })
@@ -550,7 +550,7 @@ func TestDepletionPageBatchesGenerationsAndSkipsDisabledNodes(t *testing.T) {
 		}
 		reopenPath := filepath.Join(t.TempDir(), "reopen.db")
 		if db.Name() == database.DialectSQLite {
-			reopenPath = filepath.Join(os.Getenv("XUI_DB_FOLDER"), "x-ui.db")
+			reopenPath = filepath.Join(os.Getenv("XUI_DB_FOLDER"), "x-xi.db")
 		}
 		if err := database.CloseDB(); err != nil {
 			t.Fatal(err)

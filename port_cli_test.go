@@ -9,7 +9,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service/panel"
 )
 
-// A refused port must make `x-ui setting` fail (#7726), while the other options
+// A refused port must make `x-xi setting` fail (#7726), while the other options
 // in the same command still apply as before.
 func TestUpdateSettingRefusedPortFails(t *testing.T) {
 	t.Setenv("XUI_DB_TYPE", "sqlite")

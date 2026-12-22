@@ -23,7 +23,7 @@ func TestGroupBulkAddResolvesInboundMembershipHTTP(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(cleanup)
-	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-ui.db"))
+	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-xi.db"))
 	db := database.GetDB()
 	first := model.Inbound{Tag: "source", Port: 50111, Protocol: model.VLESS, Settings: `{"clients":[{"email":"shared"}]}`}
 	second := model.Inbound{Tag: "other", Port: 50112, Protocol: model.VLESS, Settings: `{"clients":[{"email":"shared"},{"email":"other"}]}`}

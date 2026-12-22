@@ -26,7 +26,7 @@ func TestPostgresPendingRestoreRetriesBeforeServing(t *testing.T) {
 	t.Cleanup(cleanup)
 	logger.InitLogger(logging.ERROR)
 	t.Setenv("XUI_DB_FOLDER", t.TempDir())
-	dbtest.InitDB(t, filepath.Join(config.GetDBFolderPath(), "x-ui.db"))
+	dbtest.InitDB(t, filepath.Join(config.GetDBFolderPath(), "x-xi.db"))
 	db := database.GetDB()
 	lease, err := database.AcquireConfiguredMaintenance(t.Context(), true)
 	if err != nil {

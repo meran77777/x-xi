@@ -63,7 +63,7 @@ func TestXrayWatchdogPreBuildVsPostBuildDeferral(t *testing.T) {
 		}
 		dbDir := t.TempDir()
 		t.Setenv("XUI_DB_FOLDER", dbDir)
-		dbtest.InitDB(t, filepath.Join(dbDir, "x-ui.db"))
+		dbtest.InitDB(t, filepath.Join(dbDir, "x-xi.db"))
 		db := database.GetDB()
 		if err := db.Create(&model.Setting{Key: "xrayTemplateConfig", Value: "{ invalid json"}).Error; err != nil {
 			t.Fatal(err)

@@ -10,11 +10,12 @@ on:
       - ".nvmrc"
       - "Makefile"
       - "install.sh"
+      - "update.sh"
       - "deploy/test/installer-panel-port.sh"
       - ".github/workflows/ci.yml"
-      - "x-ui.sh"
-      - "scripts/lib/ip-ssl.sh"
-      - "scripts/sync-ip-ssl-helpers.sh"
+      - "x-xi.sh"
+      - "scripts/lib/**"
+      - "scripts/sync-shell-helpers.sh"
       - "scripts/test/**"
       - "scripts/mutation_buckets.py"
       - "scripts/report_guard.py"
@@ -31,11 +32,12 @@ on:
       - ".nvmrc"
       - "Makefile"
       - "install.sh"
+      - "update.sh"
       - "deploy/test/installer-panel-port.sh"
       - ".github/workflows/ci.yml"
-      - "x-ui.sh"
-      - "scripts/lib/ip-ssl.sh"
-      - "scripts/sync-ip-ssl-helpers.sh"
+      - "x-xi.sh"
+      - "scripts/lib/**"
+      - "scripts/sync-shell-helpers.sh"
       - "scripts/test/**"
       - "scripts/mutation_buckets.py"
       - "scripts/report_guard.py"
@@ -933,7 +935,7 @@ jobs:
           bin_dir="$RUNNER_TEMP/node-e2e-bin"
           mkdir -p "$bin_dir"
           make dist-stub
-          go build -o "$bin_dir/x-ui" .
+          go build -o "$bin_dir/x-xi" .
           go build -o "$bin_dir/xray" github.com/xtls/xray-core/main
           go test -c -o "$bin_dir/node-e2e.test" ./internal/nodee2e
 
@@ -946,8 +948,8 @@ jobs:
             git archive "$baseline_ref" Makefile go.mod go.sum "${go_files[@]}" internal scripts/install-amneziawg-kernel.sh | tar -x -C "$baseline_src"
             (cd "$baseline_src" && make dist-stub && go build -o "$binary" .)
           }
-          build_fixture c621ba9014a6aa21fd7c9ecf45655e44e24ebf13 "$bin_dir/x-ui-node-baseline"
-          build_fixture d8e2613d679da347b69653f4571481d87e1942d2 "$bin_dir/x-ui-pre-upgrade"
+          build_fixture c621ba9014a6aa21fd7c9ecf45655e44e24ebf13 "$bin_dir/x-xi-node-baseline"
+          build_fixture d8e2613d679da347b69653f4571481d87e1942d2 "$bin_dir/x-xi-pre-upgrade"
 
       - name: Validate coverage and generate shard matrices
         id: shards
@@ -1059,7 +1061,7 @@ jobs:
         run: |
           bin_dir="$RUNNER_TEMP/node-e2e-bin"
           printf '%s\n' "$GITHUB_SHA" > "$bin_dir/commit"
-          tar -C "$bin_dir" -cf - commit x-ui xray node-e2e.test x-ui-node-baseline x-ui-pre-upgrade |
+          tar -C "$bin_dir" -cf - commit x-xi xray node-e2e.test x-xi-node-baseline x-xi-pre-upgrade |
             gzip -1 > "$RUNNER_TEMP/node-e2e-binaries.tar.gz"
       - uses: actions/upload-artifact@v7
         with:
@@ -1097,13 +1099,13 @@ jobs:
           mkdir -p "$bin_dir"
           tar -xzf "$RUNNER_TEMP/node-e2e-binaries.tar.gz" -C "$bin_dir"
           test "$(cat "$bin_dir/commit")" = "$GITHUB_SHA"
-          for executable in x-ui xray node-e2e.test x-ui-node-baseline x-ui-pre-upgrade; do
+          for executable in x-xi xray node-e2e.test x-xi-node-baseline x-xi-pre-upgrade; do
             test -x "$bin_dir/$executable"
           done
-          export XUI_NODE_E2E_BINARY="$bin_dir/x-ui"
+          export XUI_NODE_E2E_BINARY="$bin_dir/x-xi"
           export XUI_NODE_E2E_XRAY_BINARY="$bin_dir/xray"
-          export XUI_NODE_E2E_OLD_BINARY="$bin_dir/x-ui-node-baseline"
-          export XUI_NODE_E2E_PRE_UPGRADE_BINARY="$bin_dir/x-ui-pre-upgrade"
+          export XUI_NODE_E2E_OLD_BINARY="$bin_dir/x-xi-node-baseline"
+          export XUI_NODE_E2E_PRE_UPGRADE_BINARY="$bin_dir/x-xi-pre-upgrade"
 
           log="$RUNNER_TEMP/node-e2e.log"
           "$bin_dir/node-e2e.test" -test.run "$TEST_PATTERN" -test.count=1 -test.timeout "$TEST_TIMEOUT" -test.v 2>&1 | tee "$log"
@@ -1232,13 +1234,14 @@ jobs:
       - name: shellcheck
         run: |
           shellcheck --severity=style DockerInit.sh DockerEntrypoint.sh deploy/test/smoke-noninteractive.sh deploy/test/installer-panel-port.sh
-          shellcheck --severity=error install.sh update.sh x-ui.sh
-          shellcheck --severity=style -e SC1091 scripts/lib/ip-ssl.sh scripts/sync-ip-ssl-helpers.sh scripts/test/ip-ssl-*.sh
+          shellcheck --severity=error install.sh update.sh x-xi.sh
+          shellcheck --severity=style -e SC1091 scripts/lib/ip-ssl.sh scripts/lib/legacy-install.sh scripts/sync-shell-helpers.sh scripts/test/ip-ssl-*.sh
       - name: IP certificate regressions (no ACME orders)
         run: |
           bash -n install.sh
-          bash -n x-ui.sh
-          bash scripts/sync-ip-ssl-helpers.sh --check
+          bash -n update.sh
+          bash -n x-xi.sh
+          bash scripts/sync-shell-helpers.sh --check
           bash scripts/test/ip-ssl-test.sh
           bash scripts/test/ip-ssl-entrypoint-test.sh
           IP_SSL_LINUX_TEST=1 bash scripts/test/ip-ssl-listener-test.sh

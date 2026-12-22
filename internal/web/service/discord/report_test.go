@@ -52,7 +52,7 @@ func (m *mockServerProvider) BackupFilename(requestHost string) string {
 	if m.filename != "" {
 		return m.filename
 	}
-	return "x-ui_test.db"
+	return "x-xi_test.db"
 }
 
 type mockInboundProvider struct {
@@ -149,7 +149,7 @@ func TestBuildReport_WithBackup(t *testing.T) {
 	mockServer := &mockServerProvider{
 		status:   mockStatus,
 		dbData:   []byte("test-db-content"),
-		filename: "x-ui_backup.db",
+		filename: "x-xi_backup.db",
 	}
 
 	svc := NewDiscordService(settingService)
@@ -161,8 +161,8 @@ func TestBuildReport_WithBackup(t *testing.T) {
 	if len(files) == 0 {
 		t.Fatal("expected at least 1 backup file, got 0")
 	}
-	if files[0].Filename != "x-ui_backup.db" {
-		t.Errorf("expected filename 'x-ui_backup.db', got %q", files[0].Filename)
+	if files[0].Filename != "x-xi_backup.db" {
+		t.Errorf("expected filename 'x-xi_backup.db', got %q", files[0].Filename)
 	}
 	if string(files[0].Data) != "test-db-content" {
 		t.Errorf("expected db content 'test-db-content', got %q", string(files[0].Data))

@@ -952,7 +952,7 @@ func TestModernRemoteDepletionRevalidatesDuringCapabilityDiscovery(t *testing.T)
 		if err := database.CloseDB(); err != nil {
 			t.Fatal(err)
 		}
-		if err := database.InitDB(filepath.Join(os.Getenv("XUI_DB_FOLDER"), "x-ui.db")); err != nil {
+		if err := database.InitDB(filepath.Join(os.Getenv("XUI_DB_FOLDER"), "x-xi.db")); err != nil {
 			t.Fatal(err)
 		}
 		t.Cleanup(func() { _ = database.CloseDB() })
@@ -1191,7 +1191,7 @@ func TestModernRemoteDepletionGenerationIsolation(t *testing.T) {
 			if err := database.CloseDB(); err != nil {
 				t.Fatal(err)
 			}
-			if err := database.InitDB(filepath.Join(os.Getenv("XUI_DB_FOLDER"), "x-ui.db")); err != nil {
+			if err := database.InitDB(filepath.Join(os.Getenv("XUI_DB_FOLDER"), "x-xi.db")); err != nil {
 				t.Fatal(err)
 			}
 			t.Cleanup(func() { _ = database.CloseDB() })

@@ -73,7 +73,7 @@ import { useOutboundColumns } from './useOutboundColumns';
 import OutboundCardList from './OutboundCardList';
 import SubscriptionOutbounds from './SubscriptionOutbounds';
 
-const defaultOutboundSubscriptionUserAgent = '3x-ui-outbound-sub/1.0';
+const defaultOutboundSubscriptionUserAgent = 'x-xi-outbound-sub/1.0';
 
 const EMPTY_TAGS: ReadonlySet<string> = new Set();
 

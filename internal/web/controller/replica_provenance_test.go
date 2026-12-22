@@ -28,7 +28,7 @@ func TestController_MixedRosterInboundEditPreservesManagedOwnership(t *testing.T
 	gin.SetMode(gin.TestMode)
 	dbDir := t.TempDir()
 	t.Setenv("XUI_DB_FOLDER", dbDir)
-	dbtest.InitDB(t, dbDir+"/x-ui.db")
+	dbtest.InitDB(t, dbDir+"/x-xi.db")
 	engine := gin.New()
 	engine.Use(sessions.Sessions("3x-ui", cookie.NewStore([]byte("provenance-secret"))))
 	auth := &APIController{}

@@ -315,7 +315,7 @@ func TestMoveInboundThroughAllHostsWithoutRestartingXray(t *testing.T) {
 		if err := json.Unmarshal(master.call(http.MethodPost, prefix+"/reserve", input), &reserved); err != nil || reserved.OperationID == "" {
 			t.Fatalf("reserve: %v", err)
 		}
-		db, err := sql.Open("sqlite3", filepath.Join(master.dir, "db", "x-ui.db")+"?_busy_timeout=5000")
+		db, err := sql.Open("sqlite3", filepath.Join(master.dir, "db", "x-xi.db")+"?_busy_timeout=5000")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -340,7 +340,7 @@ func TestMoveInboundThroughAllHostsWithoutRestartingXray(t *testing.T) {
 		restartMoveTestPanel(t, master)
 		waitMovePort(t, port, true)
 		before := moveCorePIDs(t, master, first, second)
-		peerDB, err := sql.Open("sqlite3", filepath.Join(first.dir, "db", "x-ui.db")+"?_busy_timeout=5000")
+		peerDB, err := sql.Open("sqlite3", filepath.Join(first.dir, "db", "x-xi.db")+"?_busy_timeout=5000")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -407,7 +407,7 @@ RETURNING client_id, inbound_id, COALESCE(flow_override, '')`, email).Scan(&clie
 		if err := json.Unmarshal(master.call(http.MethodPost, prefix+"/reserve", input), &reserved); err != nil || reserved.OperationID == "" {
 			t.Fatalf("reserve: %v", err)
 		}
-		db, err := sql.Open("sqlite3", filepath.Join(first.dir, "db", "x-ui.db")+"?_busy_timeout=5000")
+		db, err := sql.Open("sqlite3", filepath.Join(first.dir, "db", "x-xi.db")+"?_busy_timeout=5000")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -475,7 +475,7 @@ RETURNING client_id, inbound_id, COALESCE(flow_override, '')`, email).Scan(&clie
 			err = json.Unmarshal(reply.Obj, &preview)
 			return err == nil && preview.SnapshotDigest != "", "waiting for a verified preview"
 		})
-		db, err := sql.Open("sqlite3", filepath.Join(first.dir, "db", "x-ui.db")+"?_busy_timeout=5000")
+		db, err := sql.Open("sqlite3", filepath.Join(first.dir, "db", "x-xi.db")+"?_busy_timeout=5000")
 		if err != nil {
 			t.Fatal(err)
 		}

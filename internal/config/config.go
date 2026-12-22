@@ -1,4 +1,4 @@
-// Package config provides configuration management utilities for the 3x-ui panel,
+// Package config provides configuration management utilities for the x-xi panel,
 // including version information, logging levels, database paths, and environment variable handling.
 package config
 
@@ -41,7 +41,7 @@ const (
 	Error   LogLevel = "error"
 )
 
-// GetBaseVersion returns the raw embedded release version of the 3x-ui panel
+// GetBaseVersion returns the raw embedded release version of the x-xi panel
 // (e.g. "3.4.0"). This is the panel's own version, not the Xray version. For the
 // version a panel advertises/displays (which adds a "dev+<sha>" label on dev
 // builds), use GetPanelVersion.
@@ -49,7 +49,7 @@ func GetBaseVersion() string {
 	return strings.TrimSpace(version)
 }
 
-// GetName returns the name of the 3x-ui application.
+// GetName returns the name of the x-xi application.
 func GetName() string {
 	return strings.TrimSpace(name)
 }
@@ -161,12 +161,35 @@ func GetDBFolderPath() string {
 	if runtime.GOOS == "windows" {
 		return getBaseDir()
 	}
-	return "/etc/x-ui"
+	return resolveDataFolder(dataFolder, legacyDataFolder)
+}
+
+const (
+	dataFolder       = "/etc/x-xi"
+	legacyDataFolder = "/etc/x-ui"
+	legacyName       = "x-ui"
+)
+
+// A container upgraded from 3x-ui still has its volume mounted at the legacy
+// folder; moving off it would write the data where it does not survive.
+func resolveDataFolder(current, legacy string) string {
+	if _, err := os.Stat(filepath.Join(current, GetName()+".db")); err == nil {
+		return current
+	}
+	if entries, err := os.ReadDir(legacy); err == nil && len(entries) > 0 {
+		return legacy
+	}
+	return current
 }
 
 // GetDBPath returns the full path to the database file.
 func GetDBPath() string {
 	return fmt.Sprintf("%s/%s.db", GetDBFolderPath(), GetName())
+}
+
+// GetLegacyDBPath returns the name the database had before the rename to x-xi.
+func GetLegacyDBPath() string {
+	return fmt.Sprintf("%s/%s.db", GetDBFolderPath(), legacyName)
 }
 
 // GetUpdateStatusFilePath returns the path to the panel self-update status
@@ -205,7 +228,7 @@ func GetNodeTokenKeyFile() string {
 	if p := strings.TrimSpace(os.Getenv("XUI_NODE_TOKEN_KEY_FILE")); p != "" {
 		return p
 	}
-	return "/etc/x-ui/node_token_key.json"
+	return filepath.Join(resolveDataFolder(dataFolder, legacyDataFolder), "node_token_key.json")
 }
 
 // GetNodeTokenKeyEnv returns the name of the env var holding a single base64
@@ -221,9 +244,9 @@ func GetEnvFilePaths() []string {
 		return nil
 	}
 	return []string{
-		"/etc/default/x-ui",
-		"/etc/conf.d/x-ui",
-		"/etc/sysconfig/x-ui",
+		"/etc/default/x-xi",
+		"/etc/conf.d/x-xi",
+		"/etc/sysconfig/x-xi",
 	}
 }
 
@@ -237,12 +260,12 @@ func GetLogFolder() string {
 	// scatters a log/ directory through the source tree (one per tested package).
 	// Redirect test runs to a shared temp folder so the source tree stays clean.
 	if testing.Testing() {
-		return filepath.Join(os.TempDir(), "3x-ui-test-log")
+		return filepath.Join(os.TempDir(), "x-xi-test-log")
 	}
 	if runtime.GOOS == "windows" {
 		return filepath.Join(".", "log")
 	}
-	return "/var/log/x-ui"
+	return "/var/log/x-xi"
 }
 
 func copyFile(src, dst string) error {
@@ -273,17 +296,16 @@ func init() {
 	if os.Getenv("XUI_DB_FOLDER") != "" {
 		return
 	}
-	oldDBFolder := "/etc/x-ui"
-	oldDBPath := fmt.Sprintf("%s/%s.db", oldDBFolder, GetName())
 	newDBFolder := GetDBFolderPath()
 	newDBPath := fmt.Sprintf("%s/%s.db", newDBFolder, GetName())
-	_, err := os.Stat(newDBPath)
-	if err == nil {
-		return // new exists
+	for _, path := range []string{newDBPath, GetLegacyDBPath()} {
+		if _, err := os.Stat(path); err == nil {
+			return
+		}
 	}
-	_, err = os.Stat(oldDBPath)
-	if os.IsNotExist(err) {
-		return // old does not exist
+	oldDBPath := fmt.Sprintf("%s/%s.db", legacyDataFolder, legacyName)
+	if _, err := os.Stat(oldDBPath); os.IsNotExist(err) {
+		return
 	}
 	_ = copyFile(oldDBPath, newDBPath) // ignore error
 }

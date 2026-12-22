@@ -64,7 +64,10 @@ func Dialect() string {
 	return db.Name()
 }
 
-const sqliteBackupDirPrefix = ".x-ui-backup-"
+const (
+	sqliteBackupDirPrefix       = ".x-xi-backup-"
+	legacySQLiteBackupDirPrefix = ".x-ui-backup-"
+)
 
 func allModels() []any {
 	return []any{
@@ -3867,7 +3870,8 @@ func cleanupSQLiteBackupDirs(dir string) error {
 		return err
 	}
 	for _, entry := range entries {
-		if entry.IsDir() && strings.HasPrefix(entry.Name(), sqliteBackupDirPrefix) {
+		if entry.IsDir() && (strings.HasPrefix(entry.Name(), sqliteBackupDirPrefix) ||
+			strings.HasPrefix(entry.Name(), legacySQLiteBackupDirPrefix)) {
 			if err := os.RemoveAll(filepath.Join(dir, entry.Name())); err != nil {
 				return err
 			}

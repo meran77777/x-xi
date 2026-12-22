@@ -35,7 +35,7 @@ func assertClientHwidSchema(t *testing.T, db *gorm.DB) {
 func TestClientHwidSchemaSQLite(t *testing.T) {
 	dbDir := t.TempDir()
 	t.Setenv("XUI_DB_FOLDER", dbDir)
-	if err := InitDB(filepath.Join(dbDir, "x-ui.db")); err != nil {
+	if err := InitDB(filepath.Join(dbDir, "x-xi.db")); err != nil {
 		t.Fatalf("InitDB: %v", err)
 	}
 	t.Cleanup(func() { _ = CloseDB() })
@@ -109,7 +109,7 @@ func TestClientHwidBanMigrationPreservesDevices(t *testing.T) {
 func TestUpgradeDropsUnusedClientHwidIndexes(t *testing.T) {
 	dbDir := t.TempDir()
 	t.Setenv("XUI_DB_FOLDER", dbDir)
-	path := filepath.Join(dbDir, "x-ui.db")
+	path := filepath.Join(dbDir, "x-xi.db")
 	if err := InitDB(path); err != nil {
 		t.Fatalf("InitDB: %v", err)
 	}

@@ -66,7 +66,7 @@ func TestDatabaseRestoreDrainsAnInFlightNodePoll(t *testing.T) {
 	target := t.TempDir()
 	t.Setenv("XUI_DB_FOLDER", target)
 	livePath := filepath.Join(t.TempDir(), "actual.db")
-	configuredPath := filepath.Join(target, "x-ui.db")
+	configuredPath := filepath.Join(target, "x-xi.db")
 	dbtest.InitDB(t, livePath)
 	if backend != database.DialectPostgres {
 		if err := os.Symlink(livePath, configuredPath); err != nil {

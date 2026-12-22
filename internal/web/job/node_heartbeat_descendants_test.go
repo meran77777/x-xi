@@ -38,7 +38,7 @@ func TestHeartbeatPreservesUnavailableDescendantsUntilParentIsDeleted(t *testing
 	for _, state := range []string{"offline", "disabled", "deleted"} {
 		t.Run(state, func(t *testing.T) {
 			xuilogger.InitLogger(logging.ERROR)
-			dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-ui.db"))
+			dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-xi.db"))
 			runtime.SetManager(runtime.NewManager(runtime.LocalDeps{APIPort: func() int { return 0 }, SetNeedRestart: func() {}}))
 			t.Cleanup(func() { runtime.SetManager(nil) })
 			svc := &service.NodeService{}
