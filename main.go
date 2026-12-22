@@ -1,4 +1,4 @@
-// Package main is the entry point for the 3x-ui web panel application.
+// Package main is the entry point for the x-xi web panel application.
 // It initializes the database, web server, and handles command-line operations for managing the panel.
 package main
 
@@ -75,7 +75,7 @@ func initNodeTokenCrypto() error {
 	return nil
 }
 
-// runWebServer initializes and starts the web server for the 3x-ui panel.
+// runWebServer initializes and starts the web server for the x-xi panel.
 func runWebServer() {
 	log.Printf("Starting %v %v", config.GetName(), config.GetPanelVersion())
 
@@ -95,6 +95,7 @@ func runWebServer() {
 	}
 
 	_ = godotenv.Load()
+	adoptLegacyDatabase()
 
 	for _, line := range sys.ApplyMemoryTuning() {
 		logger.Info(line)
@@ -389,6 +390,7 @@ func updateTgbotSetting(tgBotToken string, tgBotChatid string, tgBotRuntime stri
 // It requires migration|required mode and a configured key.
 func encryptNodeTokens() {
 	_ = godotenv.Load()
+	adoptLegacyDatabase()
 	if err := initNodeTokenCrypto(); err != nil {
 		fmt.Println("node-token encryption init failed:", err)
 		os.Exit(1)
@@ -454,7 +456,7 @@ func updateSetting(port int, username string, password string, webBasePath strin
 		if err := settingService.SetListen(listenIP); err != nil {
 			return fmt.Errorf("failed to set listen IP: %w", err)
 		}
-		// x-ui.sh and install.sh match this exact line; keep its format.
+		// x-xi.sh and install.sh match this exact line; keep its format.
 		fmt.Printf("listen %v set successfully\n", listenIP)
 	}
 
@@ -585,7 +587,7 @@ func GetApiToken(getApiToken bool, tokenName, tokenScope string) {
 	fmt.Println("apiToken:", created.Token)
 }
 
-// migrateDb performs database migration operations for the 3x-ui panel.
+// migrateDb performs database migration operations for the x-xi panel.
 func migrateDb() {
 	inboundService := service.InboundService{}
 
@@ -610,7 +612,7 @@ func migrateDb() {
 }
 
 // loadServiceEnvFile loads the systemd EnvironmentFile so CLI subcommands like
-// "x-ui setting" hit the same database backend as the panel. godotenv.Load does
+// "x-xi setting" hit the same database backend as the panel. godotenv.Load does
 // not override variables already in the environment, so it is a no-op for the
 // systemd-managed service.
 func loadServiceEnvFile() {
@@ -625,10 +627,14 @@ func loadServiceEnvFile() {
 	}
 }
 
-// main is the entry point of the 3x-ui application.
+// main is the entry point of the x-xi application.
 // It parses command-line arguments to run the web server, migrate database, or update settings.
 func main() {
 	loadServiceEnvFile()
+	// Flags such as -v must keep working for users who cannot read the data folder.
+	if len(os.Args) < 2 || !strings.HasPrefix(os.Args[1], "-") {
+		adoptLegacyDatabase()
+	}
 
 	if len(os.Args) < 2 {
 		runWebServer()
@@ -647,7 +653,7 @@ func main() {
 	var migrateRestore string
 	var migrateOut string
 	migrateDbCmd.StringVar(&migrateDsn, "dsn", "", "Destination PostgreSQL DSN (postgres://user:pass@host:port/db?sslmode=disable)")
-	migrateDbCmd.StringVar(&migrateSrc, "src", "", "Source SQLite file (defaults to the configured x-ui.db)")
+	migrateDbCmd.StringVar(&migrateSrc, "src", "", "Source SQLite file (defaults to the configured x-xi.db)")
 	migrateDbCmd.StringVar(&migrateDump, "dump", "", "Write a portable SQL text dump of --src to this file (.db -> .dump)")
 	migrateDbCmd.StringVar(&migrateRestore, "restore", "", "Rebuild a SQLite database from this SQL text dump (.dump -> .db); requires --out")
 	migrateDbCmd.StringVar(&migrateOut, "out", "", "Destination SQLite file for --restore (must not already exist)")
@@ -837,6 +843,16 @@ Commands:
 `
 }
 
+// Starting without the renamed database would create an empty panel with
+// default settings, so a failed adoption has to stop the process.
+func adoptLegacyDatabase() {
+	ctx, cancel := context.WithTimeout(context.Background(), database.MaintenanceWait)
+	defer cancel()
+	if err := database.AdoptLegacySQLite(ctx, config.GetLegacyDBPath(), config.GetDBPath()); err != nil {
+		log.Fatalf("rename the x-ui database to x-xi: %v", err)
+	}
+}
+
 //go:embed scripts/install-amneziawg-kernel.sh
 var installAwgKernelScript []byte
 
@@ -850,7 +866,7 @@ func installAmneziaWGKernelModule() {
 	if os.Geteuid() != 0 {
 		exe, err := os.Executable()
 		if err != nil || exe == "" {
-			exe = "/usr/local/x-ui/x-ui"
+			exe = "/usr/local/x-xi/x-xi"
 		}
 		fmt.Println("run as root: sudo " + exe + " install-awg-kernel")
 		return

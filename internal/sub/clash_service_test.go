@@ -237,7 +237,7 @@ func TestApplyTransport_TCPHeader(t *testing.T) {
 		wantHost     string
 	}{
 		{
-			name:      "Actual 3x-ui Panel Inbound Data Structure (Including Empty Response Headers)",
+			name:      "Actual x-xi Panel Inbound Data Structure (Including Empty Response Headers)",
 			proxyType: "ss",
 			stream: map[string]any{
 				"tcpSettings": map[string]any{

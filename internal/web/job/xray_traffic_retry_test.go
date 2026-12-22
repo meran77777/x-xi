@@ -179,7 +179,7 @@ type trafficRetryWebServer struct {
 func (s trafficRetryWebServer) GetWSHub() any { return s.hub }
 
 func TestXrayTrafficRunFinishesCommittedSampleWhileStopped(t *testing.T) {
-	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-ui.db"))
+	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-xi.db"))
 	db := database.GetDB()
 	client := xray.ClientTraffic{Email: "offline@example.test", Enable: true, Total: 10}
 	if err := db.Create(&client).Error; err != nil {
@@ -296,7 +296,7 @@ func testXrayTrafficPollRetriesRolledBackSample(t *testing.T) {
 	t.Helper()
 	dir := t.TempDir()
 	t.Setenv("XUI_DB_FOLDER", dir)
-	dbtest.InitDB(t, filepath.Join(dir, "x-ui.db"))
+	dbtest.InitDB(t, filepath.Join(dir, "x-xi.db"))
 	db := database.GetDB()
 	ib := model.Inbound{Tag: "retry-in", Protocol: model.VLESS, Enable: true, Settings: "{}"}
 	if err := db.Create(&ib).Error; err != nil {
@@ -431,7 +431,7 @@ func TestXrayTrafficRetryDoesNotPublishOnlineStateAcrossCoreReplacement(t *testi
 	t.Setenv("XUI_DB_FOLDER", dir)
 	t.Setenv("XUI_BIN_FOLDER", dir)
 	t.Setenv("XUI_LOG_FOLDER", dir)
-	dbtest.InitDB(t, filepath.Join(dir, "x-ui.db"))
+	dbtest.InitDB(t, filepath.Join(dir, "x-xi.db"))
 	db := database.GetDB()
 	inbound := model.Inbound{Tag: "old-core", Protocol: model.VLESS, Enable: true, Settings: "{}"}
 	if err := db.Create(&inbound).Error; err != nil {
@@ -499,7 +499,7 @@ func TestXrayTrafficRunPublishesPresenceBeforeBumpClientsLastOnline(t *testing.T
 	t.Setenv("XUI_DB_FOLDER", dir)
 	t.Setenv("XUI_BIN_FOLDER", dir)
 	t.Setenv("XUI_LOG_FOLDER", dir)
-	dbtest.InitDB(t, filepath.Join(dir, "x-ui.db"))
+	dbtest.InitDB(t, filepath.Join(dir, "x-xi.db"))
 	db := database.GetDB()
 	inbound := model.Inbound{Tag: "retry-in", Protocol: model.VLESS, Enable: true, Settings: "{}"}
 	if err := db.Create(&inbound).Error; err != nil {
@@ -647,7 +647,7 @@ func TestXrayTrafficRetryPreservesOriginalSampleAgeAndSeparatesSignals(t *testin
 		t.Helper()
 		dir := t.TempDir()
 		t.Setenv("XUI_DB_FOLDER", dir)
-		dbtest.InitDB(t, filepath.Join(dir, "x-ui.db"))
+		dbtest.InitDB(t, filepath.Join(dir, "x-xi.db"))
 		db := database.GetDB()
 		ib := model.Inbound{Tag: "retry-in", Protocol: model.VLESS, Enable: true, Settings: "{}"}
 		if err := db.Create(&ib).Error; err != nil {
@@ -922,7 +922,7 @@ func TestXrayTrafficPresenceRequiresCompleteLocalFamilies(t *testing.T) {
 		t.Helper()
 		dir := t.TempDir()
 		t.Setenv("XUI_DB_FOLDER", dir)
-		dbtest.InitDB(t, filepath.Join(dir, "x-ui.db"))
+		dbtest.InitDB(t, filepath.Join(dir, "x-xi.db"))
 		db := database.GetDB()
 		ib := model.Inbound{Tag: "retry-in", Protocol: model.VLESS, Enable: true, Settings: "{}"}
 		if err := db.Create(&ib).Error; err != nil {
@@ -1104,7 +1104,7 @@ func TestXrayTrafficCommitFailedPublishesPositiveConnectionsWithoutCertifyingCov
 		t.Helper()
 		dir := t.TempDir()
 		t.Setenv("XUI_DB_FOLDER", dir)
-		dbtest.InitDB(t, filepath.Join(dir, "x-ui.db"))
+		dbtest.InitDB(t, filepath.Join(dir, "x-xi.db"))
 		db := database.GetDB()
 		ib := model.Inbound{Tag: "retry-in", Protocol: model.VLESS, Enable: true, Settings: "{}"}
 		if err := db.Create(&ib).Error; err != nil {
@@ -1231,7 +1231,7 @@ func TestXrayTrafficIdleLastOnlineBumpCoalescesAndBoundsTimeout(t *testing.T) {
 		t.Helper()
 		dir := t.TempDir()
 		t.Setenv("XUI_DB_FOLDER", dir)
-		dbtest.InitDB(t, filepath.Join(dir, "x-ui.db"))
+		dbtest.InitDB(t, filepath.Join(dir, "x-xi.db"))
 		db := database.GetDB()
 		ib := model.Inbound{Tag: "retry-in", Protocol: model.VLESS, Enable: true, Settings: "{}"}
 		if err := db.Create(&ib).Error; err != nil {
@@ -1414,7 +1414,7 @@ func TestXrayTrafficZeroDeltaObservedDelayedStartWithWebhookDisabled(t *testing.
 
 	dir := t.TempDir()
 	t.Setenv("XUI_DB_FOLDER", dir)
-	dbtest.InitDB(t, filepath.Join(dir, "x-ui.db"))
+	dbtest.InitDB(t, filepath.Join(dir, "x-xi.db"))
 	db := database.GetDB()
 
 	const sevenDays = int64(7 * 86400000)
@@ -1480,7 +1480,7 @@ func TestXrayTrafficExternalInformKeepsIdleRosterAndPeriodicPosts(t *testing.T) 
 		t.Helper()
 		dir := t.TempDir()
 		t.Setenv("XUI_DB_FOLDER", dir)
-		dbtest.InitDB(t, filepath.Join(dir, "x-ui.db"))
+		dbtest.InitDB(t, filepath.Join(dir, "x-xi.db"))
 		db := database.GetDB()
 		ib := model.Inbound{Tag: "retry-in", Protocol: model.VLESS, Enable: true, Settings: "{}"}
 		if err := db.Create(&ib).Error; err != nil {

@@ -268,7 +268,7 @@ func (a *GroupController) exportSubLinks(c *gin.Context) {
 }
 
 func serveGroupSubscriptionExport(c *gin.Context, links service.PanelSubscriptionLinks, walk func(func(email, subID string) error) error) {
-	file, err := os.CreateTemp("", "x-ui-group-links-*.txt")
+	file, err := os.CreateTemp("", "x-xi-group-links-*.txt")
 	if err != nil {
 		groupSubscriptionExportFailed(c, err)
 		return

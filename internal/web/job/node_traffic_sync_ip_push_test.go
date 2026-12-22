@@ -30,7 +30,7 @@ import (
 // whole table made every node store and echo back the entire fleet's IPs.
 func TestNodeTrafficSyncPushesOnlyHostedClientIps(t *testing.T) {
 	xuilogger.InitLogger(logging.ERROR)
-	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-ui.db"))
+	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-xi.db"))
 	service.StartTrafficWriter()
 	t.Cleanup(service.StopTrafficWriter)
 	runtime.SetManager(runtime.NewManager(runtime.LocalDeps{APIPort: func() int { return 0 }, SetNeedRestart: func() {}}))
@@ -94,7 +94,7 @@ func TestNodeTrafficSyncPushesOnlyHostedClientIps(t *testing.T) {
 func TestNodeTrafficSyncMergesFourOverlappingIPReports(t *testing.T) {
 	loggerInitOnce.Do(func() { xuilogger.InitLogger(logging.ERROR) })
 	isolateIPPollDatabase(t)
-	dbPath := filepath.Join(t.TempDir(), "x-ui.db")
+	dbPath := filepath.Join(t.TempDir(), "x-xi.db")
 	dbtest.InitDB(t, dbPath)
 	service.StartTrafficWriter()
 	t.Cleanup(service.StopTrafficWriter)
@@ -269,7 +269,7 @@ func TestNodeTrafficSyncDropsObsoleteIPReport(t *testing.T) {
 	for _, stage := range []string{"disable during flat fetch", "disable during attribution fetch", "delete after attribution read"} {
 		t.Run(stage, func(t *testing.T) {
 			isolateIPPollDatabase(t)
-			dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-ui.db"))
+			dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-xi.db"))
 			service.StartTrafficWriter()
 			t.Cleanup(service.StopTrafficWriter)
 			runtime.SetManager(runtime.NewManager(runtime.LocalDeps{APIPort: func() int { return 0 }, SetNeedRestart: func() {}}))

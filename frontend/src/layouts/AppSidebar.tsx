@@ -43,8 +43,8 @@ import './AppSidebar.css';
 // The palette listens for Ctrl as well as Cmd, so the chip must not show a
 // Mac glyph to the Linux and Windows operators who are most of this panel's.
 const SHORTCUT_MODIFIER = /Mac|iPhone|iPad|iPod/.test(navigator.userAgent) ? '⌘' : 'Ctrl';
-const DOCS_URL = 'https://docs.sanaei.dev/';
-const REPO_URL = 'https://github.com/MHSanaei/3x-ui';
+const DOCS_URL = 'https://github.com/meran77777/x-xi/tree/main/docs/content/docs';
+const REPO_URL = 'https://github.com/meran77777/x-xi';
 const LOGOUT_KEY = '__logout__';
 const RAIL_WIDTH = 72;
 const SIDER_WIDTH = 220;
@@ -396,7 +396,7 @@ export default function AppSidebar({ confirmLeave }: AppSidebarProps = {}) {
       >
         <div className="sider-brand">
           <div className="brand-block">
-            <span className="brand-text">{railCollapsed ? '3X' : '3X-UI'}</span>
+            <span className="brand-text">{railCollapsed ? 'XI' : 'X-XI'}</span>
           </div>
           {!railCollapsed && (
             <div className="brand-actions">
@@ -489,7 +489,7 @@ export default function AppSidebar({ confirmLeave }: AppSidebarProps = {}) {
       >
         <div className="drawer-header">
           <div className="brand-block">
-            <span className="drawer-brand">3X-UI</span>
+            <span className="drawer-brand">X-XI</span>
           </div>
           <div className="drawer-header-actions">
             <DocsButton ariaLabel={t('menu.docs') || 'Documentation'} />

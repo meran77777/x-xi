@@ -31,7 +31,7 @@ const (
 // Issue #7437: the pending-restart flag and the outbounds invalidate may only be
 // signalled when at least one subscription's fetched content changed.
 func TestOutboundSubscriptionJobQueuesRestartOnlyWhenContentChanges(t *testing.T) {
-	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-ui.db"))
+	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-xi.db"))
 	db := database.GetDB()
 
 	var rotating atomic.Bool

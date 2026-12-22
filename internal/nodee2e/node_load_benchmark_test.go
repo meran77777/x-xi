@@ -257,7 +257,7 @@ func runPairedLoad(t *testing.T, binary string) []loadMeasurement {
 			mu.Lock()
 			before := len(samples)
 			mu.Unlock()
-			logPath := filepath.Join(m.dir, "log", "3xui.log")
+			logPath := filepath.Join(m.dir, "log", "x-xi.log")
 			logsBefore, _ := os.ReadFile(logPath)
 			var foreground []int
 			for j := range 64 {

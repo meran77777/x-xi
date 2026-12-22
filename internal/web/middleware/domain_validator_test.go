@@ -69,7 +69,7 @@ func TestDomainValidatorLogsRejectedHostOnce(t *testing.T) {
 	router.Use(DomainValidatorMiddleware("panel.example.com", ""))
 	router.GET("/panel/api/server/status", func(c *gin.Context) { c.Status(http.StatusOK) })
 
-	const host = "3x-ui-mismatch-test:2053"
+	const host = "x-xi-mismatch-test:2053"
 	for i := 0; i < 3; i++ {
 		req := httptest.NewRequest(http.MethodGet, "/panel/api/server/status", nil)
 		req.Host = host

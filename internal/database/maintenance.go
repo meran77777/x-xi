@@ -99,7 +99,7 @@ func postgresMaintenanceConfig(dsn string) (*pgx.ConnConfig, error) {
 	if err != nil {
 		return nil, fmt.Errorf("configure PostgreSQL maintenance connection: %w", err)
 	}
-	cfg.RuntimeParams["application_name"] = "3x-ui-maintenance"
+	cfg.RuntimeParams["application_name"] = "x-xi-maintenance"
 	return cfg, nil
 }
 

@@ -757,7 +757,7 @@ export default function CommandPalette() {
                 {t('close')}
               </span>
             </div>
-            <span>3x-ui Command Palette</span>
+            <span>x-xi Command Palette</span>
           </div>
         </div>
       </div>

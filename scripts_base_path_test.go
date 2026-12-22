@@ -118,8 +118,8 @@ func runScriptConfig(t *testing.T, script, path string, defaults bool, mode stri
 	}
 	for name, value := range map[string]string{
 		"path": path, "username": username, "password": password,
-		"default": fmt.Sprint(defaults), "port": "54321", "x-ui": settingsCLIMock,
-		"writes": "", "path-writes": "", "restarts": "", "lifecycle": "", "x-ui.service": "test unit",
+		"default": fmt.Sprint(defaults), "port": "54321", "x-xi": settingsCLIMock,
+		"writes": "", "path-writes": "", "restarts": "", "lifecycle": "", "x-xi.service": "test unit",
 	} {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte(value), 0o700); err != nil {
 			t.Fatal(err)
@@ -129,7 +129,7 @@ func runScriptConfig(t *testing.T, script, path string, defaults bool, mode stri
 	switch script {
 	case "install.sh":
 		function = "config_after_install"
-	case "x-ui.sh":
+	case "x-xi.sh":
 		function = "check_config"
 	}
 	driver := `set -u
@@ -144,7 +144,7 @@ SSL_SCHEME=https
 SSL_HOST=panel.example
 LOGI() { printf '%s\n' "$1"; }
 LOGE() { printf '%s\n' "$1"; }
-xui_env_file_path() { echo "$TEST_SETTINGS_DIR/x-ui.env"; }
+xui_env_file_path() { echo "$TEST_SETTINGS_DIR/x-xi.env"; }
 curl() {
     if [[ "$TEST_READ_MODE" == no_ip ]]; then return 7; fi
     printf '203.0.113.10\n200\n'
@@ -177,13 +177,14 @@ fail2ban_mode=install
 			driver += scriptFunction(t, script, helper)
 		}
 	}
-	if script == "x-ui.sh" {
+	if script == "x-xi.sh" {
 		driver += scriptFunction(t, script, "ip_ssl_ipv4") + scriptFunction(t, script, "prompt_server_ipv4")
 	}
 	if continueSetup {
-		parent := "update_x-ui"
+		driver += legacyHelpers(t)
+		parent := "update_x-xi"
 		if script == "install.sh" {
-			parent = "install_x-ui"
+			parent = "install_x-xi"
 		}
 		body := scriptFunction(t, script, parent)
 		startCall := function
@@ -226,7 +227,7 @@ func readScriptState(t *testing.T, dir, name string) string {
 }
 
 func TestScriptsShowSettingsWithoutIgnoredArguments(t *testing.T) {
-	for _, script := range []string{"update.sh", "x-ui.sh"} {
+	for _, script := range []string{"update.sh", "x-xi.sh"} {
 		t.Run(script, func(t *testing.T) {
 			_, out, err := runScriptConfig(t, script, "/panel/", false, "", 1, false)
 			if err != nil || !strings.Contains(out, "port: 54321\nwebBasePath: /panel/") {
@@ -239,9 +240,9 @@ func TestScriptsShowSettingsWithoutIgnoredArguments(t *testing.T) {
 	}
 }
 
-// Without a terminal, "x-ui settings" used to ask for the server's IP forever at full CPU.
+// Without a terminal, "x-xi settings" used to ask for the server's IP forever at full CPU.
 func TestMenuSettingsEndWithoutInputOrServerIP(t *testing.T) {
-	_, out, err := runScriptConfig(t, "x-ui.sh", "/panel/", false, "no_ip", 1, false)
+	_, out, err := runScriptConfig(t, "x-xi.sh", "/panel/", false, "no_ip", 1, false)
 	if err != nil {
 		t.Fatalf("settings did not end: %v\n%.400s", err, out)
 	}
@@ -255,8 +256,8 @@ func TestMenuSettingsEndWithoutInputOrServerIP(t *testing.T) {
 
 func TestPromptServerIPv4(t *testing.T) {
 	bash := requireBash(t)
-	driver := "red= plain=\nLOGE() { printf '%s\\n' \"$1\"; }\n" + scriptFunction(t, "x-ui.sh", "ip_ssl_ipv4") +
-		scriptFunction(t, "x-ui.sh", "prompt_server_ipv4") +
+	driver := "red= plain=\nLOGE() { printf '%s\\n' \"$1\"; }\n" + scriptFunction(t, "x-xi.sh", "ip_ssl_ipv4") +
+		scriptFunction(t, "x-xi.sh", "prompt_server_ipv4") +
 		"caller() { local server_ip=; prompt_server_ipv4 > /dev/null; echo \"$?:$server_ip\"; }\ncaller\n"
 	for _, tc := range []struct{ name, input, want string }{
 		{"asks again after an invalid answer", "nope\n999.1.1.1\n 203.0.113.7 \n", "0:203.0.113.7\n"},
@@ -318,7 +319,7 @@ func TestScriptConfigPreservesCustomBasePaths(t *testing.T) {
 					}
 					wantRestarts := ""
 					if initialize && script == "update.sh" {
-						wantRestarts = "restart x-ui\n"
+						wantRestarts = "restart x-xi\n"
 					}
 					if actual := readScriptState(t, dir, "restarts"); actual != wantRestarts {
 						t.Errorf("path-related restarts = %q, want %q", actual, wantRestarts)
@@ -373,9 +374,9 @@ func TestScriptConfigReadFailureKeepsServiceSetup(t *testing.T) {
 			if err != nil || !strings.Contains(out, "Unable to read webBasePath") {
 				t.Errorf("service setup should continue after the settings warning: %v\n%s", err, out)
 			}
-			wantLifecycle, wantServices := "migrate\nfail2ban\nunit\n", "daemon-reload\nenable x-ui\nstart x-ui\n"
+			wantLifecycle, wantServices := "migrate\nfail2ban\nunit\n", "daemon-reload\nenable x-xi\nstart x-xi\n"
 			if script == "install.sh" {
-				wantServices = "daemon-reload\nenable x-ui\nrestart x-ui\n"
+				wantServices = "daemon-reload\nenable x-xi\nrestart x-xi\n"
 			}
 			for name, want := range map[string]string{
 				"path": "/a/", "username": "admin", "password": "admin", "writes": "",
@@ -398,7 +399,7 @@ func TestInstallerSSLFailureKeepsServiceSetup(t *testing.T) {
 		t.Fatalf("SSL setup was not attempted: %v\n%s", err, out)
 	}
 	for name, want := range map[string]string{
-		"lifecycle": "ssl\nmigrate\nfail2ban\nunit\n", "restarts": "daemon-reload\nenable x-ui\nrestart x-ui\n",
+		"lifecycle": "ssl\nmigrate\nfail2ban\nunit\n", "restarts": "daemon-reload\nenable x-xi\nrestart x-xi\n",
 	} {
 		if actual := readScriptState(t, dir, name); actual != want {
 			t.Errorf("%s after a failed certificate = %q, want %q: the panel must still be installed and started", name, actual, want)
@@ -444,12 +445,12 @@ func TestUpdateMigrationFailureKeepsServiceUnitForRetry(t *testing.T) {
 	for _, distro := range []struct {
 		name, unit, stopped, started string
 	}{
-		{"ubuntu", "systemd/x-ui.service", "systemctl stop x-ui\nsystemctl disable x-ui\n", "systemctl daemon-reload\nsystemctl enable x-ui\nsystemctl start x-ui\n"},
-		{"alpine", "init.d/x-ui", "rc-service x-ui stop\nrc-update del x-ui\n", "rc-update add x-ui\nrc-service x-ui start\n"},
+		{"ubuntu", "systemd/x-xi.service", "systemctl stop x-xi\nsystemctl disable x-xi\n", "systemctl daemon-reload\nsystemctl enable x-xi\nsystemctl start x-xi\n"},
+		{"alpine", "init.d/x-xi", "rc-service x-xi stop\nrc-update del x-xi\n", "rc-update add x-xi\nrc-service x-xi start\n"},
 	} {
 		t.Run(distro.name, func(t *testing.T) {
 			dir := t.TempDir()
-			for _, folder := range []string{"x-ui", "systemd", "init.d", "release/x-ui", "bin"} {
+			for _, folder := range []string{"x-xi", "systemd", "init.d", "release/x-xi", "bin"} {
 				if err := os.MkdirAll(filepath.Join(dir, folder), 0o700); err != nil {
 					t.Fatal(err)
 				}
@@ -463,20 +464,20 @@ else
 fi
 `
 			for name, value := range map[string]string{
-				distro.unit: "old unit\n", "x-ui/x-ui": binary, "release/x-ui/x-ui": binary,
-				"release/x-ui/x-ui.sh": "#!/bin/bash\n", "release/x-ui/x-ui.service": "new unit\n",
+				distro.unit: "old unit\n", "x-xi/x-xi": binary, "release/x-xi/x-xi": binary,
+				"release/x-xi/x-xi.sh": "#!/bin/bash\n", "release/x-xi/x-xi.service": "new unit\n",
 			} {
 				if err := os.WriteFile(filepath.Join(dir, name), []byte(value), 0o700); err != nil {
 					t.Fatal(err)
 				}
 			}
 			if distro.name == "ubuntu" {
-				if err := os.Link(filepath.Join(dir, distro.unit), filepath.Join(dir, "x-ui/x-ui.service")); err != nil {
+				if err := os.Link(filepath.Join(dir, distro.unit), filepath.Join(dir, "x-xi/x-xi.service")); err != nil {
 					t.Fatal(err)
 				}
 			}
 			driver := `red= green= yellow= blue= plain=
-xui_folder="$TEST_ROOT/x-ui"
+xui_folder="$TEST_ROOT/x-xi"
 xui_service="$TEST_ROOT/systemd"
 release="$TEST_DISTRO"
 XUI_UPDATE_TAG=test
@@ -496,8 +497,8 @@ rc-update() { printf 'rc-update %s\n' "$*" >> "$TEST_ROOT/events"; }
 fake_curl() {
     case "$*" in
         *.sha256) printf 404 ;;
-        */x-ui.rc) printf 'new unit\n' > "$2" ;;
-        *) tar -czf "$2" -C "$TEST_ROOT/release" x-ui ;;
+        */x-xi.rc) printf 'new unit\n' > "$2" ;;
+        *) tar -czf "$2" -C "$TEST_ROOT/release" x-xi ;;
     esac
 }
 `
@@ -508,11 +509,12 @@ fake_curl() {
 				scriptFunction(t, "update.sh", "_report_update_exit") +
 				scriptFunction(t, "update.sh", "_write_update_status")
 			driver += strings.NewReplacer(
-				"/etc/init.d/x-ui", "$TEST_ROOT/init.d/x-ui",
-				"/usr/bin/x-ui", "$TEST_ROOT/bin/x-ui",
-				"/var/log/x-ui", "$TEST_ROOT/log",
-			).Replace(scriptFunction(t, "update.sh", "update_x-ui"))
-			driver += "xui_update_run_id=1\nxui_update_status_file=\"$TEST_ROOT/status.json\"\ntrap _report_update_exit EXIT\nupdate_x-ui\n"
+				"/etc/init.d/x-xi", "$TEST_ROOT/init.d/x-xi",
+				"/usr/bin/x-xi", "$TEST_ROOT/bin/x-xi",
+				"/var/log/x-xi", "$TEST_ROOT/log",
+			).Replace(scriptFunction(t, "update.sh", "update_x-xi")) +
+				legacyHelpers(t)
+			driver += "xui_update_run_id=1\nxui_update_status_file=\"$TEST_ROOT/status.json\"\ntrap _report_update_exit EXIT\nupdate_x-xi\n"
 
 			run := func(failMigration string) (string, error) {
 				t.Helper()

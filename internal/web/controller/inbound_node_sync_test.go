@@ -139,7 +139,7 @@ func TestInboundTLSAdmissionAcrossNodeAndOperatorScopes(t *testing.T) {
 // cap could still cost the panel close to a gigabyte; the list is capped by entry count.
 func TestPushClientTrafficsCapsTheListByEntryCount(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-ui.db"))
+	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-xi.db"))
 	engine := gin.New()
 	engine.Use(func(c *gin.Context) {
 		c.Set("I18n", func(_ locale.I18nType, key string, _ ...string) string { return key })

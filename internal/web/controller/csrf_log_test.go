@@ -51,7 +51,7 @@ func TestLoginCSRFRejectionLogsPeerIPNotForwardedHeader(t *testing.T) {
 // notifier queue; an unauthenticated caller must not be able to make that unbounded.
 func TestLoginRefusesOversizedUsernameBeforeRecordingIt(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-ui.db"))
+	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-xi.db"))
 	engine := gin.New()
 	engine.Use(sessions.Sessions("3x-ui", cookie.NewStore([]byte("login-length-test-secret"))))
 	engine.Use(func(c *gin.Context) {

@@ -31,7 +31,7 @@ func groupTestRouter(t *testing.T) *gin.Engine {
 		t.Fatal(err)
 	}
 	t.Cleanup(cleanup)
-	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-ui.db"))
+	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-xi.db"))
 	router := gin.New()
 	routes := router.Group(groupAPI)
 	NewGroupController(routes)

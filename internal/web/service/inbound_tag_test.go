@@ -36,7 +36,7 @@ func initInboundTagTestDB(t *testing.T) {
 	t.Setenv("XUI_DB_TYPE", "sqlite")
 	dir := t.TempDir()
 	t.Setenv("XUI_DB_FOLDER", dir)
-	dbtest.InitDB(t, filepath.Join(dir, "x-ui.db"))
+	dbtest.InitDB(t, filepath.Join(dir, "x-xi.db"))
 }
 
 func tagTestInbound(t *testing.T, user int, port int, tag string) *model.Inbound {

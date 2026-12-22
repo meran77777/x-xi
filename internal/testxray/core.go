@@ -27,7 +27,7 @@ func FakeCoreBinary() (string, error) {
 			return
 		}
 		srcDir := filepath.Join(filepath.Dir(file), "fakecore")
-		binName := fmt.Sprintf("3x-ui-testxray-%d", os.Getpid())
+		binName := fmt.Sprintf("x-xi-testxray-%d", os.Getpid())
 		if runtime.GOOS == "windows" {
 			binName += ".exe"
 		}

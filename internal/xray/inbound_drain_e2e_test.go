@@ -143,7 +143,7 @@ func TestXrayE2EGracefulRestartCannotRecoverUnsampledTraffic(t *testing.T) {
 	if _, err := io.ReadFull(session, reply[:]); err != nil || reply[0] != 'b' {
 		t.Fatalf("established session did not transfer after the last sample: %v, %v", reply, err)
 	}
-	// Observe the second byte directly without advancing 3x-ui's accounting baseline.
+	// Observe the second byte directly without advancing x-xi's accounting baseline.
 	const counter = "user>>>drain-client>>>traffic>>>uplink"
 	counterCtx, cancel := context.WithTimeout(t.Context(), time.Second)
 	defer cancel()

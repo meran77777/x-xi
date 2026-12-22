@@ -113,7 +113,7 @@ func TestMaintenanceAcrossProcesses(t *testing.T) {
 }
 
 func TestSQLiteMaintenanceSurvivesFileReplacement(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "x-ui.db")
+	path := filepath.Join(t.TempDir(), "x-xi.db")
 	if err := os.WriteFile(path, []byte("old"), 0o600); err != nil {
 		t.Fatal(err)
 	}

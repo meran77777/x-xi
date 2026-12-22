@@ -6,7 +6,7 @@ blue='\033[0;34m'
 yellow='\033[0;33m'
 plain='\033[0m'
 
-xui_folder="${XUI_MAIN_FOLDER:=/usr/local/x-ui}"
+xui_folder="${XUI_MAIN_FOLDER:=/usr/local/x-xi}"
 xui_service="${XUI_SERVICE:=/etc/systemd/system}"
 
 # check root
@@ -516,7 +516,7 @@ ip_ssl_schedule() (
     # Different destinations share the user's crontab, but can order and stage in parallel.
     exec 8>>"$home/.xui-ip-crontab.lock" && flock -x 8 || return 1
     command=$(ip_ssl_shell_quote "$state/renew-v1")
-    line="19 * * * * $command # x-ui managed IP certificate"
+    line="19 * * * * $command # x-xi managed IP certificate"
     if ! existing=$(LC_ALL=C crontab -l 2>&1); then
         case "$existing" in
             *"no crontab for "*|*"No such file or directory"*) existing='' ;;
@@ -524,6 +524,8 @@ ip_ssl_schedule() (
         esac
     fi
     if grep -Fxq -- "$line" <<< "$existing"; then return 0; fi
+    # A panel installed before the rename has the same job under the old marker.
+    existing=$(grep -Fxv -- "19 * * * * $command # x-ui managed IP certificate" <<< "$existing") || existing=''
     { printf '%s\n' "$existing"; printf '%s\n' "$line"; } | crontab -
 )
 
@@ -668,7 +670,7 @@ ip_ssl_write_runner() {
     local state="$1" temp
     temp=$(mktemp "$state/.runner.XXXXXX") || return 1
     if {
-        printf '#!/bin/bash\n# x-ui managed IP certificate deployment v1\n'
+        printf '#!/bin/bash\n# x-xi managed IP certificate deployment v1\n'
         # The OpenRC service commands live in /sbin on Alpine.
         # shellcheck disable=SC2016
         printf 'export PATH="${PATH:+$PATH:}/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"\n'
@@ -700,6 +702,222 @@ ip_ssl_issue_and_install() (
         ip_ssl_transaction issue "$acme" "$ipv4" "$ipv6" "$port" "$dir" "$reload"
 )
 # END GENERATED IP SSL HELPERS
+
+# BEGIN GENERATED LEGACY INSTALL HELPERS
+# shellcheck shell=bash
+# shellcheck disable=SC2154 # the embedding script sets release, folders and colors
+# Moves a 3x-ui installation to the x-xi names, embedded into install.sh and
+# update.sh. The unit moves last, so an interrupted run is picked up again.
+legacy_fs_root=""
+legacy_undo=()
+legacy_was_active=false
+
+legacy_unit_path() {
+    if [[ "$release" == "alpine" ]]; then
+        printf '%s/etc/init.d/%s\n' "$legacy_fs_root" "$1"
+    else
+        printf '%s/%s.service\n' "$xui_service" "$1"
+    fi
+}
+
+legacy_env_path() {
+    local dir
+    case "$release" in
+        ubuntu | debian | armbian) dir=default ;;
+        arch | manjaro | parch | alpine) dir=conf.d ;;
+        *) dir=sysconfig ;;
+    esac
+    printf '%s/etc/%s/%s\n' "$legacy_fs_root" "$dir" "$1"
+}
+
+legacy_install_present() {
+    local old new
+    old="$(legacy_unit_path x-ui)"
+    new="$(legacy_unit_path x-xi)"
+    [[ -f "$old" && ! -e "$new" ]]
+}
+
+# Settings that spell out a legacy default have to follow the folders.
+legacy_load_env() {
+    local env_file name
+    env_file="$(legacy_env_path x-ui)"
+    [[ -r "$env_file" ]] || env_file="$(legacy_env_path x-xi)"
+    if [[ -r "$env_file" ]]; then
+        set -a
+        # shellcheck disable=SC1090
+        source "$env_file"
+        set +a
+    fi
+    for name in XUI_MAIN_FOLDER XUI_DB_FOLDER XUI_LOG_FOLDER XUI_BIN_FOLDER; do
+        case "${!name:-}" in
+            /usr/local/x-ui | /usr/local/x-ui/* | /etc/x-ui | /etc/x-ui/* | /var/log/x-ui | /var/log/x-ui/*)
+                printf -v "$name" '%s' "${!name/\/x-ui/\/x-xi}"
+                ;;
+        esac
+    done
+}
+
+legacy_record_undo() {
+    local quoted
+    printf -v quoted '%q ' "$@"
+    legacy_undo+=("$quoted")
+}
+
+legacy_rollback() {
+    local i failed=0
+    for ((i = ${#legacy_undo[@]} - 1; i >= 0; i--)); do
+        eval "${legacy_undo[i]}" && continue
+        failed=1
+        echo -e "${red}Rollback step failed: ${legacy_undo[i]}${plain}" >&2
+    done
+    legacy_undo=()
+    return "$failed"
+}
+
+legacy_move() {
+    local src="$1" dst="$2"
+    [[ -e "$src" || -L "$src" ]] || return 0
+    [[ "$src" -ef "$dst" || "$(readlink -- "$src")" == "${dst#"$legacy_fs_root"}" ]] && return 0
+    [[ ! -d "$dst" || -L "$dst" ]] || rmdir -- "$dst" 2> /dev/null || true
+    if [[ -e "$dst" || -L "$dst" ]]; then
+        echo -e "${red}Both ${src} and ${dst} exist. Remove the one you do not need, then run this again.${plain}" >&2
+        return 1
+    fi
+    if mountpoint -q -- "$src" 2> /dev/null; then
+        # A mount cannot be renamed, so the new name points at it instead.
+        ln -s -- "$src" "$dst" || return 1
+        legacy_record_undo rm -f -- "$dst"
+        return 0
+    fi
+    mv -T -- "$src" "$dst" || return 1
+    legacy_record_undo mv -T -- "$dst" "$src"
+}
+
+# Certificates, acme.sh hooks and cron jobs outside the panel keep old paths.
+legacy_link() {
+    local target="$1" link="$2"
+    [[ -e "$target" && ! -e "$link" && ! -L "$link" ]] || return 0
+    ln -s -- "${target#"$legacy_fs_root"}" "$link" || return 1
+    legacy_record_undo rm -f -- "$link"
+}
+
+legacy_rewrite_paths() {
+    local file="$1" saved
+    [[ -f "$file" ]] || return 0
+    saved="$(mktemp "${legacy_backup}/rewritten.XXXXXX")" && cp -p -- "$file" "$saved" || return 1
+    legacy_record_undo cp -p -- "$saved" "$file"
+    sed -E -i \
+        -e 's#(/usr/local|/etc|/etc/default|/etc/conf\.d|/etc/sysconfig|/var/log)/x-ui([^A-Za-z0-9._-]|$)#\1/x-xi\2#g' \
+        -e 's#/x-xi/x-ui([^A-Za-z0-9._-]|$)#/x-xi/x-xi\1#g' "$file"
+}
+
+legacy_backup_data() {
+    local data="$1" path
+    mkdir -p -- "${legacy_fs_root}/var/backups" || return 1
+    legacy_backup="$(mktemp -d "${legacy_fs_root}/var/backups/x-ui-before-x-xi-$(date +%Y%m%d%H%M%S).XXXXXX")" || return 1
+    for path in "$data" "$(legacy_env_path x-ui)" "$(legacy_unit_path x-ui)"; do
+        [[ -e "$path" ]] || continue
+        if [[ -d "$path" ]]; then
+            mkdir -p -- "${legacy_backup}/files${path}" &&
+                cp -a -- "$path/." "${legacy_backup}/files${path}/" || return 1
+        else
+            mkdir -p -- "${legacy_backup}/files$(dirname "$path")" &&
+                cp -a -- "$path" "${legacy_backup}/files${path}" || return 1
+        fi
+    done
+}
+
+legacy_stop_service() {
+    if [[ "$release" == "alpine" ]]; then
+        if rc-service x-ui status > /dev/null 2>&1; then
+            legacy_was_active=true
+            legacy_record_undo rc-service x-ui start
+            rc-service x-ui stop || return 1
+        fi
+    elif systemctl is-active --quiet x-ui; then
+        legacy_was_active=true
+        legacy_record_undo systemctl start x-ui
+        systemctl stop x-ui || return 1
+    fi
+}
+
+legacy_move_unit() {
+    local old new file
+    old="$(legacy_unit_path x-ui)"
+    new="$(legacy_unit_path x-xi)"
+    if [[ "$release" == "alpine" ]]; then
+        legacy_record_undo rc-update add x-ui
+        rc-update del x-ui > /dev/null 2>&1
+    else
+        legacy_record_undo systemctl enable x-ui
+        legacy_record_undo systemctl daemon-reload
+        systemctl disable x-ui > /dev/null 2>&1
+        legacy_move "${old}.d" "${new}.d" || return 1
+        for file in "${new}.d"/*.conf; do
+            legacy_rewrite_paths "$file" || return 1
+        done
+    fi
+    legacy_move "$old" "$new" && legacy_rewrite_paths "$new"
+}
+
+legacy_move_files() {
+    local main="${xui_folder}" root="$legacy_fs_root" file
+    if [[ "$main" == "${root}/usr/local/x-xi" ]]; then
+        legacy_move "${root}/usr/local/x-ui" "$main" &&
+            legacy_link "$main" "${root}/usr/local/x-ui" || return 1
+    fi
+    for file in x-ui x-ui.sh; do
+        legacy_move "${main}/${file}" "${main}/${file/x-ui/x-xi}" || return 1
+    done
+    legacy_move "${root}/etc/x-ui" "${root}/etc/x-xi" &&
+        legacy_link "${root}/etc/x-xi" "${root}/etc/x-ui" &&
+        legacy_move "${root}/var/log/x-ui" "${root}/var/log/x-xi" &&
+        legacy_link "${root}/var/log/x-xi" "${root}/var/log/x-ui" &&
+        legacy_move "$(legacy_env_path x-ui)" "$(legacy_env_path x-xi)" &&
+        legacy_rewrite_paths "$(legacy_env_path x-xi)" &&
+        legacy_move "${root}/usr/bin/x-ui" "${root}/usr/bin/x-xi" &&
+        legacy_link "${root}/usr/bin/x-xi" "${root}/usr/bin/x-ui" &&
+        legacy_move "${root}/etc/sysctl.d/99-bbr-x-ui.conf" "${root}/etc/sysctl.d/99-bbr-x-xi.conf" &&
+        legacy_rewrite_paths "${root}/etc/fail2ban/jail.d/3x-ipl.conf" &&
+        legacy_rewrite_paths "${root}/etc/fail2ban/action.d/3x-ipl.conf"
+}
+
+migrate_legacy_install() {
+    legacy_install_present || return 0
+    local legacy_backup="" data="${XUI_DB_FOLDER:-/etc/x-ui}"
+    data="${data/#\/etc\/x-xi/\/etc\/x-ui}"
+    [[ "$data" != /etc/x-ui* ]] || data="${legacy_fs_root}${data}"
+    legacy_undo=()
+    echo -e "${green}Moving the existing x-ui installation to x-xi...${plain}"
+    if legacy_stop_service && legacy_backup_data "$data" && legacy_move_files && legacy_move_unit; then
+        legacy_undo=()
+        legacy_keep_service_name
+        echo -e "${green}Moved to x-xi. A backup of the previous data is in ${legacy_backup}${plain}"
+        return 0
+    fi
+    echo -e "${red}Could not move the x-ui installation. Restoring it...${plain}" >&2
+    if legacy_rollback; then
+        [[ -z "$legacy_backup" ]] || rm -rf -- "$legacy_backup"
+    else
+        echo -e "${red}The previous data is still in ${legacy_backup}${plain}" >&2
+    fi
+    return 1
+}
+
+# "systemctl disable" drops the alias, so this runs again after every enable.
+legacy_keep_service_name() {
+    [[ -L "${legacy_fs_root}/usr/bin/x-ui" ]] || return 0
+    local alias
+    alias="$(legacy_unit_path x-ui)"
+    if [[ "$release" == "alpine" ]]; then
+        printf '#!/bin/sh\nexec rc-service x-xi "$@"\n' > "$alias" && chmod 755 "$alias"
+    else
+        ln -sfn x-xi.service "$alias"
+        systemctl daemon-reload > /dev/null 2>&1
+    fi
+    return 0
+}
+# END GENERATED LEGACY INSTALL HELPERS
 is_ip() {
     is_ipv4 "$1" || is_ipv6 "$1"
 }
@@ -862,12 +1080,12 @@ prompt_or_default() {
 # spaces, quotes, $(...) or backticks is shell-escaped and the file stays safely
 # source-able (consumers do '. install-result.env'). For the alphanumeric random
 # values gen_random_string emits, %q is a no-op. This is a DIFFERENT file from the
-# Postgres env file (/etc/default/x-ui).
+# Postgres env file (/etc/default/x-xi).
 write_install_result() {
     local u="$1" p="$2" port="$3" wbp="$4" scheme="$5" host="$6" token="$7" dbtype="$8"
-    local result_file="/etc/x-ui/install-result.env"
+    local result_file="/etc/x-xi/install-result.env"
     local url_host="${host:-SERVER_IP_UNKNOWN}"
-    install -d -m 700 /etc/x-ui 2> /dev/null
+    install -d -m 700 /etc/x-xi 2> /dev/null
     local prev_umask
     prev_umask=$(umask)
     umask 077
@@ -904,7 +1122,7 @@ pg_ensure_hba_password_auth() {
     local tmp
     tmp=$(mktemp) || return 1
     {
-        echo "# Added by 3x-ui: allow password logins for the panel database."
+        echo "# Added by x-xi: allow password logins for the panel database."
         echo "host    ${pg_db}    all    127.0.0.1/32    md5"
         echo "host    ${pg_db}    all    ::1/128         md5"
         cat "${hba_file}"
@@ -1169,7 +1387,7 @@ setup_ssl_certificate() {
 
     if [ $? -ne 0 ]; then
         echo -e "${yellow}Failed to issue certificate for ${domain}${plain}"
-        echo -e "${yellow}Please ensure port 80 is open and try again later with: x-ui${plain}"
+        echo -e "${yellow}Please ensure port 80 is open and try again later with: x-xi${plain}"
         rm -rf ~/.acme.sh/${domain} ~/.acme.sh/${domain}_ecc 2> /dev/null
         rm -rf "$certPath" 2> /dev/null
         return 1
@@ -1179,7 +1397,7 @@ setup_ssl_certificate() {
     ~/.acme.sh/acme.sh --installcert --force -d ${domain} \
         --key-file /root/cert/${domain}/privkey.pem \
         --fullchain-file /root/cert/${domain}/fullchain.pem \
-        --reloadcmd "systemctl restart x-ui" > /dev/null 2>&1
+        --reloadcmd "systemctl restart x-xi" > /dev/null 2>&1
 
     if [ $? -ne 0 ]; then
         echo -e "${yellow}Failed to install certificate${plain}"
@@ -1197,7 +1415,7 @@ setup_ssl_certificate() {
     local webKeyFile="/root/cert/${domain}/privkey.pem"
 
     if [[ -f "$webCertFile" && -f "$webKeyFile" ]]; then
-        ${xui_folder}/x-ui cert -webCert "$webCertFile" -webCertKey "$webKeyFile" > /dev/null 2>&1
+        ${xui_folder}/x-xi cert -webCert "$webCertFile" -webCertKey "$webKeyFile" > /dev/null 2>&1
         echo -e "${green}SSL certificate installed and configured successfully!${plain}"
         return 0
     else
@@ -1230,7 +1448,7 @@ setup_ip_certificate() {
         fi
     fi
 
-    local reloadCmd="systemctl restart x-ui 2>/dev/null || rc-service x-ui restart 2>/dev/null"
+    local reloadCmd="systemctl restart x-xi 2>/dev/null || rc-service x-xi restart 2>/dev/null"
 
     # Choose port for HTTP-01 listener (default 80, prompt override)
     local WebPort=""
@@ -1286,7 +1504,7 @@ setup_ip_certificate() {
 
     # Configure panel to use the certificate
     echo -e "${green}Setting certificate paths for the panel...${plain}"
-    ${xui_folder}/x-ui cert -webCert "${certDir}/fullchain.pem" -webCertKey "${certDir}/privkey.pem"
+    ${xui_folder}/x-xi cert -webCert "${certDir}/fullchain.pem" -webCertKey "${certDir}/privkey.pem"
 
     if [ $? -ne 0 ]; then
         echo -e "${yellow}Warning: Could not set certificate paths automatically${plain}"
@@ -1298,14 +1516,14 @@ setup_ip_certificate() {
     fi
 
     echo -e "${green}IP certificate installed and configured successfully!${plain}"
-    echo -e "${green}Certificate valid for ~6 days, auto-renews via the x-ui IP certificate job.${plain}"
+    echo -e "${green}Certificate valid for ~6 days, auto-renews via the x-xi IP certificate job.${plain}"
     return 0
 }
 
 # Comprehensive manual SSL certificate issuance via acme.sh
 ssl_cert_issue() {
-    local existing_webBasePath=$(${xui_folder}/x-ui setting -show | grep 'webBasePath:' | awk -F': ' '{print $2}' | tr -d '[:space:]' | sed 's#^/##')
-    local existing_port=$(${xui_folder}/x-ui setting -show | grep 'port:' | awk -F': ' '{print $2}' | tr -d '[:space:]')
+    local existing_webBasePath=$(${xui_folder}/x-xi setting -show | grep 'webBasePath:' | awk -F': ' '{print $2}' | tr -d '[:space:]' | sed 's#^/##')
+    local existing_port=$(${xui_folder}/x-xi setting -show | grep 'port:' | awk -F': ' '{print $2}' | tr -d '[:space:]')
 
     # check for acme.sh first
     if ! command -v ~/.acme.sh/acme.sh &> /dev/null; then
@@ -1398,7 +1616,7 @@ ssl_cert_issue() {
 
     # Stop panel temporarily
     echo -e "${yellow}Stopping panel temporarily...${plain}"
-    systemctl stop x-ui 2> /dev/null || rc-service x-ui stop 2> /dev/null
+    systemctl stop x-xi 2> /dev/null || rc-service x-xi stop 2> /dev/null
 
     if [[ ${cert_exists} -eq 0 ]]; then
         # issue the certificate
@@ -1408,7 +1626,7 @@ ssl_cert_issue() {
         if [ $? -ne 0 ]; then
             echo -e "${red}Issuing certificate failed, please check logs.${plain}"
             rm -rf ~/.acme.sh/${domain} ~/.acme.sh/${domain}_ecc
-            systemctl start x-ui 2> /dev/null || rc-service x-ui start 2> /dev/null
+            systemctl start x-xi 2> /dev/null || rc-service x-xi start 2> /dev/null
             return 1
         else
             echo -e "${green}Issuing certificate succeeded, installing certificates...${plain}"
@@ -1418,8 +1636,8 @@ ssl_cert_issue() {
     fi
 
     # Setup reload command
-    reloadCmd="systemctl restart x-ui || rc-service x-ui restart"
-    echo -e "${green}Default --reloadcmd for ACME is: ${yellow}systemctl restart x-ui || rc-service x-ui restart${plain}"
+    reloadCmd="systemctl restart x-xi || rc-service x-xi restart"
+    echo -e "${green}Default --reloadcmd for ACME is: ${yellow}systemctl restart x-xi || rc-service x-xi restart${plain}"
     echo -e "${green}This command will run on every certificate issue and renew.${plain}"
     if [[ "$NONINTERACTIVE" == "1" ]]; then
         setReloadcmd="n"
@@ -1427,17 +1645,17 @@ ssl_cert_issue() {
         read -rp "Would you like to modify --reloadcmd for ACME? (y/n): " setReloadcmd
     fi
     if [[ "$setReloadcmd" == "y" || "$setReloadcmd" == "Y" ]]; then
-        echo -e "\n${green}\t1.${plain} Preset: systemctl reload nginx ; systemctl restart x-ui"
+        echo -e "\n${green}\t1.${plain} Preset: systemctl reload nginx ; systemctl restart x-xi"
         echo -e "${green}\t2.${plain} Input your own command"
         echo -e "${green}\t0.${plain} Keep default reloadcmd"
         read -rp "Choose an option: " choice
         case "$choice" in
             1)
-                echo -e "${green}Reloadcmd is: systemctl reload nginx ; systemctl restart x-ui${plain}"
-                reloadCmd="systemctl reload nginx ; systemctl restart x-ui"
+                echo -e "${green}Reloadcmd is: systemctl reload nginx ; systemctl restart x-xi${plain}"
+                reloadCmd="systemctl reload nginx ; systemctl restart x-xi"
                 ;;
             2)
-                echo -e "${yellow}It's recommended to put x-ui restart at the end${plain}"
+                echo -e "${yellow}It's recommended to put x-xi restart at the end${plain}"
                 read -rp "Please enter your custom reloadcmd: " reloadCmd
                 echo -e "${green}Reloadcmd is: ${reloadCmd}${plain}"
                 ;;
@@ -1467,7 +1685,7 @@ ssl_cert_issue() {
         if [[ ${cert_exists} -eq 0 ]]; then
             rm -rf ~/.acme.sh/${domain} ~/.acme.sh/${domain}_ecc
         fi
-        systemctl start x-ui 2> /dev/null || rc-service x-ui start 2> /dev/null
+        systemctl start x-xi 2> /dev/null || rc-service x-xi start 2> /dev/null
         return 1
     fi
 
@@ -1488,7 +1706,7 @@ ssl_cert_issue() {
     fi
 
     # start panel
-    systemctl start x-ui 2> /dev/null || rc-service x-ui start 2> /dev/null
+    systemctl start x-xi 2> /dev/null || rc-service x-xi start 2> /dev/null
 
     # Prompt user to set panel paths after successful certificate installation
     if [[ "$NONINTERACTIVE" == "1" ]]; then
@@ -1501,14 +1719,14 @@ ssl_cert_issue() {
         local webKeyFile="/root/cert/${domain}/privkey.pem"
 
         if [[ -f "$webCertFile" && -f "$webKeyFile" ]]; then
-            ${xui_folder}/x-ui cert -webCert "$webCertFile" -webCertKey "$webKeyFile"
+            ${xui_folder}/x-xi cert -webCert "$webCertFile" -webCertKey "$webKeyFile"
             echo -e "${green}Certificate paths set for the panel${plain}"
             echo -e "${green}Certificate File: $webCertFile${plain}"
             echo -e "${green}Private Key File: $webKeyFile${plain}"
             echo ""
             echo -e "${green}Access URL: https://${domain}:${existing_port}/${existing_webBasePath}${plain}"
             echo -e "${yellow}Panel will restart to apply SSL certificate...${plain}"
-            systemctl restart x-ui 2> /dev/null || rc-service x-ui restart 2> /dev/null
+            systemctl restart x-xi 2> /dev/null || rc-service x-xi restart 2> /dev/null
         else
             echo -e "${red}Error: Certificate or private key file not found for domain: $domain.${plain}"
         fi
@@ -1602,18 +1820,18 @@ prompt_and_setup_ssl() {
 
             local ipv6_addr
             if ! ip_ssl_ipv4 "$server_ip"; then
-                echo -e "${red}✗ IP certificate setup failed. Provide a valid public IPv4 address in the x-ui menu.${plain}"
+                echo -e "${red}✗ IP certificate setup failed. Provide a valid public IPv4 address in the x-xi menu.${plain}"
                 SSL_HOST="${server_ip}"
             elif ! ipv6_addr=$(ip_ssl_select_ipv6 "$((1 - NONINTERACTIVE))" "${XUI_SSL_IPV6:-}"); then
                 # A refused address neither shrinks the requested certificate nor aborts the install.
-                echo -e "${red}✗ IP certificate setup failed. Correct XUI_SSL_IPV6, then issue it from the x-ui menu.${plain}"
+                echo -e "${red}✗ IP certificate setup failed. Correct XUI_SSL_IPV6, then issue it from the x-xi menu.${plain}"
                 SSL_HOST="${server_ip}"
             else
                 # Stop panel if running (port 80 needed)
                 if [[ $release == "alpine" ]]; then
-                    rc-service x-ui stop > /dev/null 2>&1
+                    rc-service x-xi stop > /dev/null 2>&1
                 else
-                    systemctl stop x-ui > /dev/null 2>&1
+                    systemctl stop x-xi > /dev/null 2>&1
                 fi
 
                 if setup_ip_certificate "${server_ip}" "${ipv6_addr}"; then
@@ -1670,8 +1888,8 @@ prompt_and_setup_ssl() {
                 fi
             done
 
-            # 3.4 Apply Settings via x-ui binary
-            ${xui_folder}/x-ui cert -webCert "$custom_cert" -webCertKey "$custom_key" > /dev/null 2>&1
+            # 3.4 Apply Settings via x-xi binary
+            ${xui_folder}/x-xi cert -webCert "$custom_cert" -webCertKey "$custom_key" > /dev/null 2>&1
 
             # Set SSL_HOST for composing Panel URL
             if [[ -n "$custom_domain" ]]; then
@@ -1684,7 +1902,7 @@ prompt_and_setup_ssl() {
             echo -e "${yellow}Note: You are responsible for renewing these files externally.${plain}"
 
             # A failed restart is an ordinary (1) failure; 2 is reserved for the loopback bind below.
-            systemctl restart x-ui > /dev/null 2>&1 || rc-service x-ui restart > /dev/null 2>&1 || return 1
+            systemctl restart x-xi > /dev/null 2>&1 || rc-service x-xi restart > /dev/null 2>&1 || return 1
             ;;
         4)
             echo ""
@@ -1707,10 +1925,10 @@ prompt_and_setup_ssl() {
             fi
             if [[ "$bind_local" == "y" || "$bind_local" == "Y" ]]; then
                 local listen_output listen_status=0
-                listen_output=$("${xui_folder}/x-ui" setting -listenIP "127.0.0.1" 2>&1) || listen_status=$?
+                listen_output=$("${xui_folder}/x-xi" setting -listenIP "127.0.0.1" 2>&1) || listen_status=$?
                 if [[ "$listen_status" != 0 ]] || ! grep -Fxq "listen 127.0.0.1 set successfully" <<< "$listen_output"; then
                     printf '%s\n' "$listen_output"
-                    echo -e "${red}Failed to set the panel listen IP to 127.0.0.1, so installation stops here with the x-ui service stopped. Fix the error above, then rerun the installer.${plain}" >&2
+                    echo -e "${red}Failed to set the panel listen IP to 127.0.0.1, so installation stops here with the x-xi service stopped. Fix the error above, then rerun the installer.${plain}" >&2
                     # 2, not 1: a failed certificate (1) must not abort the install; this must.
                     return 2
                 fi
@@ -1730,7 +1948,7 @@ prompt_and_setup_ssl() {
                 echo -e "${yellow}Panel will listen on all interfaces over plain HTTP. Make sure something else is terminating TLS in front of it.${plain}"
             fi
 
-            systemctl restart x-ui > /dev/null 2>&1 || rc-service x-ui restart > /dev/null 2>&1
+            systemctl restart x-xi > /dev/null 2>&1 || rc-service x-xi restart > /dev/null 2>&1
             echo -e "${green}✓ SSL setup skipped.${plain}"
             ;;
         *)
@@ -1742,7 +1960,7 @@ prompt_and_setup_ssl() {
 
 config_after_install() {
     local settings existing_webBasePath
-    if ! settings=$("${xui_folder}/x-ui" setting -show) ||
+    if ! settings=$("${xui_folder}/x-xi" setting -show) ||
         ! existing_webBasePath=$(printf '%s\n' "$settings" | awk '
             /^get .* failed, error info:/ { failed = 1 }
             /^hasDefaultCredential: (true|false)$/ { credentials++ }
@@ -1759,7 +1977,7 @@ config_after_install() {
     local existing_hasDefaultCredential=$(printf '%s\n' "$settings" | awk '/^hasDefaultCredential: / {print $2}')
     local existing_port=$(printf '%s\n' "$settings" | awk '/^port: / {print $2}')
     # Properly detect empty cert by checking if cert: line exists and has content after it
-    local existing_cert=$(${xui_folder}/x-ui setting -getCert | grep 'cert:' | awk -F': ' '{print $2}' | tr -d '[:space:]')
+    local existing_cert=$(${xui_folder}/x-xi setting -getCert | grep 'cert:' | awk -F': ' '{print $2}' | tr -d '[:space:]')
     local URL_lists=(
         "https://api4.ipify.org"
         "https://ipv4.icanhazip.com"
@@ -1804,7 +2022,7 @@ config_after_install() {
             local config_password="${XUI_PASSWORD:-$(gen_random_string 10)}"
             local config_port=""
 
-            local db_label="SQLite (/etc/x-ui/x-ui.db)"
+            local db_label="SQLite (/etc/x-xi/x-xi.db)"
             echo ""
             echo -e "${green}═══════════════════════════════════════════${plain}"
             echo -e "${green}     Database Selection                    ${plain}"
@@ -1837,7 +2055,7 @@ config_after_install() {
                         fi
                         echo -e "${yellow}Installing PostgreSQL locally (non-interactive)...${plain}"
                         local pg_cred_file
-                        pg_cred_file=$(mktemp 2> /dev/null) || pg_cred_file=$(mktemp -t x-ui-pg-creds.XXXXXXXX)
+                        pg_cred_file=$(mktemp 2> /dev/null) || pg_cred_file=$(mktemp -t x-xi-pg-creds.XXXXXXXX)
                         if [[ -n "${pg_cred_file}" ]] && xui_dsn=$(PG_CRED_FILE="${pg_cred_file}" install_postgres_local); then
                             pg_local_installed=1
                             if [[ -r "${pg_cred_file}" ]]; then
@@ -1867,7 +2085,7 @@ config_after_install() {
                     else
                         echo -e "${yellow}Installing PostgreSQL — this may take a moment...${plain}"
                         local pg_cred_file
-                        pg_cred_file=$(mktemp 2> /dev/null) || pg_cred_file=$(mktemp -t x-ui-pg-creds.XXXXXXXX)
+                        pg_cred_file=$(mktemp 2> /dev/null) || pg_cred_file=$(mktemp -t x-xi-pg-creds.XXXXXXXX)
                         if [[ -z "${pg_cred_file}" ]]; then
                             echo -e "${red}Failed to create temporary credentials file.${plain}"
                             xui_dsn=""
@@ -1925,7 +2143,7 @@ EOF
             config_port=$(select_panel_port) || exit 1
 
             local settings_output settings_status=0
-            settings_output=$("${xui_folder}/x-ui" setting -username "${config_username}" -password "${config_password}" -port "${config_port}" -webBasePath "${config_webBasePath}" 2>&1) || settings_status=$?
+            settings_output=$("${xui_folder}/x-xi" setting -username "${config_username}" -password "${config_password}" -port "${config_port}" -webBasePath "${config_webBasePath}" 2>&1) || settings_status=$?
             printf '%s\n' "$settings_output"
             # Released CLIs may print a settings/database error and still exit 0.
             # Require all three existing success messages before claiming success.
@@ -1949,7 +2167,7 @@ EOF
             prompt_and_setup_ssl "${config_port}" "${config_webBasePath}" "${server_ip}" || [[ $? != 2 ]] || return 2
 
             # Retrieve the API token for display
-            local config_apiToken=$(${xui_folder}/x-ui setting -getApiToken | grep -Eo 'apiToken: .+' | awk '{print $2}')
+            local config_apiToken=$(${xui_folder}/x-xi setting -getApiToken | grep -Eo 'apiToken: .+' | awk '{print $2}')
 
             # Display final credentials and access information
             echo ""
@@ -2010,7 +2228,7 @@ EOF
         else
             local config_webBasePath=$(gen_random_string 18)
             echo -e "${yellow}WebBasePath is missing or set to root. Generating a new one...${plain}"
-            ${xui_folder}/x-ui setting -webBasePath "${config_webBasePath}"
+            ${xui_folder}/x-xi setting -webBasePath "${config_webBasePath}"
             echo -e "${green}New WebBasePath: ${config_webBasePath}${plain}"
 
             # If the panel is already installed but no certificate is configured, prompt for SSL now
@@ -2034,7 +2252,7 @@ EOF
             local config_password="${XUI_PASSWORD:-$(gen_random_string 10)}"
 
             echo -e "${yellow}Default credentials detected. Security update required...${plain}"
-            ${xui_folder}/x-ui setting -username "${config_username}" -password "${config_password}"
+            ${xui_folder}/x-xi setting -username "${config_username}" -password "${config_password}"
             echo -e "Generated new random login credentials:"
             echo -e "###############################################"
             echo -e "${green}Username: ${config_username}${plain}"
@@ -2043,7 +2261,7 @@ EOF
 
             # Persist a machine-parseable credentials file for cloud-init / MOTD.
             local config_apiToken
-            config_apiToken=$(${xui_folder}/x-ui setting -getApiToken | grep -Eo 'apiToken: .+' | awk '{print $2}')
+            config_apiToken=$(${xui_folder}/x-xi setting -getApiToken | grep -Eo 'apiToken: .+' | awk '{print $2}')
             : "${SSL_SCHEME:=https}"
             : "${SSL_HOST:=${server_ip}}"
             write_install_result "${config_username}" "${config_password}" "${existing_port}" \
@@ -2054,7 +2272,7 @@ EOF
 
         # Existing install: if no cert configured, prompt user for SSL setup
         # Properly detect empty cert by checking if cert: line exists and has content after it
-        existing_cert=$(${xui_folder}/x-ui setting -getCert | grep 'cert:' | awk -F': ' '{print $2}' | tr -d '[:space:]')
+        existing_cert=$(${xui_folder}/x-xi setting -getCert | grep 'cert:' | awk -F': ' '{print $2}' | tr -d '[:space:]')
         if [[ -z "$existing_cert" ]]; then
             echo ""
             echo -e "${green}═══════════════════════════════════════════${plain}"
@@ -2073,9 +2291,9 @@ EOF
 
 xui_env_file_path() {
     case "$release" in
-        ubuntu | debian | armbian) printf '/etc/default/x-ui\n' ;;
-        arch | manjaro | parch | alpine) printf '/etc/conf.d/x-ui\n' ;;
-        *) printf '/etc/sysconfig/x-ui\n' ;;
+        ubuntu | debian | armbian) printf '/etc/default/x-xi\n' ;;
+        arch | manjaro | parch | alpine) printf '/etc/conf.d/x-xi\n' ;;
+        *) printf '/etc/sysconfig/x-xi\n' ;;
     esac
 }
 
@@ -2092,11 +2310,11 @@ load_xui_env() {
 
 # Delegate only to releases that can honor and persist the administrator's choice.
 setup_fail2ban() {
-    if [[ ! -x /usr/bin/x-ui ]] || ! grep -Fq 'setup_fail2ban_for_lifecycle()' /usr/bin/x-ui; then
+    if [[ ! -x /usr/bin/x-xi ]] || ! grep -Fq 'setup_fail2ban_for_lifecycle()' /usr/bin/x-xi; then
         echo -e "${yellow}This release does not support the persistent IP Limit setup policy. Skipping automatic setup.${plain}"
         return 0
     fi
-    if ! /usr/bin/x-ui setup-fail2ban "${1:-install}"; then
+    if ! /usr/bin/x-xi setup-fail2ban "${1:-install}"; then
         echo -e "${yellow}Fail2ban setup did not finish. Use the IP Limit menu to check its configuration.${plain}"
     fi
     return 0
@@ -2138,7 +2356,7 @@ _xui_warn_unsupported_hardening() {
         fi
     done
     [[ -n "$missing" ]] || return 0
-    echo -e "${yellow}Note: systemd ${version} ignores part of the hardening in x-ui.service; the panel still starts.${plain}"
+    echo -e "${yellow}Note: systemd ${version} ignores part of the hardening in x-xi.service; the panel still starts.${plain}"
     echo "      Not applied, needs a newer systemd: ${missing}."
     if [[ "$version" -lt 231 ]]; then
         echo "      The panel's folders stay writable through ReadWriteDirectories=, the alias this script installs."
@@ -2175,8 +2393,8 @@ _xui_service_write_paths_dropin() {
     # file to the panel through EnvironmentFile=, so these are the folders it
     # will actually use.
     main_folder="${XUI_MAIN_FOLDER:-${xui_folder}}"
-    db_folder="${XUI_DB_FOLDER:-/etc/x-ui}"
-    log_folder="${XUI_LOG_FOLDER:-/var/log/x-ui}"
+    db_folder="${XUI_DB_FOLDER:-/etc/x-xi}"
+    log_folder="${XUI_LOG_FOLDER:-/var/log/x-xi}"
     # An empty XUI_BIN_FOLDER resolves to "bin" relative to the panel's working
     # directory, which the unit sets to the main folder.
     bin_folder="${XUI_BIN_FOLDER:-bin}"
@@ -2212,7 +2430,7 @@ _xui_service_write_paths_dropin() {
     line="${line# }"
     [[ -n "$line" ]] || return 1
 
-    dropin_dir="${xui_service}/x-ui.service.d"
+    dropin_dir="${xui_service}/x-xi.service.d"
     dropin="${dropin_dir}/10-xui-sandbox.conf"
     temp_file="${dropin}.tmp.$$"
 
@@ -2222,7 +2440,7 @@ _xui_service_write_paths_dropin() {
 # are lost, and the list only reflects the XUI_* variables read from
 # ${env_file} at that moment. Re-run install/update after moving a store.
 # It lists the folders the panel writes to. Put local additions in their own
-# drop-in, for example 20-x-ui-local.conf, which nothing here touches.
+# drop-in, for example 20-x-xi-local.conf, which nothing here touches.
 [Service]
 ReadWritePaths=${line}
 ReadWriteDirectories=${line}
@@ -2230,7 +2448,7 @@ EOF
     if [[ "$(_xui_systemd_major_version)" -ge 239 ]]; then
         cat >> "$temp_file" << 'EOF'
 # @system-service needs systemd >= 239; on older versions the unknown group
-# would leave the panel with a filter it cannot start under (x-ui.service.*).
+# would leave the panel with a filter it cannot start under (x-xi.service.*).
 SystemCallFilter=@system-service
 SystemCallErrorNumber=EPERM
 EOF
@@ -2247,16 +2465,16 @@ EOF
     return 0
 }
 
-# Lands a systemd unit file at ${xui_service}/x-ui.service via a temp file +
+# Lands a systemd unit file at ${xui_service}/x-xi.service via a temp file +
 # atomic mv, so a failed cp/curl or an interrupted mv never leaves a
 # truncated unit file at the live path -- systemd would then fail to parse
 # it on the next daemon-reload/start. Same pattern already used for
-# /usr/bin/x-ui elsewhere in this script. source_is_url picks cp (from a
+# /usr/bin/x-xi elsewhere in this script. source_is_url picks cp (from a
 # file already extracted from the release tarball) vs curl (GitHub fallback).
 _install_xui_service_unit() {
     local source="$1"
     local source_is_url="$2"
-    local dest="${xui_service}/x-ui.service"
+    local dest="${xui_service}/x-xi.service"
     local temp_file="${dest}.tmp.$$"
 
     rm -f "$temp_file"
@@ -2279,8 +2497,8 @@ _install_xui_service_unit() {
         return 1
     fi
     if ! _xui_service_write_paths_dropin; then
-        echo -e "${yellow}Warning: could not refresh ${xui_service}/x-ui.service.d/10-xui-sandbox.conf.${plain}"
-        echo -e "${yellow}If XUI_DB_FOLDER or XUI_LOG_FOLDER points outside /etc/x-ui and /var/log/x-ui, the panel may not be able to write to it under ProtectSystem=full.${plain}"
+        echo -e "${yellow}Warning: could not refresh ${xui_service}/x-xi.service.d/10-xui-sandbox.conf.${plain}"
+        echo -e "${yellow}If XUI_DB_FOLDER or XUI_LOG_FOLDER points outside /etc/x-xi and /var/log/x-xi, the panel may not be able to write to it under ProtectSystem=full.${plain}"
     fi
     _xui_warn_unsupported_hardening
     return 0
@@ -2289,16 +2507,16 @@ _install_xui_service_unit() {
 # resolve_latest_tag prints the latest stable release tag. It prefers the web
 # releases/latest redirect, which is not subject to the unauthenticated API's
 # 60 req/h-per-IP limit that trips shared CI/CGNAT addresses (the install then
-# fails with "Failed to fetch x-ui version"), and falls back to the API.
+# fails with "Failed to fetch x-xi version"), and falls back to the API.
 resolve_latest_tag() {
     local url tag
-    url=$(curl -sSLI -o /dev/null -w '%{url_effective}' --retry 5 --retry-delay 3 --connect-timeout 15 --max-time 60 "https://github.com/MHSanaei/3x-ui/releases/latest" 2>/dev/null)
+    url=$(curl -sSLI -o /dev/null -w '%{url_effective}' --retry 5 --retry-delay 3 --connect-timeout 15 --max-time 60 "https://github.com/meran77777/x-xi/releases/latest" 2>/dev/null)
     tag=${url##*/tag/}
     if [[ "$tag" != "$url" && -n "$tag" && "$tag" != "latest" ]]; then
         echo "$tag"
         return 0
     fi
-    curl -Ls --retry 5 --retry-delay 3 --connect-timeout 15 --max-time 60 "https://api.github.com/repos/MHSanaei/3x-ui/releases/latest" | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/'
+    curl -Ls --retry 5 --retry-delay 3 --connect-timeout 15 --max-time 60 "https://api.github.com/repos/meran77777/x-xi/releases/latest" | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/'
 }
 
 # Legacy pinned releases may genuinely lack a checksum. Bound the numeric
@@ -2340,7 +2558,7 @@ verify_release_checksum() {
     return 1
 }
 
-# Older tags predate some of these files (x-ui.rc arrived in v2.8.4). Serving
+# Older tags predate some of these files (x-xi.rc arrived in v2.8.4). Serving
 # main's copy against an old binary is the mismatch this pinning exists to
 # prevent, so probe before anything is stopped or removed and refuse the tag.
 require_repo_files() {
@@ -2348,7 +2566,7 @@ require_repo_files() {
     shift
     [[ "${ref}" == "main" ]] && return 0
     for name in "$@"; do
-        status=$(curl -sIL --retry 3 --connect-timeout 15 -o /dev/null -w '%{http_code}' "https://raw.githubusercontent.com/MHSanaei/3x-ui/${ref}/${name}")
+        status=$(curl -sIL --retry 3 --connect-timeout 15 -o /dev/null -w '%{http_code}' "https://raw.githubusercontent.com/meran77777/x-xi/${ref}/${name}")
         if [[ "${status}" != "200" ]]; then
             echo -e "${red}${name} is not available for ${ref} (HTTP ${status})${plain}"
             echo -e "${red}Install a release that ships it, or 'dev' for the rolling build. Your existing installation has not been touched.${plain}"
@@ -2393,16 +2611,20 @@ _cleanup_install_exit() {
             { [[ "${backup_moving:-}" != "true" ]] ||
                 [[ -d "${xui_folder}/bin" && ! -e "${custom_bin_backup}/bin" && ! -L "${custom_bin_backup}/bin" ]]; }; then
             if [[ "$release" == "alpine" ]]; then
-                rc-service x-ui start || echo "Failed to restart the previous x-ui service" >&2
+                rc-service x-xi start || echo "Failed to restart the previous x-xi service" >&2
             else
-                systemctl start x-ui || echo "Failed to restart the previous x-ui service" >&2
+                systemctl start x-xi || echo "Failed to restart the previous x-xi service" >&2
             fi
         fi
     fi
 }
 
-install_x-ui() {
-    load_xui_env
+install_x-xi() {
+    if legacy_install_present; then
+        legacy_load_env
+    else
+        load_xui_env
+    fi
     xui_folder="$(normalize_xui_folder "${XUI_MAIN_FOLDER-$xui_folder}")" || {
         echo -e "${red}Invalid XUI_MAIN_FOLDER${plain}"
         exit 1
@@ -2414,7 +2636,7 @@ install_x-ui() {
         exit 1
     }
     local fail2ban_mode=install
-    if [[ -x "${xui_folder}/x-ui" ]]; then
+    if [[ -x "${xui_folder}/x-xi" ]] || legacy_install_present; then
         fail2ban_mode=update
     fi
     local archive
@@ -2427,31 +2649,31 @@ install_x-ui() {
     trap _cleanup_install_exit EXIT
     trap 'exit 143' TERM
     trap 'exit 130' INT
-    install_stage="$(mktemp -d "${install_parent}/.x-ui-install-stage.XXXXXX")" || {
+    install_stage="$(mktemp -d "${install_parent}/.x-xi-install-stage.XXXXXX")" || {
         echo -e "${red}Failed to create install staging directory${plain}"
         exit 1
     }
-    archive="${install_stage}/x-ui-linux-$(arch).tar.gz"
+    archive="${install_stage}/x-xi-linux-$(arch).tar.gz"
 
     # Download resources
     if [ $# == 0 ]; then
         tag_version=$(resolve_latest_tag)
         if [[ -z "$tag_version" ]]; then
-            echo -e "${red}Failed to fetch x-ui version, it may be due to GitHub API restrictions, please try it later${plain}"
+            echo -e "${red}Failed to fetch x-xi version, it may be due to GitHub API restrictions, please try it later${plain}"
             exit 1
         fi
-        echo -e "Got x-ui latest version: ${tag_version}, beginning the installation..."
-        curl -fLR --retry 5 --retry-delay 3 --connect-timeout 15 --speed-limit 1 --speed-time 300 -o "${archive}" "https://github.com/MHSanaei/3x-ui/releases/download/${tag_version}/x-ui-linux-$(arch).tar.gz"
+        echo -e "Got x-xi latest version: ${tag_version}, beginning the installation..."
+        curl -fLR --retry 5 --retry-delay 3 --connect-timeout 15 --speed-limit 1 --speed-time 300 -o "${archive}" "https://github.com/meran77777/x-xi/releases/download/${tag_version}/x-xi-linux-$(arch).tar.gz"
         if [[ $? -ne 0 ]]; then
-            echo -e "${red}Downloading x-ui failed, please be sure that your server can access GitHub ${plain}"
+            echo -e "${red}Downloading x-xi failed, please be sure that your server can access GitHub ${plain}"
             exit 1
         fi
         if [[ ! -s "${archive}" ]]; then
             rm -f "${archive}"
-            echo -e "${red}Downloaded x-ui release archive is empty${plain}"
+            echo -e "${red}Downloaded x-xi release archive is empty${plain}"
             exit 1
         fi
-        verify_release_checksum "https://github.com/MHSanaei/3x-ui/releases/download/${tag_version}/x-ui-linux-$(arch).tar.gz" "${archive}" "latest" || exit 1
+        verify_release_checksum "https://github.com/meran77777/x-xi/releases/download/${tag_version}/x-xi-linux-$(arch).tar.gz" "${archive}" "latest" || exit 1
     else
         tag_version=$1
         # The rolling dev channel ships under a fixed, non-semver tag that is
@@ -2470,21 +2692,21 @@ install_x-ui() {
             fi
         fi
 
-        url="https://github.com/MHSanaei/3x-ui/releases/download/${tag_version}/x-ui-linux-$(arch).tar.gz"
-        echo -e "Beginning to install x-ui ${tag_version}"
+        url="https://github.com/meran77777/x-xi/releases/download/${tag_version}/x-xi-linux-$(arch).tar.gz"
+        echo -e "Beginning to install x-xi ${tag_version}"
         curl -fLR --retry 5 --retry-delay 3 --connect-timeout 15 --speed-limit 1 --speed-time 300 -o "${archive}" "${url}"
         if [[ $? -ne 0 ]]; then
-            echo -e "${red}Download x-ui ${tag_version} failed, please check if the version exists ${plain}"
+            echo -e "${red}Download x-xi ${tag_version} failed, please check if the version exists ${plain}"
             exit 1
         fi
         if [[ ! -s "${archive}" ]]; then
             rm -f "${archive}"
-            echo -e "${red}Downloaded x-ui release archive is empty${plain}"
+            echo -e "${red}Downloaded x-xi release archive is empty${plain}"
             exit 1
         fi
         verify_release_checksum "${url}" "${archive}" "${tag_version}" || exit 1
     fi
-    # x-ui.sh, x-ui.rc and the unit files must come from the same release as
+    # x-xi.sh, x-xi.rc and the unit files must come from the same release as
     # the binary; only the rolling dev build tracks main.
     local script_ref="${tag_version}"
     if [[ "${tag_version}" == "dev-latest" ]]; then
@@ -2492,20 +2714,20 @@ install_x-ui() {
     fi
     # The unit files are only fetched when the release tarball lacks them, so
     # they are checked at that point instead of here.
-    local required_files=("x-ui.sh")
-    [[ $release == "alpine" ]] && required_files+=("x-ui.rc")
+    local required_files=("x-xi.sh")
+    [[ $release == "alpine" ]] && required_files+=("x-xi.rc")
     require_repo_files "${script_ref}" "${required_files[@]}"
-    xui_script_temp="/usr/bin/x-ui-temp.$$"
+    xui_script_temp="/usr/bin/x-xi-temp.$$"
     rm -f "${xui_script_temp}"
-    curl -fLRo "${xui_script_temp}" "https://raw.githubusercontent.com/MHSanaei/3x-ui/${script_ref}/x-ui.sh"
+    curl -fLRo "${xui_script_temp}" "https://raw.githubusercontent.com/meran77777/x-xi/${script_ref}/x-xi.sh"
     if [[ $? -ne 0 ]]; then
         rm -f "${xui_script_temp}" "${archive}"
-        echo -e "${red}Failed to download x-ui.sh${plain}"
+        echo -e "${red}Failed to download x-xi.sh${plain}"
         exit 1
     fi
     if ! is_nonempty_regular_file "${xui_script_temp}"; then
         rm -f "${xui_script_temp}" "${archive}"
-        echo -e "${red}Downloaded x-ui.sh is empty${plain}"
+        echo -e "${red}Downloaded x-xi.sh is empty${plain}"
         exit 1
     fi
 
@@ -2514,34 +2736,37 @@ install_x-ui() {
     # leaves the previous installation and its bin/ untouched.
     if ! tar -xzf "${archive}" -C "${install_stage}"; then
         rm -rf "${install_stage}" "${archive}" "${xui_script_temp}"
-        echo -e "${red}Failed to extract the x-ui release archive -- the previous installation was left untouched${plain}"
+        echo -e "${red}Failed to extract the x-xi release archive -- the previous installation was left untouched${plain}"
         exit 1
     fi
     rm -f "${archive}"
-    if [[ -L "${install_stage}/x-ui" || ! -d "${install_stage}/x-ui" ]] ||
-        ! is_nonempty_regular_file "${install_stage}/x-ui/x-ui"; then
-        echo -e "${red}Extracted release must contain a real x-ui directory and a nonempty regular x-ui binary -- the previous installation was left untouched${plain}"
+    if [[ -L "${install_stage}/x-xi" || ! -d "${install_stage}/x-xi" ]] ||
+        ! is_nonempty_regular_file "${install_stage}/x-xi/x-xi"; then
+        echo -e "${red}Extracted release must contain a real x-xi directory and a nonempty regular x-xi binary -- the previous installation was left untouched${plain}"
         exit 1
     fi
 
-    # Stop x-ui service and remove old resources
+    migrate_legacy_install || exit 1
+    restore_old_service="$legacy_was_active"
+
+    # Stop x-xi service and remove old resources
     if [[ -e "${xui_folder}/" ]]; then
         if [[ $release == "alpine" ]]; then
-            if rc-service x-ui status > /dev/null 2>&1; then
+            if rc-service x-xi status > /dev/null 2>&1; then
                 restore_old_service=true
-                rc-service x-ui stop || exit 1
+                rc-service x-xi stop || exit 1
             else
-                rc-service x-ui stop
+                rc-service x-xi stop
             fi
         else
-            if systemctl is-active --quiet x-ui; then
+            if systemctl is-active --quiet x-xi; then
                 restore_old_service=true
-                systemctl stop x-ui || exit 1
+                systemctl stop x-xi || exit 1
             else
-                systemctl stop x-ui
+                systemctl stop x-xi
             fi
         fi
-        # Kill any leftover mtg (MTProto) sidecars. x-ui runs them outside its own
+        # Kill any leftover mtg (MTProto) sidecars. x-xi runs them outside its own
         # lifecycle, so on Linux a stale one can survive the stop and keep holding
         # an inbound port with an outdated secret, silently breaking new clients.
         # The freshly installed panel respawns a clean mtg per inbound on start.
@@ -2552,7 +2777,7 @@ install_x-ui() {
         # any admin-placed files (e.g. custom geoip/geosite files) via an atomic
         # rename on the same filesystem.
         if [[ -d "${xui_folder}/bin" ]]; then
-            custom_bin_backup="$(mktemp -d "${install_parent}/x-ui-bin-backup.XXXXXX")" || exit 1
+            custom_bin_backup="$(mktemp -d "${install_parent}/x-xi-bin-backup.XXXXXX")" || exit 1
             if [[ -L "${xui_folder}/bin" ]]; then
                 # Copy the linked directory contents before removing the old tree.
                 if ! cp -a "${xui_folder}/bin/." "${custom_bin_backup}/bin"; then
@@ -2577,7 +2802,7 @@ install_x-ui() {
         fi
         restore_old_service=false
         if ! rm -rf -- "${xui_folder}"; then
-            echo -e "${red}Could not remove the previous x-ui tree${plain}"
+            echo -e "${red}Could not remove the previous x-xi tree${plain}"
             exit 1
         fi
     fi
@@ -2586,9 +2811,9 @@ install_x-ui() {
         exit 1
     fi
 
-    if ! mv "${install_stage}/x-ui" "${xui_folder}"; then
+    if ! mv "${install_stage}/x-xi" "${xui_folder}"; then
         rm -rf "${install_stage}" "${xui_script_temp}"
-        echo -e "${red}Failed to move staged x-ui tree into ${xui_folder}${plain}"
+        echo -e "${red}Failed to move staged x-xi tree into ${xui_folder}${plain}"
         exit 1
     fi
     rm -rf "${install_stage}"
@@ -2599,13 +2824,13 @@ install_x-ui() {
         echo -e "${red}Failed to enter ${xui_folder}${plain}"
         exit 1
     }
-    if ! is_nonempty_regular_file x-ui; then
-        echo -e "${red}Installed x-ui binary is invalid${plain}"
+    if ! is_nonempty_regular_file x-xi; then
+        echo -e "${red}Installed x-xi binary is invalid${plain}"
         exit 1
     fi
-    chmod +x x-ui
-    if [[ -f x-ui.sh ]]; then
-        chmod +x x-ui.sh
+    chmod +x x-xi
+    if [[ -f x-xi.sh ]]; then
+        chmod +x x-xi.sh
     fi
 
     # Check the system's architecture and rename the file accordingly.
@@ -2619,7 +2844,7 @@ install_x-ui() {
             chmod +x bin/mtg-linux-arm
         fi
     fi
-    chmod +x x-ui bin/xray-linux-$(arch)
+    chmod +x x-xi bin/xray-linux-$(arch)
     if [[ -f bin/mtg-linux-arm ]]; then
         chmod +x bin/mtg-linux-arm
     elif [[ -f bin/mtg-linux-$(arch) ]]; then
@@ -2670,21 +2895,21 @@ install_x-ui() {
     rm -f bin/tuic-server bin/tuic-server-* > /dev/null 2>&1 || true
     rm -rf bin/tuic > /dev/null 2>&1 || true
 
-    # Update x-ui cli and se set permission
-    mv -f "${xui_script_temp}" /usr/bin/x-ui
+    # Update x-xi cli and se set permission
+    mv -f "${xui_script_temp}" /usr/bin/x-xi
     if [[ $? -ne 0 ]]; then
         rm -f "${xui_script_temp}"
-        echo -e "${red}Failed to install x-ui.sh${plain}"
+        echo -e "${red}Failed to install x-xi.sh${plain}"
         exit 1
     fi
     xui_script_temp=""
-    chmod +x /usr/bin/x-ui
-    mkdir -p /var/log/x-ui
+    chmod +x /usr/bin/x-xi
+    mkdir -p /var/log/x-xi
     config_after_install || [[ $? != 2 ]] || {
         echo -e "${red}ERROR: The panel could not be restricted to 127.0.0.1; stopping installation.${plain}" >&2
         exit 1
     }
-    if ! "${xui_folder}/x-ui" migrate; then
+    if ! "${xui_folder}/x-xi" migrate; then
         echo -e "${red}ERROR: Database migration failed; stopping installation.${plain}" >&2
         exit 1
     fi
@@ -2693,48 +2918,48 @@ install_x-ui() {
     # Etckeeper compatibility
     if [ -d "/etc/.git" ]; then
         if [ -f "/etc/.gitignore" ]; then
-            if ! grep -q "x-ui/x-ui.db" "/etc/.gitignore"; then
+            if ! grep -q "x-xi/x-xi.db" "/etc/.gitignore"; then
                 echo "" >> "/etc/.gitignore"
-                echo "x-ui/x-ui.db" >> "/etc/.gitignore"
-                echo -e "${green}Added x-ui.db to /etc/.gitignore for etckeeper${plain}"
+                echo "x-xi/x-xi.db" >> "/etc/.gitignore"
+                echo -e "${green}Added x-xi.db to /etc/.gitignore for etckeeper${plain}"
             fi
         else
-            echo "x-ui/x-ui.db" > "/etc/.gitignore"
-            echo -e "${green}Created /etc/.gitignore and added x-ui.db for etckeeper${plain}"
+            echo "x-xi/x-xi.db" > "/etc/.gitignore"
+            echo -e "${green}Created /etc/.gitignore and added x-xi.db for etckeeper${plain}"
         fi
     fi
 
     if [[ $release == "alpine" ]]; then
-        xui_rc_temp="/etc/init.d/x-ui.tmp.$$"
+        xui_rc_temp="/etc/init.d/x-xi.tmp.$$"
         rm -f "${xui_rc_temp}"
-        curl -fLRo "${xui_rc_temp}" "https://raw.githubusercontent.com/MHSanaei/3x-ui/${script_ref}/x-ui.rc"
+        curl -fLRo "${xui_rc_temp}" "https://raw.githubusercontent.com/meran77777/x-xi/${script_ref}/x-xi.rc"
         if [[ $? -ne 0 ]]; then
             rm -f "${xui_rc_temp}"
-            echo -e "${red}Failed to download x-ui.rc${plain}"
+            echo -e "${red}Failed to download x-xi.rc${plain}"
             exit 1
         fi
         if [[ ! -s "${xui_rc_temp}" ]]; then
             rm -f "${xui_rc_temp}"
-            echo -e "${red}Downloaded x-ui.rc is empty${plain}"
+            echo -e "${red}Downloaded x-xi.rc is empty${plain}"
             exit 1
         fi
-        mv -f "${xui_rc_temp}" /etc/init.d/x-ui
+        mv -f "${xui_rc_temp}" /etc/init.d/x-xi
         if [[ $? -ne 0 ]]; then
             rm -f "${xui_rc_temp}"
-            echo -e "${red}Failed to install x-ui.rc${plain}"
+            echo -e "${red}Failed to install x-xi.rc${plain}"
             exit 1
         fi
         xui_rc_temp=""
-        chmod +x /etc/init.d/x-ui
-        rc-update add x-ui
-        rc-service x-ui restart
+        chmod +x /etc/init.d/x-xi
+        rc-update add x-xi
+        rc-service x-xi restart
     else
         # Install systemd service file
         service_installed=false
 
-        if [ -f "x-ui.service" ]; then
-            echo -e "${green}Found x-ui.service in extracted files, installing...${plain}"
-            if _install_xui_service_unit "x-ui.service" "false"; then
+        if [ -f "x-xi.service" ]; then
+            echo -e "${green}Found x-xi.service in extracted files, installing...${plain}"
+            if _install_xui_service_unit "x-xi.service" "false"; then
                 service_installed=true
             fi
         fi
@@ -2742,25 +2967,25 @@ install_x-ui() {
         if [ "$service_installed" = false ]; then
             case "${release}" in
                 ubuntu | debian | armbian)
-                    if [ -f "x-ui.service.debian" ]; then
-                        echo -e "${green}Found x-ui.service.debian in extracted files, installing...${plain}"
-                        if _install_xui_service_unit "x-ui.service.debian" "false"; then
+                    if [ -f "x-xi.service.debian" ]; then
+                        echo -e "${green}Found x-xi.service.debian in extracted files, installing...${plain}"
+                        if _install_xui_service_unit "x-xi.service.debian" "false"; then
                             service_installed=true
                         fi
                     fi
                     ;;
                 arch | manjaro | parch)
-                    if [ -f "x-ui.service.arch" ]; then
-                        echo -e "${green}Found x-ui.service.arch in extracted files, installing...${plain}"
-                        if _install_xui_service_unit "x-ui.service.arch" "false"; then
+                    if [ -f "x-xi.service.arch" ]; then
+                        echo -e "${green}Found x-xi.service.arch in extracted files, installing...${plain}"
+                        if _install_xui_service_unit "x-xi.service.arch" "false"; then
                             service_installed=true
                         fi
                     fi
                     ;;
                 *)
-                    if [ -f "x-ui.service.rhel" ]; then
-                        echo -e "${green}Found x-ui.service.rhel in extracted files, installing...${plain}"
-                        if _install_xui_service_unit "x-ui.service.rhel" "false"; then
+                    if [ -f "x-xi.service.rhel" ]; then
+                        echo -e "${green}Found x-xi.service.rhel in extracted files, installing...${plain}"
+                        if _install_xui_service_unit "x-xi.service.rhel" "false"; then
                             service_installed=true
                         fi
                     fi
@@ -2773,18 +2998,18 @@ install_x-ui() {
             echo -e "${yellow}Service files not found in tar.gz, downloading from GitHub...${plain}"
             case "${release}" in
                 ubuntu | debian | armbian)
-                    service_unit_url="https://raw.githubusercontent.com/MHSanaei/3x-ui/${script_ref}/x-ui.service.debian"
+                    service_unit_url="https://raw.githubusercontent.com/meran77777/x-xi/${script_ref}/x-xi.service.debian"
                     ;;
                 arch | manjaro | parch)
-                    service_unit_url="https://raw.githubusercontent.com/MHSanaei/3x-ui/${script_ref}/x-ui.service.arch"
+                    service_unit_url="https://raw.githubusercontent.com/meran77777/x-xi/${script_ref}/x-xi.service.arch"
                     ;;
                 *)
-                    service_unit_url="https://raw.githubusercontent.com/MHSanaei/3x-ui/${script_ref}/x-ui.service.rhel"
+                    service_unit_url="https://raw.githubusercontent.com/meran77777/x-xi/${script_ref}/x-xi.service.rhel"
                     ;;
             esac
 
             if ! _install_xui_service_unit "$service_unit_url" "true"; then
-                echo -e "${red}Failed to install x-ui.service from GitHub (${script_ref}) -- the release tarball did not ship one either${plain}"
+                echo -e "${red}Failed to install x-xi.service from GitHub (${script_ref}) -- the release tarball did not ship one either${plain}"
                 exit 1
             fi
             service_installed=true
@@ -2792,39 +3017,40 @@ install_x-ui() {
 
         if [ "$service_installed" = true ]; then
             echo -e "${green}Setting up systemd unit...${plain}"
-            chown root:root ${xui_service}/x-ui.service > /dev/null 2>&1
-            chmod 644 ${xui_service}/x-ui.service > /dev/null 2>&1
+            chown root:root ${xui_service}/x-xi.service > /dev/null 2>&1
+            chmod 644 ${xui_service}/x-xi.service > /dev/null 2>&1
             systemctl daemon-reload
-            systemctl enable x-ui
-            systemctl restart x-ui
+            systemctl enable x-xi
+            legacy_keep_service_name
+            systemctl restart x-xi
         else
-            echo -e "${red}Failed to install x-ui.service file${plain}"
+            echo -e "${red}Failed to install x-xi.service file${plain}"
             exit 1
         fi
     fi
 
-    echo -e "${green}x-ui ${tag_version}${plain} installation finished, it is running now..."
+    echo -e "${green}x-xi ${tag_version}${plain} installation finished, it is running now..."
     echo -e ""
     echo -e "┌───────────────────────────────────────────────────────┐
-│  ${blue}x-ui control menu usages (subcommands):${plain}              │
+│  ${blue}x-xi control menu usages (subcommands):${plain}              │
 │                                                       │
-│  ${blue}x-ui${plain}              - Admin Management Script          │
-│  ${blue}x-ui start${plain}        - Start                            │
-│  ${blue}x-ui stop${plain}         - Stop                             │
-│  ${blue}x-ui restart${plain}      - Restart                          │
-│  ${blue}x-ui status${plain}       - Current Status                   │
-│  ${blue}x-ui settings${plain}     - Current Settings                 │
-│  ${blue}x-ui enable${plain}       - Enable Autostart on OS Startup   │
-│  ${blue}x-ui disable${plain}      - Disable Autostart on OS Startup  │
-│  ${blue}x-ui log${plain}          - Check logs                       │
-│  ${blue}x-ui banlog${plain}       - Check Fail2ban ban logs          │
-│  ${blue}x-ui update${plain}       - Update                           │
-│  ${blue}x-ui legacy${plain}       - Legacy version                   │
-│  ${blue}x-ui install${plain}      - Install                          │
-│  ${blue}x-ui uninstall${plain}    - Uninstall                        │
+│  ${blue}x-xi${plain}              - Admin Management Script          │
+│  ${blue}x-xi start${plain}        - Start                            │
+│  ${blue}x-xi stop${plain}         - Stop                             │
+│  ${blue}x-xi restart${plain}      - Restart                          │
+│  ${blue}x-xi status${plain}       - Current Status                   │
+│  ${blue}x-xi settings${plain}     - Current Settings                 │
+│  ${blue}x-xi enable${plain}       - Enable Autostart on OS Startup   │
+│  ${blue}x-xi disable${plain}      - Disable Autostart on OS Startup  │
+│  ${blue}x-xi log${plain}          - Check logs                       │
+│  ${blue}x-xi banlog${plain}       - Check Fail2ban ban logs          │
+│  ${blue}x-xi update${plain}       - Update                           │
+│  ${blue}x-xi legacy${plain}       - Legacy version                   │
+│  ${blue}x-xi install${plain}      - Install                          │
+│  ${blue}x-xi uninstall${plain}    - Uninstall                        │
 └───────────────────────────────────────────────────────┘"
 }
 
 echo -e "${green}Running...${plain}"
 install_base
-install_x-ui $1
+install_x-xi $1

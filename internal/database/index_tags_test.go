@@ -55,7 +55,7 @@ func TestAutoMigrateCreatesHotPathIndexes(t *testing.T) {
 // An upgraded database gets the hot-path indexes from the model tags alone, and the
 // planner must pick them for the queries they were added for.
 func TestHotPathIndexesAppearOnUpgradeAndServeTheirQueries(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "x-ui.db")
+	path := filepath.Join(t.TempDir(), "x-xi.db")
 	if err := InitDB(path); err != nil {
 		t.Fatalf("InitDB: %v", err)
 	}

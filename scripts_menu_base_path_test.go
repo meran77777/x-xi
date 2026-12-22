@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-// Extract definitions only: sourcing x-ui.sh would run its privileged entry point.
+// Extract definitions only: sourcing x-xi.sh would run its privileged entry point.
 func menuBasePathFunction(source, name string) string {
 	_, body, ok := strings.Cut("\n"+source, "\n"+name+"() {\n")
 	if !ok {
@@ -81,7 +81,7 @@ func TestMenuWebBasePath(t *testing.T) {
 	if err != nil {
 		t.Fatal("bash is required for the menu regression tests")
 	}
-	sourceBytes, err := os.ReadFile("x-ui.sh")
+	sourceBytes, err := os.ReadFile("x-xi.sh")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -180,7 +180,7 @@ gen_random_string() {
 					t.Fatal(err)
 				}
 			}
-			if err := os.WriteFile(filepath.Join(cliDir, "x-ui"), []byte(menuBasePathCLI), 0o700); err != nil {
+			if err := os.WriteFile(filepath.Join(cliDir, "x-xi"), []byte(menuBasePathCLI), 0o700); err != nil {
 				t.Fatal(err)
 			}
 			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)

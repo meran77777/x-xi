@@ -313,7 +313,7 @@ func TestStatusSaysWhyADownCoreRefusedItsConfig(t *testing.T) {
 
 // A candidate that got past the checks and then failed to start replaces an older refusal.
 func TestFailedLaunchReplacesAnOlderRefusal(t *testing.T) {
-	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-ui.db"))
+	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-xi.db"))
 	previous := xrayState.snapshotHeldBack()
 	t.Cleanup(func() { xrayState.restoreHeldBack(previous) })
 	t.Cleanup(SetXrayProcessForTest(nil))

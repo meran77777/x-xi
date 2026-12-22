@@ -37,7 +37,7 @@ func newInboundInfoTestRouter(t *testing.T, middleware ...gin.HandlerFunc) *gin.
 		t.Fatal(err)
 	}
 	t.Cleanup(cleanup)
-	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-ui.db"))
+	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-xi.db"))
 	router := gin.New()
 	router.Use(middleware...)
 	router.Use(sessions.Sessions("3x-ui", cookie.NewStore([]byte("inbound-info-test-secret"))))

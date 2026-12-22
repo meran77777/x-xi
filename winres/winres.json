@@ -8,10 +8,10 @@
     "#1": {
       "0409": {
         "identity": {
-          "name": "3x-ui",
+          "name": "x-xi",
           "version": ""
         },
-        "description": "3X-UI web panel for Xray-core",
+        "description": "X-XI web panel for Xray-core",
         "minimum-os": "win7",
         "execution-level": "as invoker",
         "ui-access": false,
@@ -39,12 +39,12 @@
         "info": {
           "0409": {
             "CompanyName": "MHSanaei",
-            "FileDescription": "3X-UI web panel for Xray-core",
+            "FileDescription": "X-XI web panel for Xray-core",
             "FileVersion": "",
-            "InternalName": "3x-ui",
-            "LegalCopyright": "3X-UI contributors, licensed under GPL-3.0",
-            "OriginalFilename": "3x-ui.exe",
-            "ProductName": "3X-UI",
+            "InternalName": "x-xi",
+            "LegalCopyright": "X-XI contributors, licensed under GPL-3.0",
+            "OriginalFilename": "x-xi.exe",
+            "ProductName": "X-XI",
             "ProductVersion": ""
           }
         }
