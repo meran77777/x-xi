@@ -24,7 +24,7 @@ export function newStreamSlice(network: string): Record<string, unknown> {
         kcpSettings: {
           mtu: 1350,
           tti: 20,
-          uplinkCapacity: 20,
+          uplinkCapacity: 5,
           downlinkCapacity: 100,
           cwndMultiplier: 1,
           maxSendingWindow: 2097152,

@@ -967,7 +967,7 @@ func buildStream(network, security string) map[string]any {
 		stream["tcpSettings"] = map[string]any{"header": map[string]any{"type": "none"}}
 	case "kcp":
 		stream["kcpSettings"] = map[string]any{
-			"mtu": 1350, "tti": 20, "uplinkCapacity": 20, "downlinkCapacity": 100,
+			"mtu": 1350, "tti": 20, "uplinkCapacity": 5, "downlinkCapacity": 100,
 			"cwndMultiplier": 1, "maxSendingWindow": 2097152,
 		}
 	case "ws":

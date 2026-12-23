@@ -23,7 +23,7 @@
       "kcpSettings": {
         "mtu": 1400,
         "tti": 50,
-        "uplinkCapacity": 20,
+        "uplinkCapacity": 5,
         "downlinkCapacity": 100,
         "cwndMultiplier": 1,
         "maxSendingWindow": 2097152

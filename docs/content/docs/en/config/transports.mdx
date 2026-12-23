@@ -51,7 +51,7 @@ connection. MTProto, MASQUE and XDRIVE were not measured.
 | Hysteria2, TUIC (BBR), XHTTP over HTTP/3                         | 186–190 | 164–184        |
 | VLESS, VMess, Trojan or Shadowsocks over TCP, server with BBR    | 189–191 | 106–117        |
 | VLESS over TCP, REALITY, WebSocket or XHTTP, server with CUBIC   | 183–190 | 1–2            |
-| mKCP                                                             | 117     | 18–104         |
+| mKCP                                                             | 40      | 39             |
 | WireGuard, AmneziaWG in the embedded runtime                     | 44–159  | 1–2            |
 
 - Enable [BBR](/docs/operations/security#network-tuning-bbr) on the server. For a TCP transport it
@@ -60,8 +60,8 @@ connection. MTProto, MASQUE and XDRIVE were not measured.
   the process, where BBR is not available. The AmneziaWG
   [kernel backend](/docs/config/amneziawg#optional-linux-kernel-backend) forwards the packets instead,
   but it bypasses Xray routing. It was not measured.
-- mKCP handles loss well only when the client uses the new capacities too. The JSON subscription sends
-  them; a share link cannot, so set them in the app.
+- mKCP keeps its speed with loss, but it sends at a fixed rate and hardly slows down on a weaker link.
+  See [its capacities](#mkcp--kcpsettings) before you raise them.
 - Per gigabyte, the server used about 0.6 CPU seconds for raw TCP, 1 for TLS or REALITY, and 4.4 for
   XHTTP over TLS.
 
@@ -71,10 +71,22 @@ connection. MTProto, MASQUE and XDRIVE were not measured.
 | ------------------ | ----------- | ---------------------------------------------------------------- |
 | `mtu`              | `1350`      | Maximum transmission unit, in bytes (576–1460).                  |
 | `tti`              | `20`        | Transmission time interval, in ms (10–100). Lower = more responsive, more overhead. |
-| `uplinkCapacity`   | `20`        | How fast **this side sends**, in **MB/s**. On an inbound it limits the clients' downloads. |
-| `downlinkCapacity` | `100`       | How much this side is ready to receive, in **MB/s**.             |
+| `uplinkCapacity`   | `5`         | How fast **this side sends** on each connection, in **MB/s**. On an inbound it limits the clients' downloads. |
+| `downlinkCapacity` | `100`       | The receive window, in **MB/s**. Packets beyond it are dropped and must be sent again. |
 | `cwndMultiplier`   | `1`         | Congestion-window multiplier; raise to push harder on good links. |
-| `maxSendingWindow` | `2097152`   | Upper bound on in-flight packets.                               |
+| `maxSendingWindow` | `2097152`   | Upper bound on the data in flight on each connection, in bytes. |
+
+- **Keep `uplinkCapacity` below the speed of your slowest client.** With `20` instead of `5`, one download
+  rose from 40 to 116 Mbit/s on a 200 Mbit/s link. On a 50 Mbit/s link it fell from 40 to 22 Mbit/s, and the
+  server sent almost five times the useful data. With four downloads at once, `20` was slower on every
+  tested link, from 10 to 200 Mbit/s.
+- **Keep `downlinkCapacity` at `100` on both sides.** The old default of `20` cannot hold the 2 MB that the
+  other side may have in flight. With `100`, transfers on slow or lossy links were two to three times as fast.
+  The JSON subscription sends the inbound's values to the app. A share link does not carry them.
+  The cost is memory: with 32 uploads at once on a lossy link, the server core peaked at 394 MB instead of
+  133 MB. The same number of downloads needs about 510 MB with either value.
+- An update raises `downlinkCapacity` on saved inbounds that still have both old defaults (`5` and `20`).
+  A node does this when the node itself is updated.
 
 <Callout type="info">
   mKCP can't carry TLS or REALITY. To disguise it, add a **FinalMask** UDP mask —
