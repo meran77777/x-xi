@@ -10,8 +10,8 @@ next=$(mktemp)
 trap 'rm -f "$temp" "$next"' EXIT
 for target in "${targets[@]}"; do
     case "$target" in
-        x-xi.sh) blocks=("IP SSL:ip-ssl.sh") ;;
-        install.sh) blocks=("IP SSL:ip-ssl.sh" "LEGACY INSTALL:legacy-install.sh") ;;
+        x-xi.sh) blocks=("IP SSL:ip-ssl.sh" "BBR:bbr.sh") ;;
+        install.sh) blocks=("IP SSL:ip-ssl.sh" "LEGACY INSTALL:legacy-install.sh" "BBR:bbr.sh") ;;
         update.sh) blocks=("LEGACY INSTALL:legacy-install.sh") ;;
         *) printf 'Unknown standalone script: %s\n' "$target" >&2; exit 1 ;;
     esac

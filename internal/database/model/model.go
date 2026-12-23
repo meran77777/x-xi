@@ -408,6 +408,37 @@ func StripInboundXhttpClientFields(streamSettings string) (string, bool) {
 	return string(out), true
 }
 
+// xhttpUploadWindow lets one upload fill about 320 Mbit/s at 100 ms RTT; Go's own 1 MB
+// holds it near 80.
+const xhttpUploadWindow = 4 << 20
+
+// widenXhttpUploadWindow fills the HTTP/2 receive windows the admin left unset in h2Params.
+func widenXhttpUploadWindow(streamSettings string) string {
+	var stream map[string]any
+	if err := json.Unmarshal([]byte(streamSettings), &stream); err != nil || stream["network"] != "xhttp" {
+		return streamSettings
+	}
+	xhttp, ok := stream["xhttpSettings"].(map[string]any)
+	if !ok {
+		return streamSettings
+	}
+	h2, ok := xhttp["h2Params"].(map[string]any)
+	if !ok {
+		h2 = map[string]any{}
+	}
+	for _, key := range []string{"MaxReceiveBufferPerConnection", "MaxReceiveBufferPerStream"} {
+		if _, set := h2[key]; !set {
+			h2[key] = xhttpUploadWindow
+		}
+	}
+	xhttp["h2Params"] = h2
+	out, err := json.MarshalIndent(stream, "", "  ")
+	if err != nil {
+		return streamSettings
+	}
+	return string(out)
+}
+
 // GenXrayInboundConfig generates an Xray inbound configuration from the Inbound model.
 func (i *Inbound) GenXrayInboundConfig() *xray.InboundConfig {
 	listen := i.Listen
@@ -457,6 +488,7 @@ func (i *Inbound) GenXrayInboundConfig() *xray.InboundConfig {
 	if stripped, ok := StripInboundXhttpClientFields(streamSettings); ok {
 		streamSettings = stripped
 	}
+	streamSettings = widenXhttpUploadWindow(streamSettings)
 	if i.Protocol == Hysteria {
 		if healed, ok := HealHysteriaStreamVersion(streamSettings); ok {
 			streamSettings = healed

@@ -90,8 +90,8 @@ export function buildStreamSettings(s: StreamInput): Record<string, unknown> {
       out.kcpSettings = {
         mtu: 1350,
         tti: 20,
-        uplinkCapacity: 5,
-        downlinkCapacity: 20,
+        uplinkCapacity: 20,
+        downlinkCapacity: 100,
         cwndMultiplier: 1,
         maxSendingWindow: 2097152,
       };
