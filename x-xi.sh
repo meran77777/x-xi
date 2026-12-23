@@ -1526,6 +1526,51 @@ show_log() {
     fi
 }
 
+# BEGIN GENERATED BBR HELPERS
+# shellcheck shell=bash
+bbr_conf=/etc/sysctl.d/99-bbr-x-xi.conf
+bbr_main_conf=/etc/sysctl.conf
+
+bbr_active() {
+    [[ $(sysctl -n net.ipv4.tcp_congestion_control 2> /dev/null) == "bbr" ]] &&
+        [[ $(sysctl -n net.core.default_qdisc 2> /dev/null) =~ ^(fq|cake)$ ]]
+}
+
+# Applies the live values first and writes the files only when the kernel took them, so a
+# container or an old kernel is left untouched. The first line keeps what disabling restores.
+bbr_enable() {
+    local old_qdisc old_cc
+    old_qdisc=$(sysctl -n net.core.default_qdisc 2> /dev/null) || return 1
+    old_cc=$(sysctl -n net.ipv4.tcp_congestion_control 2> /dev/null) || return 1
+    modprobe tcp_bbr 2> /dev/null || true
+    [[ " $(sysctl -n net.ipv4.tcp_available_congestion_control 2> /dev/null) " == *" bbr "* ]] || return 1
+    sysctl -w net.ipv4.tcp_congestion_control=bbr > /dev/null 2>&1 || return 1
+    if ! sysctl -w net.core.default_qdisc=fq > /dev/null 2>&1; then
+        sysctl -w net.ipv4.tcp_congestion_control="$old_cc" > /dev/null 2>&1
+        return 1
+    fi
+    if [[ -f "$bbr_main_conf" ]]; then
+        sed -i -e 's/^net.core.default_qdisc/# &/' -e 's/^net.ipv4.tcp_congestion_control/# &/' "$bbr_main_conf"
+    fi
+    if [[ -d "$(dirname "$bbr_conf")" ]]; then
+        printf '%s\n' "#${old_qdisc}:${old_cc}" "net.core.default_qdisc = fq" \
+            "net.ipv4.tcp_congestion_control = bbr" > "$bbr_conf"
+    else
+        printf '%s\n' "net.core.default_qdisc=fq" "net.ipv4.tcp_congestion_control=bbr" >> "$bbr_main_conf"
+    fi
+}
+
+# A new server gets BBR unless its admin already chose something other than the stock algorithms.
+bbr_enable_on_install() {
+    [[ $(sysctl -n net.ipv4.tcp_congestion_control 2> /dev/null) =~ ^(cubic|reno)$ ]] || return 0
+    if bbr_enable; then
+        echo -e "${green:-}BBR is enabled for faster downloads. To undo it, run x-xi and choose BBR.${plain:-}"
+    else
+        echo -e "${yellow:-}This server does not allow BBR; downloads on lossy links stay slower.${plain:-}"
+    fi
+}
+# END GENERATED BBR HELPERS
+
 bbr_menu() {
     echo -e "${green}\t1.${plain} Enable BBR"
     echo -e "${green}\t2.${plain} Disable BBR"
@@ -1552,7 +1597,7 @@ bbr_menu() {
 
 disable_bbr() {
 
-    if [[ $(sysctl -n net.ipv4.tcp_congestion_control) != "bbr" ]] || [[ ! $(sysctl -n net.core.default_qdisc) =~ ^(fq|cake)$ ]]; then
+    if ! bbr_active; then
         echo -e "${yellow}BBR is not currently enabled.${plain}"
         before_show_menu
     fi
@@ -1582,37 +1627,12 @@ disable_bbr() {
 }
 
 enable_bbr() {
-    if [[ $(sysctl -n net.ipv4.tcp_congestion_control) == "bbr" ]] && [[ $(sysctl -n net.core.default_qdisc) =~ ^(fq|cake)$ ]]; then
+    if bbr_active; then
         echo -e "${green}BBR is already enabled!${plain}"
         before_show_menu
     fi
 
-    # Enable BBR
-    if [ -d "/etc/sysctl.d/" ]; then
-        {
-            echo "#$(sysctl -n net.core.default_qdisc):$(sysctl -n net.ipv4.tcp_congestion_control)"
-            echo "net.core.default_qdisc = fq"
-            echo "net.ipv4.tcp_congestion_control = bbr"
-        } > "/etc/sysctl.d/99-bbr-x-xi.conf"
-        if [ -f "/etc/sysctl.conf" ]; then
-            # Backup old settings from sysctl.conf, if any
-            sed -i 's/^net.core.default_qdisc/# &/' /etc/sysctl.conf
-            sed -i 's/^net.ipv4.tcp_congestion_control/# &/' /etc/sysctl.conf
-        fi
-        # Apply only our config file; `sysctl --system` would re-apply every
-        # sysctl file on the host and surface unrelated errors from the distro's
-        # own defaults (see issue #5160)
-        sysctl -p /etc/sysctl.d/99-bbr-x-xi.conf
-    else
-        sed -i '/net.core.default_qdisc/d' /etc/sysctl.conf
-        sed -i '/net.ipv4.tcp_congestion_control/d' /etc/sysctl.conf
-        echo "net.core.default_qdisc=fq" | tee -a /etc/sysctl.conf
-        echo "net.ipv4.tcp_congestion_control=bbr" | tee -a /etc/sysctl.conf
-        sysctl -p
-    fi
-
-    # Verify that BBR is enabled
-    if [[ $(sysctl -n net.ipv4.tcp_congestion_control) == "bbr" ]]; then
+    if bbr_enable; then
         echo -e "${green}BBR has been enabled successfully.${plain}"
     else
         echo -e "${red}Failed to enable BBR. Please check your system configuration.${plain}"

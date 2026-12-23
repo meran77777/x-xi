@@ -1235,13 +1235,14 @@ jobs:
         run: |
           shellcheck --severity=style DockerInit.sh DockerEntrypoint.sh deploy/test/smoke-noninteractive.sh deploy/test/installer-panel-port.sh
           shellcheck --severity=error install.sh update.sh x-xi.sh
-          shellcheck --severity=style -e SC1091 scripts/lib/ip-ssl.sh scripts/lib/legacy-install.sh scripts/sync-shell-helpers.sh scripts/test/ip-ssl-*.sh
+          shellcheck --severity=style -e SC1091 scripts/lib/ip-ssl.sh scripts/lib/legacy-install.sh scripts/lib/bbr.sh scripts/test/bbr-test.sh scripts/sync-shell-helpers.sh scripts/test/ip-ssl-*.sh
       - name: IP certificate regressions (no ACME orders)
         run: |
           bash -n install.sh
           bash -n update.sh
           bash -n x-xi.sh
           bash scripts/sync-shell-helpers.sh --check
+          bash scripts/test/bbr-test.sh
           bash scripts/test/ip-ssl-test.sh
           bash scripts/test/ip-ssl-entrypoint-test.sh
           IP_SSL_LINUX_TEST=1 bash scripts/test/ip-ssl-listener-test.sh

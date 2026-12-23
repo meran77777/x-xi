@@ -93,6 +93,12 @@ func createNetTUNWithStack(localAddresses []netip.Addr, mtu int) (awgtun.Device,
 			return nil, nil, fmt.Errorf("amneziawgnet: tune TCP receive buffer: %s", err)
 		}
 	}
+	// gVisor starts with Reno, which regrows one segment per RTT: at 150 ms a download took 17 of
+	// 50 Mbit/s against 28 with CUBIC.
+	cubicOpt := tcpip.CongestionControlOption("cubic")
+	if err := dev.stack.SetTransportProtocolOption(tcp.ProtocolNumber, &cubicOpt); err != nil {
+		return nil, nil, fmt.Errorf("amneziawgnet: select CUBIC: %s", err)
+	}
 	dev.notifyHandle = dev.ep.AddNotify(dev)
 	if err := dev.stack.CreateNIC(1, dev.ep); err != nil {
 		return nil, nil, fmt.Errorf("amneziawgnet: CreateNIC: %s", err)

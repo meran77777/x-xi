@@ -2,6 +2,7 @@ package model
 
 import (
 	"encoding/json"
+	"net/http"
 	"reflect"
 	"slices"
 	"strings"
@@ -498,6 +499,48 @@ func TestGenXrayInboundConfigVlessTestseedDecoderParity(t *testing.T) {
 				}
 			} else if !slices.Equal(gotSeed, tc.wantSeed) {
 				t.Fatalf("xray effective Testseed = %v, want %v (raw=%s)", gotSeed, tc.wantSeed, got)
+			}
+		})
+	}
+}
+
+// Go's HTTP/2 server takes 1 MB per connection by default, which held an XHTTP upload near
+// 80 Mbit/s at 100 ms RTT.
+func TestXhttpInboundGetsAnUploadWindow(t *testing.T) {
+	window := func(stream string) http.HTTP2Config {
+		t.Helper()
+		in := Inbound{Protocol: VLESS, Settings: `{"clients":[]}`, StreamSettings: stream}
+		var out struct {
+			Xhttp struct {
+				Path     string           `json:"path"`
+				H2Params http.HTTP2Config `json:"h2Params"`
+			} `json:"xhttpSettings"`
+		}
+		if err := json.Unmarshal(in.GenXrayInboundConfig().StreamSettings, &out); err != nil {
+			t.Fatal(err)
+		}
+		if out.Xhttp.Path != "/x" {
+			t.Fatalf("path = %q, want /x", out.Xhttp.Path)
+		}
+		return out.Xhttp.H2Params
+	}
+	cases := []struct {
+		name, xhttp   string
+		conn, stream_ int
+	}{
+		{"unset", `{"path":"/x"}`, 4 << 20, 4 << 20},
+		{"inside extra", `{"path":"/x","extra":{"scMaxBufferedPosts":30}}`, 4 << 20, 4 << 20},
+		{"other tuning kept", `{"path":"/x","h2Params":{"MaxConcurrentStreams":512}}`, 4 << 20, 4 << 20},
+		{"admin's window kept", `{"path":"/x","h2Params":{"MaxReceiveBufferPerConnection":2097152,"MaxReceiveBufferPerStream":1048576}}`, 2 << 20, 1 << 20},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			got := window(`{"network":"xhttp","xhttpSettings":` + c.xhttp + `}`)
+			if got.MaxReceiveBufferPerConnection != c.conn || got.MaxReceiveBufferPerStream != c.stream_ {
+				t.Fatalf("window = %d/%d, want %d/%d", got.MaxReceiveBufferPerConnection, got.MaxReceiveBufferPerStream, c.conn, c.stream_)
+			}
+			if strings.Contains(c.xhttp, "512") && got.MaxConcurrentStreams != 512 {
+				t.Fatalf("MaxConcurrentStreams = %d, want 512", got.MaxConcurrentStreams)
 			}
 		})
 	}
