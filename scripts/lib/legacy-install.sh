@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# shellcheck disable=SC2154 # the embedding script sets release, folders and colors
+# shellcheck disable=SC2034,SC2154 # the embedding script sets release, folders and colors, and reads legacy_was_active
 # Moves a 3x-ui installation to the x-xi names, embedded into install.sh and
 # update.sh. The unit moves last, so an interrupted run is picked up again.
 legacy_fs_root=""
