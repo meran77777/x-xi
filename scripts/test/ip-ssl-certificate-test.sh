@@ -323,7 +323,7 @@ printf "Le_Alt='no'\n" > "$legacy/$ipv4/$ipv4.conf"
 grep -Fq '/unrelated-cron' "$CRON_FILE" || fail 'crontab lost an unrelated entry'
 [[ "$(grep -c 'x-xi managed IP certificate' "$CRON_FILE")" == 1 ]] || fail 'persistent cron missing or duplicated'
 sed -i 's/# x-xi managed/# x-ui managed/' "$CRON_FILE"
-(source "$ROOT/scripts/lib/ip-ssl.sh"; ip_ssl_schedule "$state" "$TEMP") || fail 'the renamed cron job was not scheduled'
+ip_ssl_schedule "$state" "$TEMP" || fail 'the renamed cron job was not scheduled'
 [[ "$(grep -c 'managed IP certificate' "$CRON_FILE")" == 1 ]] || fail 'the job of a pre-rename panel was duplicated'
 grep -Fq '/unrelated-cron' "$CRON_FILE" || fail 'replacing the old job lost an unrelated entry'
 cmp "$TEMP/account.conf" "${acme%/*}/account.conf" || fail 'global account config changed'
