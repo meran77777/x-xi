@@ -3,6 +3,7 @@ package controller
 import (
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -11,6 +12,7 @@ import (
 	"github.com/gin-contrib/sessions/cookie"
 	"github.com/gin-gonic/gin"
 
+	"github.com/mhsanaei/3x-ui/v3/internal/database/dbtest"
 	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/locale"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/session"
@@ -23,6 +25,7 @@ func newSPAFallbackTestEngine(t *testing.T) *gin.Engine {
 func newSPAFallbackTestEngineWithBasePath(t *testing.T, basePath string) *gin.Engine {
 	t.Helper()
 	gin.SetMode(gin.TestMode)
+	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-xi.db"))
 
 	oldDistFS := distFS
 	SetDistFS(fstest.MapFS{

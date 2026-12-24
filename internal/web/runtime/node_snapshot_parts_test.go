@@ -290,7 +290,8 @@ func TestRemoteSnapshotSplitBoundsAndCodecs(t *testing.T) {
 			t.Helper()
 			padLen := max(targetLen-64, 0)
 			for range 8 {
-				ib := &model.Inbound{Id: id, Tag: fmt.Sprintf("pb-%d", id), Protocol: model.VLESS, Settings: strings.Repeat("p", padLen)}
+				// Settings is parsed as JSON: with -race, 128 MiB of it can take longer than maxSnapshotFetchTimeout.
+				ib := &model.Inbound{Id: id, Tag: fmt.Sprintf("pb-%d", id), Protocol: model.VLESS, Remark: strings.Repeat("p", padLen)}
 				raw, err := proto.Marshal(&nodepb.Envelope{Success: true, Obj: &nodepb.Envelope_Inbound{Inbound: InboundPartToProto(ib)}})
 				if err != nil {
 					t.Fatal(err)
