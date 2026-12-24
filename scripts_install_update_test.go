@@ -276,6 +276,16 @@ func TestUpdateStagesArchiveAndEnforcesChecksumPolicy(t *testing.T) {
 			wantMsg: "Checksum verified:", wantStopped: true,
 		},
 		{
+			name: "archive owner never reaches the live files",
+			tag:  "v3.8.0", mode: "foreign_owner",
+			wantMsg: "Checksum verified:", wantStopped: true,
+		},
+		{
+			name: "BusyBox tar keeps the archive owner off the live files",
+			tag:  "v3.8.0", mode: "foreign_owner", tarImpl: "busybox",
+			wantMsg: "Checksum verified:", wantStopped: true,
+		},
+		{
 			name: "BusyBox tar replaces a running external executable",
 			tag:  "v3.8.0", mode: "running_sidecar", tarImpl: "busybox",
 			wantMsg: "Checksum verified:", wantStopped: true,
@@ -296,6 +306,9 @@ func TestUpdateStagesArchiveAndEnforcesChecksumPolicy(t *testing.T) {
 			}
 			if tc.mode == "running_sidecar" && runtime.GOOS != "linux" {
 				t.Skip("requires Linux executable inode locking")
+			}
+			if tc.mode == "foreign_owner" && os.Geteuid() != 0 {
+				t.Skip("tar applies the archive owner only for root")
 			}
 			dir := t.TempDir()
 			for _, sub := range []string{"x-xi/bin", "systemd", "init.d", "release/x-xi/bin", "empty/x-xi", "bin"} {
@@ -446,6 +459,7 @@ fake_curl() {
                 corrupt) printf 'not-a-valid-gzip-archive' > "$2" ;;
                 interrupted) printf partial > "$2"; wait_for_interrupt ;;
                 missing_bin) tar -czf "$2" -C "$TEST_ROOT/empty" x-xi ;;
+                foreign_owner) command tar --owner=1001 --group=1001 -czf "$2" -C "$TEST_ROOT/release" x-xi ;;
                 *) tar -czf "$2" -C "$TEST_ROOT/release" x-xi ;;
             esac ;;
     esac
@@ -474,6 +488,7 @@ if [[ "$TEST_MODE" == running_sidecar ]]; then
     [[ -s "$ready" && "$(readlink "/proc/$sidecar_pid/exe")" == "$sidecar" ]] || exit 1
 fi
 update_x-xi || exit $?
+find "$TEST_ROOT/x-xi" ! -user "$(id -u)" > "$TEST_ROOT/foreign-files"
 if [[ "$TEST_MODE" == running_sidecar ]]; then
     kill -0 "$sidecar_pid" || exit 1
     printf 'still running\n' >&8
@@ -535,6 +550,11 @@ fi
 			}
 			if got := readScriptState(t, dir, "x-xi/bin/custom.dat"); got != "custom-geodata" {
 				t.Errorf("custom geodata was lost: %q", got)
+			}
+			if tc.mode == "foreign_owner" {
+				if got := readScriptState(t, dir, "foreign-files"); got != "" {
+					t.Errorf("another user owns live files before the final chown:\n%s", got)
+				}
 			}
 			if tc.mode == "symlink_collision" {
 				if got := readScriptState(t, dir, "sentinel.dat"); got != "sentinel-original" {
@@ -719,8 +739,12 @@ func TestInstallStagesArchiveBeforeRemovingExisting(t *testing.T) {
 		{name: "legacy archive need not bundle the separately downloaded CLI", mode: "legacy", wantMsg: "pre-v3.8.0", wantStart: true},
 		{name: "rolling release with valid checksum installs", mode: "rolling", wantMsg: "Checksum verified:", wantStart: true},
 		{name: "linked bin directory custom files are preserved", mode: "linked_bin", wantMsg: "Restored custom file", wantStart: true},
+		{name: "archive and old tree owners never reach the installed files", mode: "foreign_owner", wantMsg: "Restored custom file", wantStart: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			if tc.mode == "foreign_owner" && os.Geteuid() != 0 {
+				t.Skip("tar applies the archive owner only for root")
+			}
 			dir := realTempDir(t)
 			for _, sub := range []string{"x-xi/bin", "empty/x-xi", "release/x-xi/bin", "systemd", "init.d", "bin"} {
 				if err := os.MkdirAll(filepath.Join(dir, sub), 0o700); err != nil {
@@ -774,6 +798,11 @@ func TestInstallStagesArchiveBeforeRemovingExisting(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
+			if tc.mode == "foreign_owner" {
+				if err := os.Chown(filepath.Join(dir, "x-xi/bin/custom.dat"), 1001, 1001); err != nil {
+					t.Fatal(err)
+				}
+			}
 			if tc.mode == "legacy" {
 				if err := os.WriteFile(filepath.Join(dir, "x-xi/bin/owned.dat"), []byte("old"), 0o600); err != nil {
 					t.Fatal(err)
@@ -799,10 +828,13 @@ systemctl() {
 config_after_install() { :; }
 setup_fail2ban() { :; }
 pkill() { :; }
-chown() { :; }
+chown() { [[ "$TEST_MODE" != foreign_owner ]] || command chown "$@"; }
 _install_xui_service_unit() { command cp "$1" "$xui_service/x-xi.service"; }
 mv() {
     local src="${@: -2:1}"
+    if [[ "$src" == "$TEST_ROOT"/.x-xi-install-stage.*/x-xi ]]; then
+        command find "$src" ! -user "$(id -u)" -printf 'staged %P\n' >> "$TEST_ROOT/foreign-files"
+    fi
     if [[ "$TEST_MODE" == *backup_failure && "$src" == "$TEST_ROOT/x-xi/bin" ]]; then return 42; fi
     if [[ "$TEST_MODE" == publish_failure && "$src" == "$TEST_ROOT"/.x-xi-install-stage.*/x-xi ]]; then return 42; fi
     command mv "$@"
@@ -844,6 +876,7 @@ curl() {
                 corrupt) printf 'not-a-valid-gzip-archive' > "$out" ;;
                 interrupted) printf partial > "$out"; wait_for_interrupt ;;
                 missing_bin) tar -czf "$out" -C "$TEST_ROOT/empty" x-xi ;;
+                foreign_owner) tar --owner=1001 --group=1001 -czf "$out" -C "$TEST_ROOT/release" x-xi ;;
                 *) tar -czf "$out" -C "$TEST_ROOT/release" x-xi ;;
             esac ;;
     esac
@@ -854,6 +887,9 @@ case "$TEST_MODE" in
     rolling) install_x-xi dev ;;
     *) install_x-xi v3.8.0 ;;
 esac
+code=$?
+command find "$TEST_ROOT/x-xi" ! -user "$(id -u)" -printf 'installed %P\n' >> "$TEST_ROOT/foreign-files"
+exit "$code"
 `
 
 			ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
@@ -862,7 +898,7 @@ esac
 			cmd.Dir = dir
 			cmd.Env = append(filterEnv(os.Environ(), "XUI_", "TEST_"), "TEST_ROOT="+dir, "TEST_MODE="+tc.mode)
 			out, err := runStagingScript(t, cmd, dir, tc.mode == "interrupted")
-			if (err == nil) != (tc.mode == "legacy" || tc.mode == "linked_bin" || tc.mode == "rolling") || !strings.Contains(string(out), tc.wantMsg) {
+			if (err == nil) != (tc.mode == "legacy" || tc.mode == "linked_bin" || tc.mode == "rolling" || tc.mode == "foreign_owner") || !strings.Contains(string(out), tc.wantMsg) {
 				t.Fatalf("unexpected result, want message %q, got err=%v\n%s", tc.wantMsg, err, out)
 			}
 			if tc.mode == "interrupted" {
@@ -902,6 +938,11 @@ esac
 				}
 				if _, err := os.Stat(filepath.Join(dir, "x-xi/bin/config.json")); !os.IsNotExist(err) {
 					t.Errorf("generated config restored: %v", err)
+				}
+			}
+			if tc.mode == "foreign_owner" {
+				if got := readScriptState(t, dir, "foreign-files"); got != "" {
+					t.Errorf("another user owns panel files:\n%s", got)
 				}
 			}
 			if tc.preStop && events != "" {

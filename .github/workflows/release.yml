@@ -171,7 +171,8 @@ jobs:
 
       - name: Package
         run: |
-          tar -zcvf x-xi-linux-${{ matrix.platform }}.tar.gz x-xi
+          # Without the owner flags, root's tar gives the files to the runner's uid.
+          tar --owner=0 --group=0 --numeric-owner -zcvf x-xi-linux-${{ matrix.platform }}.tar.gz x-xi
           sha256sum x-xi-linux-${{ matrix.platform }}.tar.gz > x-xi-linux-${{ matrix.platform }}.tar.gz.sha256
 
       - name: Upload files to Artifacts

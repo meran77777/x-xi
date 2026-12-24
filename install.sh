@@ -2778,8 +2778,10 @@ install_x-xi() {
 
     # Extract and verify the release archive in a staging directory BEFORE
     # stopping or removing any existing installation, so a corrupt tarball
-    # leaves the previous installation and its bin/ untouched.
-    if ! tar -xzf "${archive}" -C "${install_stage}"; then
+    # leaves the previous installation and its bin/ untouched. Root's tar would
+    # otherwise give the files to the uid of the build machine's user, and a local
+    # user with that uid could replace the binary that runs as root.
+    if ! tar --no-same-owner -xzf "${archive}" -C "${install_stage}"; then
         rm -rf "${install_stage}" "${archive}" "${xui_script_temp}"
         echo -e "${red}Failed to extract the x-xi release archive -- the previous installation was left untouched${plain}"
         exit 1
@@ -2935,6 +2937,8 @@ install_x-xi() {
         fi
         if [[ ${#restored_custom_bin[@]} -gt 0 ]]; then
             echo -e "${green}Restored custom file(s) in bin/ not shipped by this release: ${restored_custom_bin[*]}${plain}"
+            # Their old tree may still carry the owner of a build machine.
+            chown -Rh root:root "${xui_folder}/bin"
         fi
     fi
     rm -f bin/tuic-server bin/tuic-server-* > /dev/null 2>&1 || true
