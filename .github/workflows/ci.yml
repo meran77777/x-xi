@@ -78,6 +78,15 @@ jobs:
           go list ./... | grep -v '/frontend/node_modules/' > /tmp/go-packages.txt
           mapfile -t go_packages < /tmp/go-packages.txt
           go test -shuffle=on -count=1 "${go_packages[@]}"
+      # tar applies an archive's owner only for root, so these cases skip in the step above.
+      - name: Installer file ownership as root
+        run: |
+          set -o pipefail
+          go test -c -o /tmp/root.test .
+          sudo /tmp/root.test -test.count=1 -test.v -test.run '^Test(InstallStagesArchiveBeforeRemovingExisting|UpdateStagesArchiveAndEnforcesChecksumPolicy)$/owner' | tee /tmp/installer-owner.log
+          for name in archive_and_old_tree_owners_never_reach_the_installed_files archive_owner_never_reaches_the_live_files; do
+            grep -q -- "--- PASS: .*/$name " /tmp/installer-owner.log
+          done
       - name: SQLite explicit orphan cleanup regressions
         run: |
           set -o pipefail

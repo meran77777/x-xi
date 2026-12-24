@@ -836,8 +836,9 @@ update_x-xi() {
 
     # Extract and verify the release archive in staging BEFORE stopping or
     # modifying the live installation, so corrupt downloads never brick the panel.
+    # The files must not belong to the archive's uid even until the chown below.
     echo -e "${green}Verifying new x-xi release archive...${plain}"
-    if ! tar -xzf "${archive}" -C "${stage_dir}" > /dev/null 2>&1; then
+    if ! tar --no-same-owner -xzf "${archive}" -C "${stage_dir}" > /dev/null 2>&1; then
         _fail "ERROR: Failed to extract the x-xi release archive. The current installation is untouched."
     fi
     rm -f "${archive}"
