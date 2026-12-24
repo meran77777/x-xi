@@ -77,10 +77,10 @@ Built as an enhanced fork of the [3X-UI](https://github.com/MHSanaei/3x-ui) proj
 bash <(curl -Ls https://raw.githubusercontent.com/meran77777/x-xi/main/install.sh)
 ```
 
-To install a specific version, append its tag (e.g. `v3.7.0`):
+To install a specific version, append its tag (e.g. `v3.12.0`):
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/meran77777/x-xi/main/install.sh) v3.7.0
+bash <(curl -Ls https://raw.githubusercontent.com/meran77777/x-xi/main/install.sh) v3.12.0
 ```
 
 To install the rolling **dev** build (latest per-commit pre-release from `main`, not a stable release), pass `dev-latest`:

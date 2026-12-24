@@ -77,10 +77,10 @@ Construido como un fork mejorado del proyecto original [3X-UI](https://github.co
 bash <(curl -Ls https://raw.githubusercontent.com/meran77777/x-xi/main/install.sh)
 ```
 
-Para instalar una versión específica, añade su etiqueta (p. ej. `v3.7.0`):
+Para instalar una versión específica, añade su etiqueta (p. ej. `v3.12.0`):
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/meran77777/x-xi/main/install.sh) v3.7.0
+bash <(curl -Ls https://raw.githubusercontent.com/meran77777/x-xi/main/install.sh) v3.12.0
 ```
 
 Para instalar la versión **dev** continua (la última prelanzamiento por commit desde `main`, no una versión estable), pasa `dev-latest`:

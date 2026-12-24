@@ -77,10 +77,10 @@
 bash <(curl -Ls https://raw.githubusercontent.com/meran77777/x-xi/main/install.sh)
 ```
 
-لتثبيت إصدار محدد، أضِف وسمه (مثل `v3.7.0`):
+لتثبيت إصدار محدد، أضِف وسمه (مثل `v3.12.0`):
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/meran77777/x-xi/main/install.sh) v3.7.0
+bash <(curl -Ls https://raw.githubusercontent.com/meran77777/x-xi/main/install.sh) v3.12.0
 ```
 
 لتثبيت بنية **dev** المتجددة (أحدث إصدار أولي لكل التزام (commit) من `main`، وليس إصدارًا مستقرًا)، مرّر `dev-latest`:
